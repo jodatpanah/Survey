@@ -462,6 +462,7 @@ function configureSurveyLogin() {
     input.type = 'text';
     input.maxLength = 20;
     input.placeholder = 'کد پرسنلی';
+    $('#survey-login-identifier-field').addClass('is-personnel-code');
     $('#survey-login-mobile-prefix').addClass('d-none');
     $('#survey-login-identifier-label').text('برای شرکت در نظرسنجی، کد پرسنلی خود را وارد کنید.');
     $('#survey-login-otp-label').text('کد ۶ رقمی پیامک‌شده به شماره موبایل ثبت‌شده برای کد پرسنلی خود را وارد کنید.');

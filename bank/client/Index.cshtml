@@ -16,6 +16,20 @@
 <input type="hidden" id="vote-package-data" data-vote-package="@Html.Raw(escapedJson)" />
 <input type="hidden" id="displayType" value="" />
 
+<style>
+    #survey-login-identifier-field.is-personnel-code {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #survey-login-identifier-field.is-personnel-code .pane,
+    #survey-login-identifier-field.is-personnel-code .input-box,
+    #survey-login-identifier-field.is-personnel-code .input-group,
+    #survey-login-identifier-field.is-personnel-code #MobileNumber {
+        min-width: 0;
+        width: 100%;
+    }
+</style>
+
 
 <div class="DesktopBox">
    
@@ -147,7 +161,7 @@
                                     <label id="survey-login-identifier-label" for="MobileNumber" class="lblText">لطفا شماره موبایل خود را جهت شرکت در نظرسنجی وارد نمایید.</label>
                                 </div>
 
-                                <div class="MobileNumberBox">
+                                <div class="MobileNumberBox" id="survey-login-identifier-field">
                                     <div class="preBox" id="survey-login-mobile-prefix">
                                         <input type="tel" id="PreCodeMobileNumber" autocomplete="off" class="input persian-digits" placeholder="" readonly value="+98" />
                                         <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" image-rendering="optimizeQuality" fill-rule="evenodd" clip-rule="evenodd" viewBox="0 0 512 512">
