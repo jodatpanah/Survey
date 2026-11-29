@@ -21,10 +21,10 @@ var TopInformation;
 var RequestQRType;
 
 var typeLoad = $('#typeLoad').val();
-const smsLoginData = typeLoad === '3' ? getVotePackageData() : null;
+const smsLoginData = SurveyTypeId === '3' ? getVotePackageData() : null;
 const hasAccessToPackageWithMobile = smsLoginData?.HasAccessToPackageWithMobile
     ?? smsLoginData?.hasAccessToPackageWithMobile;
-const usesPersonnelCode = typeLoad === '3' && String(hasAccessToPackageWithMobile).toLowerCase() === 'false';
+const usesPersonnelCode = SurveyTypeId === '3' && String(hasAccessToPackageWithMobile).toLowerCase() === 'false';
 
 var MandatoryLogin;
 var SMSId;
@@ -496,7 +496,7 @@ function surveyLoginPayload(mobileField) {
     const identifierField = usesPersonnelCode ? 'PersonnelCode' : mobileField;
     const payload = { [identifierField]: surveyLoginIdentifier };
 
-    if (typeLoad === '3') {
+    if (SurveyTypeId === '3') {
         payload.UseMobileNo = !usesPersonnelCode;
         payload.VoteRequestSpecificationDetailSmsId = SMSId;
     }
@@ -945,7 +945,7 @@ function GetTypeQuestionAndLoadDetails(data) {
                         var item = data.data.voteQuestionItemDtoList[option];
                         var imgSrc = item.imageUrl;
                         var titleHtml = item.title ? item.title : '';
-                        
+
                         $('#DetailsQuestion').append(
                             '<div class="inputGroup">' +
                             '<input id="voteQuestionItem' + option + '" name="voteQuestionItem" value="' + item.voteQuestionItemId + '" type="radio" />' +
@@ -1353,7 +1353,7 @@ function initMobileCombobox(id, initialItems) {
     }
 
     function toggleMultiple(val, label) {
-        console.log('val',val)
+        console.log('val', val)
         console.log('selectedItems', selectedItems)
         const exists = selectedItems.some(function (item) {
             return item.val === val;
@@ -1552,7 +1552,7 @@ function GetIdQuestionAndLoadAnswear(getTypeForAnwesr, CurrentQuestion, data) {
 
                 for (var i = 0; i < items.length; i++) {
                     var isSelected = preSelectedIds.indexOf(String(items[i].voteQuestionItemId)) > -1;
-                    
+
                     html += `
                         <li class="sheet-option ${isSelected ? 'selected' : ''}" 
                             data-value="${items[i].voteQuestionItemId}" 
@@ -1588,7 +1588,7 @@ function GetIdQuestionAndLoadAnswear(getTypeForAnwesr, CurrentQuestion, data) {
                             + data.data.voteQuestionItemDtoList[option].voteQuestionItemId + '" type="checkbox" /><label for="voteQuestionItem' + option + '"> '
                             + data.data.voteQuestionItemDtoList[option].title + (data.data.voteQuestionItemDtoList[option].imageUrl ?
                                 '<div class="vote-option-image-wrapper">' +
-                            '<img class="vote-option-image" src="' + data.data.voteQuestionItemDtoList[option].imageUrl + '" alt="" />' +
+                                '<img class="vote-option-image" src="' + data.data.voteQuestionItemDtoList[option].imageUrl + '" alt="" />' +
                                 '<span class="zoom-icon">' + zoomSvg + '</span>' +
                                 '</div>' : '') + '  </label></div > ');
 
@@ -1611,7 +1611,7 @@ function GetIdQuestionAndLoadAnswear(getTypeForAnwesr, CurrentQuestion, data) {
                                     + data.data.voteQuestionItemDtoList[option].voteQuestionItemId + '" type="radio" checked="checked" /><label for="voteQuestionItem' + option + '"> '
                                     + data.data.voteQuestionItemDtoList[option].title + (data.data.voteQuestionItemDtoList[option].imageUrl ?
                                         '<div class="vote-option-image-wrapper">' +
-                                    '<img class="vote-option-image" src="' + data.data.voteQuestionItemDtoList[option].imageUrl + '" alt="" />' +
+                                        '<img class="vote-option-image" src="' + data.data.voteQuestionItemDtoList[option].imageUrl + '" alt="" />' +
                                         '<span class="zoom-icon">' + zoomSvg + '</span>' +
                                         '</div>' : '') + '  </label></div > ');
                             }
@@ -1620,7 +1620,7 @@ function GetIdQuestionAndLoadAnswear(getTypeForAnwesr, CurrentQuestion, data) {
                                     + data.data.voteQuestionItemDtoList[option].voteQuestionItemId + '" type="radio" /><label for="voteQuestionItem' + option + '"> '
                                     + data.data.voteQuestionItemDtoList[option].title + (data.data.voteQuestionItemDtoList[option].imageUrl ?
                                         '<div class="vote-option-image-wrapper">' +
-                                    '<img class="vote-option-image" src="' + data.data.voteQuestionItemDtoList[option].imageUrl + '" alt="" />' +
+                                        '<img class="vote-option-image" src="' + data.data.voteQuestionItemDtoList[option].imageUrl + '" alt="" />' +
                                         '<span class="zoom-icon">' + zoomSvg + '</span>' +
                                         '</div>' : '') + '  </label></div > ');
                             }
@@ -1633,7 +1633,7 @@ function GetIdQuestionAndLoadAnswear(getTypeForAnwesr, CurrentQuestion, data) {
                                         + data.data.voteQuestionItemDtoList[option].voteQuestionItemId + '" type="checkbox" /><label for="voteQuestionItem' + option + '"> '
                                         + data.data.voteQuestionItemDtoList[option].title + (data.data.voteQuestionItemDtoList[option].imageUrl ?
                                             '<div class="vote-option-image-wrapper">' +
-                                        '<img class="vote-option-image" src="' + data.data.voteQuestionItemDtoList[option].imageUrl + '" alt="" />' +
+                                            '<img class="vote-option-image" src="' + data.data.voteQuestionItemDtoList[option].imageUrl + '" alt="" />' +
                                             '<span class="zoom-icon">' + zoomSvg + '</span>' +
                                             '</div>' : '') + '  </label></div > ');
 
@@ -1644,7 +1644,7 @@ function GetIdQuestionAndLoadAnswear(getTypeForAnwesr, CurrentQuestion, data) {
                                         + data.data.voteQuestionItemDtoList[option].voteQuestionItemId + '" type="radio" /><label for="voteQuestionItem' + option + '"> '
                                         + data.data.voteQuestionItemDtoList[option].title + (data.data.voteQuestionItemDtoList[option].imageUrl ?
                                             '<div class="vote-option-image-wrapper">' +
-                                        '<img class="vote-option-image" src="' + data.data.voteQuestionItemDtoList[option].imageUrl + '" alt="" />' +
+                                            '<img class="vote-option-image" src="' + data.data.voteQuestionItemDtoList[option].imageUrl + '" alt="" />' +
                                             '<span class="zoom-icon">' + zoomSvg + '</span>' +
                                             '</div>' : '') + '  </label></div > ');
                                 }
@@ -2382,10 +2382,10 @@ function saveAnswer(VoteAnswerDetailQuestionItems, getNumber) {
 
         allAnswerList[currentStep].VoteAnswerDetailDtos[0].ValueDateTime = $("#getDate").val();
         allAnswerList[currentStep].VoteAnswerDetailDtos[0].VotePackageDetailId = $("#votePackageDetailId").val(),
-        allAnswerList[currentStep].VoteAnswerDetailDtos[0].ValueString = $("#textAreaDec").val(),
-        allAnswerList[currentStep].VoteAnswerDetailDtos[0].ValueNumeric = getNumber,
-        allAnswerList[currentStep].VoteAnswerDetailDtos[0].ValueDateTime = $("#getDate").val(),
-        allAnswerList[currentStep].VoteAnswerDetailDtos[0].ValueDateTimePersian = $("#getDate").val()
+            allAnswerList[currentStep].VoteAnswerDetailDtos[0].ValueString = $("#textAreaDec").val(),
+            allAnswerList[currentStep].VoteAnswerDetailDtos[0].ValueNumeric = getNumber,
+            allAnswerList[currentStep].VoteAnswerDetailDtos[0].ValueDateTime = $("#getDate").val(),
+            allAnswerList[currentStep].VoteAnswerDetailDtos[0].ValueDateTimePersian = $("#getDate").val()
 
         if (VoteAnswerDetailQuestionItems?.[0]?.DataSourceItemId) {
             allAnswerList[currentStep].VoteAnswerDetailDtos[0].DataSourceItemId = VoteAnswerDetailQuestionItems[0].DataSourceItemId
