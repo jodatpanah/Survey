@@ -1,1 +1,263 @@
+<div class="modal fade" id="kt_modal_vote_package_graph" tabindex="-1" aria-hidden="true">
 
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <div>
+
+                    <div class="d-flex align-items-center gap-3">
+
+                        <div class="symbol symbol-40px">
+
+                            <span class="symbol-label bg-light-primary">
+
+                                <i class="fas fa-project-diagram text-primary"></i>
+
+                            </span>
+
+                        </div>
+
+
+
+                        <div>
+
+                            <h2 class="fw-bold mb-1">گراف سوالات نظرسنجی</h2>
+
+                            <div class="text-muted fs-7">
+
+                                نمایش مسیر حرکت، شروط، حلقه‌ها و سوالات غیرقابل دسترس
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <button type="button"
+                        class="btn btn-icon btn-sm btn-active-icon-primary"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+
+                    <i class="fas fa-times"></i>
+
+                </button>
+
+            </div>
+
+
+
+            <div class="modal-body">
+
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+
+                    <div class="vote-package-graph-legend">
+
+                        <div class="vote-package-graph-legend-group">
+
+                            <span class="vote-package-graph-legend-title">سوال‌ها:</span>
+
+
+
+                            <span class="vote-package-graph-legend-item">
+
+                                <span class="vote-package-graph-legend-dot start"></span>
+
+                                سوال شروع
+
+                            </span>
+
+
+
+                            <span class="vote-package-graph-legend-item">
+
+                                <span class="vote-package-graph-legend-dot normal"></span>
+
+                                سوال معمولی
+
+                            </span>
+
+
+
+                            <span class="vote-package-graph-legend-item">
+
+                                <span class="vote-package-graph-legend-warning">!</span>
+
+                                عضو حلقه بی‌نهایت
+
+                            </span>
+
+
+
+                            <span class="vote-package-graph-legend-item">
+
+                                <span class="vote-package-graph-legend-unreachable">×</span>
+
+                                سوال غیرقابل دسترس
+
+                            </span>
+
+                        </div>
+
+
+
+                        <div class="vote-package-graph-legend-group">
+
+                            <span class="vote-package-graph-legend-title">مسیرها:</span>
+
+
+
+                            <span class="vote-package-graph-legend-item">
+
+                                <span class="vote-package-graph-legend-line default"></span>
+
+                                مسیر پیش‌فرض
+
+                            </span>
+
+
+
+                            <span class="vote-package-graph-legend-item">
+
+                                <span class="vote-package-graph-legend-line conditional"></span>
+
+                                مسیر شرطی
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <button type="button"
+                            class="btn btn-sm btn-light"
+                            id="btn_fit_vote_package_graph">
+
+                        <i class="fas fa-expand-arrows-alt me-1"></i>
+
+                        نمایش کامل گراف
+
+                    </button>
+
+                </div>
+
+
+
+                <div id="votePackageGraphInfiniteAlert"
+                     class="alert alert-warning d-none py-3 px-4 mb-4">
+
+                    <div class="d-flex align-items-center">
+
+                        <i class="fas fa-exclamation-triangle fs-3 me-3"></i>
+
+
+
+                        <div>
+
+                            <div class="fw-bold mb-1">
+
+                                هشدار: حلقه بی‌نهایت در مسیر سوالات
+
+                            </div>
+
+
+
+                            <div class="fs-7">
+
+                                تعداد
+
+                                <span id="votePackageGraphInfiniteCount" class="fw-bold">0</span>
+
+                                حلقه بی‌نهایت شناسایی شده است.
+
+                                سوالات عضو این حلقه‌ها داخل گراف با علامت
+
+                                <strong>⚠</strong>
+
+                                و کادر هشدار مشخص شده‌اند.
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <div id="votePackageGraphUnreachableAlert"
+                     class="alert alert-secondary d-none py-3 px-4 mb-4">
+
+                    <div class="d-flex align-items-center">
+
+                        <i class="fas fa-eye-slash fs-3 me-3"></i>
+
+
+
+                        <div>
+
+                            <div class="fw-bold mb-1">
+
+                                سوال‌های غیرقابل دسترس
+
+                            </div>
+
+
+
+                            <div class="fs-7">
+
+                                تعداد
+
+                                <span id="votePackageGraphUnreachableCount" class="fw-bold">0</span>
+
+                                سوال از سوال شروع هیچ مسیر قابل دسترسی ندارند
+
+                                و در روند فعلی پرسشنامه به کاربر نمایش داده نمی‌شوند.
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <div id="votePackageGraphLoading" class="text-center py-10 d-none">
+
+                    <span class="spinner-border spinner-border-sm align-middle me-2"></span>
+
+                    در حال دریافت گراف...
+
+                </div>
+
+
+
+                <div id="votePackageGraphEmpty"
+                     class="d-none align-items-center justify-content-center text-muted text-center">
+
+                    برای این بسته هنوز گراف قابل نمایشی وجود ندارد.
+
+                </div>
+
+
+
+                <div id="votePackageGraph"></div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
