@@ -539,11 +539,8 @@ $(document).ready(function () {
                 const data = new FormData(form);
                 if (!addingFile) {
                     data.delete('formFile');
-                    const useMobileNo = data.get('UseMobileNo');
-                    data.delete('UseMobileNo');
                     form.querySelectorAll('#kt_view_table tbody tr').forEach(function (row, index) {
                         const prefix = `VoteRequestSpecificationDetailSms[${index}]`;
-                        data.append(`${prefix}.UseMobileNo`, useMobileNo);
                         row.querySelectorAll('input[data-sms-field]:enabled').forEach(function (input) {
                             data.append(`${prefix}.${input.dataset.smsField}`, input.value);
                         });
