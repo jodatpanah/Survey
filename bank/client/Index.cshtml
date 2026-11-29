@@ -222,7 +222,7 @@
                                         <div class="pane">
                                                 <div class="input-box">
                                                     <div class="input-group">
-                                                        <input type="tel" id="CodeOtp" class="input input-group-addon" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-labelledby="survey-login-otp-label">
+                                                        <input type="text" id="CodeOtp" name="otp" class="input input-group-addon" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-labelledby="survey-login-otp-label">
                                                     </div>
                                                 </div>
                                             </div>
@@ -240,12 +240,7 @@
                                         default:
                                             <div class="otp-container" id="otpContainer">
                                              
-                                                <input type="tel" id="otpHidden"
-                                                       autocomplete="one-time-code"
-                                                       style="position:absolute; opacity:0; pointer-events:none; width:0; height:0;"
-                                                       tabindex="-1">
-
-                                                <input type="tel" class="input otp-input" maxlength="1" autocomplete="off" onkeypress="return isNumberKey(event)">
+                                                <input type="text" name="otp" class="input otp-input" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="کد تأیید">
                                                 <input type="tel" class="input otp-input" maxlength="1" autocomplete="off" onkeypress="return isNumberKey(event)">
                                                 <input type="tel" class="input otp-input" maxlength="1" autocomplete="off" onkeypress="return isNumberKey(event)">
                                                 <input type="tel" class="input otp-input" maxlength="1" autocomplete="off" onkeypress="return isNumberKey(event)">

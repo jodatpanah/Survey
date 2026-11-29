@@ -11,6 +11,7 @@ var VotePackageId;
 var surveyLoginIdentifier;
 var lastEditedIdentifier;
 let isSendingSurveyOtp = false;
+let otpAutofillController;
 var QuestionTypeId;
 var VotePackageTitle;
 var VotePackagegoodByeMessage;
@@ -43,23 +44,6 @@ var zoomSvg = `
 </svg>`;
 
 $(document).ready(function () {
-    const otpInputs = document.querySelectorAll('.otp-input'); // کلاس inputهای OTP رو بذار
-    otpInputs[0]?.addEventListener('paste', function (e) {
-        e.preventDefault();
-        const pastedData = e.clipboardData.getData('text').trim();
-        const digits = pastedData.replace(/\D/g, ''); // فقط عدد
-        otpInputs.forEach((input, index) => {
-            if (digits[index]) {
-                input.value = toPersianDigits(digits[index]);
-            }
-        });
-        // focus بره روی آخرین خونه پر شده
-        const lastIndex = Math.min(digits.length - 1, otpInputs.length - 1);
-        if (lastIndex >= 0) otpInputs[lastIndex].focus();
-    });
-
-
-
     const timerLabel = document.getElementById('base-timer-label');
     if (timerLabel) {
         new MutationObserver(() => {
@@ -69,6 +53,7 @@ $(document).ready(function () {
         }).observe(timerLabel, { childList: true, characterData: true, subtree: true });
     }
     configureSurveyLogin();
+    window.addEventListener('pagehide', cancelOtpAutofill);
 
     // Get token from meta tag (or localStorage/sessionStorage)
     const token = $('#JWT').val();
@@ -82,34 +67,6 @@ $(document).ready(function () {
         });
     }
 
-
-    //if ('OTPCredential' in window) {
-    //    const ac = new AbortController();
-
-    //    document.getElementById('verifyOtpBtn')?.addEventListener('click', () => ac.abort(), { once: true });
-
-
-    //    navigator.credentials.get({ otp: { transport: ['sms'] }, signal: ac.signal })
-    //        .then(otp => {
-    //            const hidden = document.getElementById('otpHidden');
-    //            const single = document.getElementById('CodeOtp');
-
-    //            if (hidden) {
-    //                document.querySelectorAll('.otp-input').forEach((inp, i) => {
-    //                    inp.value = toPersianDigits(otp.code[i] || '');
-    //                });
-    //                hidden.value = otp.code;
-    //            } else if (single) {
-    //                single.value = otp.code;
-    //            }
-    //        })
-    //        .catch(err => {
-    //            if (err.name === 'AbortError') return;
-    //            console.error('❌ OTP error:', err);
-    //        });
-
-
-    //}
 
     ProcessTypeIdYaas = $("#ProcessTypeIdYaas").val();
 
@@ -478,7 +435,8 @@ const countdownTimer = new Timer(
         }
     },
     function () {
-        clearOtpInputs()
+        cancelOtpAutofill();
+        clearOtpInputs();
 
         $("#textotpCodeBox").removeClass("hidden");
 
@@ -561,10 +519,45 @@ function sendOtpCode() {
     closeNumberPad();
 }
 
+function cancelOtpAutofill() {
+    otpAutofillController?.abort();
+    otpAutofillController = undefined;
+}
+
+async function readSmsOtp(controller) {
+    const timeout = setTimeout(() => controller.abort(), TIMER_DURATION * 1000);
+    try {
+        const credential = await navigator.credentials.get({
+            otp: { transport: ['sms'] },
+            signal: controller.signal
+        });
+        return credential?.code;
+    } catch {
+        // If autofill is unavailable or declined, the code can still be entered manually.
+        return undefined;
+    } finally {
+        clearTimeout(timeout);
+    }
+}
+
+function startOtpAutofill() {
+    cancelOtpAutofill();
+    if (typeLoad === '5' || !window.isSecureContext || !('OTPCredential' in window)
+        || !navigator.credentials?.get || !document.querySelector('.LoginStep2 [autocomplete="one-time-code"]')) {
+        return undefined;
+    }
+
+    const controller = new AbortController();
+    otpAutofillController = controller;
+    return { signal: controller.signal, code: readSmsOtp(controller) };
+}
+
 function sendOtpCodeSms(VoterLoginMethodType) {
     if (isSendingSurveyOtp) return;
     isSendingSurveyOtp = true;
 
+    // Begin listening before the server sends the SMS.
+    const autofill = startOtpAutofill();
     $.ajax({
         type: 'POST',
         dataType: 'JSON',
@@ -594,15 +587,22 @@ function sendOtpCodeSms(VoterLoginMethodType) {
                 $('#MobileNumberEnterByUser').text(toPersianDigits(surveyLoginIdentifier));
                 countdownTimer.reset();
                 countdownTimer.start();
+                autofill?.code.then(code => {
+                    if (!autofill.signal.aborted && /^[0-9]{6}$/.test(code || '') && !getOtpValue()) {
+                        fillOtpInputs(code);
+                    }
+                });
                 return;
             }
 
+            cancelOtpAutofill();
             const error = data.operationErrors?.[0];
             const message = error?.description || 'ارسال پیامک تایید انجام نشد.';
             $('.alertFild').text(message).show();
             if (error?.code === 7 || error?.code === 19) showAlert(message);
         },
         error: function () {
+            cancelOtpAutofill();
             showAlert('خطا ! لطفا با ادمین سیستم تماس بگیرید');
         },
         complete: function () {
@@ -651,6 +651,7 @@ function VerifiedOtp() {
     }
 
     else {
+        cancelOtpAutofill();
         $.ajax({
             type: "POST",
             dataType: 'JSOn',
@@ -709,6 +710,8 @@ $('.close-btn').click(function () {
 
 });
 function editNumber() {
+    cancelOtpAutofill();
+    countdownTimer.stop();
     $('.LoginStep2').addClass('d-none');
     $('.LoginStep1').removeClass('d-none');
     clearOtpInputs(false);
@@ -2738,10 +2741,39 @@ $(function () {
 
 
 
+function fillOtpInputs(code) {
+    const inputs = document.querySelectorAll('.otp-input');
+    if (!inputs.length) {
+        const input = document.getElementById('CodeOtp');
+        if (input) input.value = code;
+        return;
+    }
+
+    inputs.forEach((input, index) => {
+        input.value = toPersianDigits(code[index] || '');
+    });
+    inputs[Math.min(code.length, inputs.length - 1)].focus();
+}
+
 document.querySelectorAll('.otp-input').forEach((input, index, inputs) => {
+    if (index === 0) {
+        input.addEventListener('paste', event => {
+            const digits = toLatinDigits(event.clipboardData.getData('text')).replace(/[^0-9]/g, '');
+            if (!digits) return;
+            event.preventDefault();
+            fillOtpInputs(digits.slice(0, inputs.length));
+        });
+    }
+
     input.addEventListener('input', () => {
-        // بعد از وارد کردن رقم، برو به بعدی
-        if (input.value.length === 1 && index < inputs.length - 1) {
+        const digits = toLatinDigits(input.value).replace(/[^0-9]/g, '');
+        if (index === 0 && digits.length > 1) {
+            fillOtpInputs(digits.slice(0, inputs.length));
+            return;
+        }
+
+        input.value = toPersianDigits(digits.slice(0, 1));
+        if (input.value && index < inputs.length - 1) {
             inputs[index + 1].focus();
         }
     });
