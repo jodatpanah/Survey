@@ -6853,6 +6853,7 @@ input.inputFild[pattern] {
 ========================================================= */
 
 .starterVotepackage .survey-welcome-panel-content {
+    box-sizing: border-box;
     width: 100%;
     max-width: 560px;
     min-height: 0;
@@ -6868,7 +6869,7 @@ input.inputFild[pattern] {
 .starterVotepackage .survey-welcome-copy {
     width: 100%;
     min-height: 0;
-    flex: 1 1 0;
+    flex: 0 1 auto;
     overflow-y: auto;
     overscroll-behavior: contain;
     overflow-wrap: anywhere;
@@ -6881,10 +6882,7 @@ input.inputFild[pattern] {
 
 .starterVotepackage .survey-welcome-title {
     width: 100%;
-    max-height: 5.1em;
     margin: 0;
-    flex: 0 1 auto;
-    overflow: auto;
     overflow-wrap: anywhere;
     color: #191b1a;
     font-size: 24px;
@@ -6903,8 +6901,7 @@ input.inputFild[pattern] {
     position: relative;
     width: 72px;
     height: 10px;
-    margin: 0 auto;
-    flex: 0 0 10px;
+    margin: 12px auto;
     display: flex;
     align-items: center;
     justify-content: center;
