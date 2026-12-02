@@ -1,0 +1,155 @@
+#kt_charts_widget_2_chart .apexcharts-tooltip {
+    width: 100%;
+}
+#kt_charts_widget_2_chart {
+    height: 350px
+}
+
+.cursor-auto {
+    cursor: auto !important;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.display-none {
+    display: none !important;
+}
+
+.display-block {
+    display: block !important;
+}
+
+.display-inline-block {
+    display: inline-block !important;
+}
+
+.display-flex {
+    display: flex !important;
+}
+
+.text-red {
+    color: red !important;
+}
+
+.text-wrap {
+    text-wrap: wrap;
+}
+
+/* ========================================================
+   ساختار و استایل اصلاح‌شده تب‌ها (مدرن، سبک و بدون تیرگی زننده)
+   ======================================================== */
+
+.custom-glass-tabs {
+    background: #f1f5f9;
+    border-radius: 14px;
+    padding: 6px;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    gap: 8px;
+    margin: 16px 0;
+    align-items: center;
+}
+
+    .custom-glass-tabs .custom-tab-item {
+        flex: 1;
+        list-style: none;
+    }
+
+    .custom-glass-tabs .custom-tab-link {
+        position: relative;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        color: #64748b;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 10px 16px;
+        text-decoration: none;
+        transition: all 0.25s ease;
+        overflow: hidden;
+    }
+
+        /* حالت هاور (Hover) */
+        .custom-glass-tabs .custom-tab-link:hover {
+            background: rgba(255, 255, 255, 0.6);
+            color: #334155;
+            transform: translateY(-1px);
+        }
+
+        /* حالت فعال (Active) */
+        .custom-glass-tabs .custom-tab-link.active {
+            background: #ffffff !important;
+            color: #0f172a !important;
+            border-color: #9ae33ca3 !important;
+            box-shadow: 0 4px 12px rgb(92 187 90 / 11%), 0 2px 6px rgb(200 225 169 / 45%) !important;
+            transform: none;
+        }
+
+    /* آیکون / دایره داخل تب */
+    .custom-glass-tabs .custom-tab-symbol {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #e2e8f0;
+        transition: all 0.25s ease;
+        flex-shrink: 0;
+    }
+
+    /* هاور روی آیکون */
+    .custom-glass-tabs .custom-tab-link:hover .custom-tab-symbol {
+        background: #cbd5e1;
+    }
+
+    /* دایره آیکون در تب فعال */
+    .custom-glass-tabs .custom-tab-link.active .custom-tab-symbol {
+        background: linear-gradient(135deg, #F5FBDA 0%, #D9EFBD 100%);
+        box-shadow: 0 2px 8px rgba(183, 226, 142, 0.5);
+    }
+
+    /* رنگ آیکون‌ها (سبز تم لیمویی/نعنایی) */
+    .custom-glass-tabs .custom-tab-link .svg-icon,
+    .custom-glass-tabs .custom-tab-link .svg-icon svg {
+        color: #98f620 !important;
+        stroke: #82ca27 !important;
+        transition: all 0.25s ease;
+    }
+
+    /* هاور تب - کمی روشن‌تر */
+    .custom-glass-tabs .custom-tab-link:hover .svg-icon,
+    .custom-glass-tabs .custom-tab-link:hover .svg-icon svg {
+        color: #98f620 !important;
+        stroke: #82ca27 !important;
+    }
+
+    /* تب فعال - همان سبز یکدست و تمیز */
+    .custom-glass-tabs .custom-tab-link.active .svg-icon,
+    .custom-glass-tabs .custom-tab-link.active .svg-icon svg {
+        color: #98f620 !important;
+        stroke: #82ca27 !important;
+    }
+
+
+    /* عنوان تب */
+    .custom-glass-tabs .custom-tab-title {
+        font-size: 0.92rem;
+        font-weight: 600;
+        letter-spacing: normal;
+    }
+
+@media (max-width: 768px) {
+    .custom-glass-tabs {
+        flex-direction: column;
+    }
+
+        .custom-glass-tabs .custom-tab-link {
+            justify-content: flex-start;
+        }
+}
