@@ -1,0 +1,563 @@
+/* allowedUsers.css */
+
+.allowed-users-block {
+    margin-top: 8px;
+}
+
+/* Panel */
+.allowed-users-panel {
+    border: 1px solid #edf1f5;
+    border-radius: 16px;
+    background: rgba(255,255,255,.85);
+    backdrop-filter: blur(10px);
+    padding: 14px;
+}
+
+/* Header */
+.allowed-users-panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.allowed-users-panel__title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    color: #111827;
+}
+
+.allowed-users-panel__icon {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(79,141,253,.18), rgba(110,200,255,.22));
+    border: 1px solid rgba(79,141,253,.25);
+}
+
+.allowed-users-panel__count {
+    min-width: 30px;
+    height: 30px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: rgba(79,141,253,.12);
+    border: 1px solid rgba(79,141,253,.25);
+    color: #1f4fd6;
+    font-weight: 700;
+    font-size: 12px;
+}
+
+/* List */
+.allowed-users-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    max-height: 302px;
+    overflow-y: scroll;
+}
+
+/* Card */
+.allowed-user-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 12px;
+    border: 1px solid #edf1f5;
+    border-radius: 14px;
+    background: #fff;
+    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+    .allowed-user-card:hover {
+        border-color: rgba(79,141,253,.55);
+        box-shadow: 0 10px 26px rgba(17,24,39,.08);
+        transform: translateY(-1px);
+    }
+
+.allowed-user-card__left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.allowed-user-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: .2px;
+    background: linear-gradient(135deg, #4f8dfd, #6ec8ff);
+    flex: 0 0 auto;
+}
+
+.allowed-user-meta {
+    min-width: 0;
+}
+
+.allowed-user-name {
+    font-weight: 750;
+    color: #111827;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.allowed-user-sub {
+    margin-top: 2px;
+    font-size: 12px;
+    color: #6b7280;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.allowed-user-card__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+}
+
+.allowed-user-remove, .allowed-votepackage-remove {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    border: 1px solid rgba(239,68,68,.25);
+    background: rgba(239,68,68,.10);
+    color: #ef4444;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease, border-color .15s ease, transform .15s ease;
+}
+
+    .allowed-user-remove:hover, .allowed-votepackage-remove:hover {
+        background: #ef4444;
+        color: #fff;
+        border-color: #ef4444;
+        transform: translateY(-1px);
+    }
+
+.allowed-users-empty {
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px dashed #e5e7eb;
+    color: #6b7280;
+    background: rgba(249,250,251,.7);
+    font-size: 13px;
+}
+
+
+.allowed-user-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    overflow: hidden;
+    flex: 0 0 auto;
+    background: linear-gradient(135deg, #4f8dfd, #6ec8ff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.allowed-user-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.allowed-user-avatar-text {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: .2px;
+}
+
+
+/* فقط برای AllowedUserIds: آیتم‌های انتخاب شده را مخفی کن */
+#AllowedUserIds + .select2 .select2-selection__rendered .select2-selection__choice {
+    display: none !important;
+}
+
+/* ارتفاع و ظاهر بهتر */
+#AllowedUserIds + .select2 .select2-selection--multiple {
+    min-height: 42px;
+    padding: 6px 10px;
+}
+
+/* سرچ همیشه دیده شود */
+#AllowedUserIds + .select2 .select2-search__field {
+    width: 100% !important;
+}
+
+/* فقط برای AllowedUserIds */
+#AllowedUserIds + .select2 .select2-selection__choice__remove {
+    display: none !important;
+}
+
+/* اگر خود چیپ‌ها را هم مخفی کرده‌ای و فقط می‌خواهی سرچ بماند */
+#AllowedUserIds + .select2 .select2-selection__choice {
+    display: none !important;
+}
+
+/* کانتینر اصلی فیلترها */
+.restriction-filters {
+    direction: rtl;
+    width: 100%;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #dfe4ec;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(16, 24, 40, 0.04);
+}
+
+/* دکمه باز و بسته کردن */
+.restriction-filters__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    padding: 0.85rem 1rem;
+    color: #344054;
+    text-align: right;
+    background: linear-gradient(135deg, #f8faff, #f5f7fb);
+    border: 0;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+    .restriction-filters__toggle:hover {
+        background: linear-gradient(135deg, #f1f5ff, #f2f5f9);
+    }
+
+.restriction-filters__toggle-content {
+    display: flex;
+    gap: 16px
+}
+
+/* آیکن فیلتر */
+.restriction-filters__filter-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    color: #2563eb;
+    background: #dbeafe;
+    border-radius: 10px;
+}
+
+/* عنوان و متن خلاصه */
+.restriction-filters__title,
+.restriction-filters__summary {
+    display: block;
+}
+
+.restriction-filters__title {
+    margin-bottom: 0.2rem;
+    color: #1d2939;
+    font-size: 0.86rem;
+    font-weight: 800;
+}
+
+.restriction-filters__summary {
+    max-width: 650px;
+    overflow: hidden;
+    color: #98a2b3;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+    /* وضعیت انتخاب‌شده */
+    .restriction-filters__summary.has-selection {
+        color: #2563eb;
+        font-weight: 700;
+    }
+
+/* فلش */
+.restriction-filters__toggle-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    color: #667085;
+    transition: transform 0.25s ease;
+}
+
+.restriction-filters.is-open .restriction-filters__toggle-arrow {
+    transform: rotate(180deg);
+}
+
+/* محتوای بازشونده */
+.restriction-filters__content {
+    display: none;
+    padding: 1rem;
+    background: #ffffff;
+    border-top: 1px solid #eaecf0;
+}
+
+.restriction-filters.is-open .restriction-filters__content {
+    display: block;
+}
+
+/* متن راهنما */
+.restriction-filters__hint {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    padding: 0.7rem 0.8rem;
+    color: #667085;
+    background: #f8fafc;
+    border: 1px dashed #d0d5dd;
+    border-radius: 9px;
+    font-size: 0.76rem;
+    line-height: 1.8;
+}
+
+.restriction-filters__hint-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 19px;
+    height: 19px;
+    color: #ffffff;
+    background: #64748b;
+    border-radius: 50%;
+    font-size: 0.7rem;
+    font-weight: 800;
+}
+
+/* چیدمان سه فیلتر */
+.restriction-filters__fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+}
+
+/* هر فیلتر */
+.restriction-filter {
+    position: relative;
+    min-width: 0;
+}
+
+    .restriction-filter label {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        margin-bottom: 0.45rem;
+        color: #475467;
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+
+/* شماره مرحله */
+.restriction-filter__step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    color: #ffffff;
+    border-radius: 7px;
+    font-size: 0.7rem;
+    font-weight: 800;
+}
+
+/* رنگ اختصاصی هر مرحله */
+.restriction-filter--zone .restriction-filter__step {
+    background: #7c3aed;
+}
+
+.restriction-filter--management .restriction-filter__step {
+    background: #2563eb;
+}
+
+.restriction-filter--field .restriction-filter__step {
+    background: #0f9f8f;
+}
+
+.restriction-filter--organization .restriction-filter__step {
+    background: #83bb00;
+}
+
+/* سلکت‌ها */
+.restriction-filter__select {
+    width: 100%;
+    min-height: 42px;
+    padding: 0.55rem 2.5rem 0.55rem 0.8rem;
+    color: #344054;
+    background-color: #ffffff;
+    border: 1px solid #d0d5dd;
+    border-right-width: 4px;
+    border-radius: 9px;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    font-size: 0.8rem;
+    font-weight: 500;
+    background-image: linear-gradient(45deg, transparent 50%, #98a2b3 50%), linear-gradient(135deg, #98a2b3 50%, transparent 50%);
+    background-position: calc(100% - 19px) 17px, calc(100% - 14px) 17px;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    transition: all 0.2s ease;
+}
+
+/* رنگ نوار کناری هر فیلتر */
+.restriction-filter--zone .restriction-filter__select {
+    border-right-color: #7c3aed;
+}
+
+.restriction-filter--management .restriction-filter__select {
+    border-right-color: #2563eb;
+}
+
+.restriction-filter--field .restriction-filter__select {
+    border-right-color: #0f9f8f;
+}
+
+.restriction-filter--organization .restriction-filter__select {
+    border-right-color: #83bb00;
+}
+
+/* Hover */
+.restriction-filter__select:hover {
+    border-color: #98a2b3;
+    background-color: #fcfdff;
+}
+
+/* Focus */
+.restriction-filter--zone .restriction-filter__select:focus {
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+}
+
+.restriction-filter--management .restriction-filter__select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.restriction-filter--field .restriction-filter__select:focus {
+    border-color: #0f9f8f;
+    box-shadow: 0 0 0 3px rgba(15, 159, 143, 0.12);
+}
+
+/* حالت موبایل */
+@media (max-width: 768px) {
+    .restriction-filters__fields {
+        grid-template-columns: 1fr;
+    }
+
+    .restriction-filters__summary {
+        max-width: 240px;
+    }
+
+    .restriction-filters__hint {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 480px) {
+    .restriction-filters__toggle {
+        padding: 0.75rem;
+    }
+
+    .restriction-filters__content {
+        padding: 0.75rem;
+    }
+
+    .restriction-filters__filter-icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    .restriction-filters__summary {
+        max-width: 180px;
+    }
+}
+
+.restriction-filters__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex: 0 0 auto;
+}
+
+.restriction-filters__clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 0 0.8rem;
+    color: #b42318;
+    background: #fff5f5;
+    border: 1px solid #fecdca;
+    border-radius: 9px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+    .restriction-filters__clear:hover {
+        color: #ffffff;
+        background: #d92d20;
+        border-color: #d92d20;
+        box-shadow: 0 4px 10px rgba(217, 45, 32, 0.16);
+    }
+
+    .restriction-filters__clear:active {
+        transform: translateY(1px);
+    }
+
+.restriction-filters__add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 0 0.8rem;
+    color: #27b418;
+    background: #f6fff5;
+    border: 1px solid #00a30d;
+    border-radius: 9px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+    .restriction-filters__add:hover {
+        color: #ffffff;
+        background: #00a30d;
+        border-color: #00a30d;
+        box-shadow: 0 4px 10px rgba(217, 45, 32, 0.16);
+    }
+
+    .restriction-filters__add:active {
+        transform: translateY(1px);
+    }
