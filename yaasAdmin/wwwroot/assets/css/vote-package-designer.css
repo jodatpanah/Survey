@@ -156,24 +156,26 @@
 .vp-designer-toolbar strong { margin-inline-start: .35rem; }
 #vp-change-purpose { color: var(--vp-accent); background: var(--vp-tint); border-radius: .65rem; }
 #vp-change-purpose i { color: inherit; }
-/* RTL workflow navigator: a single surface, distinct step illustrations and directional arrows. */
+/* Icon-based horizontal workflow — shared by create and update. */
 #kt_stepper_example_clickable .vp-step-shell {
     box-sizing: border-box;
     background: #fff;
     border: 1px solid #e1e8ec;
-    border-radius: 1.15rem;
-    padding: clamp(.85rem, 2vw, 1.4rem);
-    box-shadow: 0 4px 20px rgb(34 57 74 / 5%);
+    border-radius: 1.25rem;
+    padding: clamp(1rem, 2.4vw, 1.75rem);
+    box-shadow: 0 6px 24px rgb(34 57 74 / 5%);
 }
 #kt_stepper_example_clickable .vp-step-list {
-    --step-gap: 2rem;
+    --step-gap: clamp(2rem, 3.5vw, 3.5rem);
+    --step-icon-size: 4.25rem;
+    --step-pad-top: 1rem;
     display: flex;
     flex-wrap: nowrap;
     align-items: stretch;
     direction: rtl;
     gap: var(--step-gap);
     width: 100%;
-    max-width: 1200px;
+    max-width: 1280px;
     margin: 0 auto;
     padding: .3rem .2rem .55rem;
     overflow-x: auto;
@@ -183,19 +185,20 @@
 }
 #kt_stepper_example_clickable .vp-step-list .vp-step {
     position: relative;
-    flex: 1 0 8.75rem;
-    min-width: 8.75rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
+    flex: 1 0 10.25rem;
+    min-width: 10.25rem;
+    display: grid;
+    grid-template-rows: var(--step-icon-size) auto 1fr;
+    align-items: start;
+    justify-items: center;
+    align-content: start;
     text-align: center;
-    gap: .55rem;
+    row-gap: .55rem;
     margin: 0;
-    padding: .9rem .55rem;
-    min-height: 7.5rem;
+    padding: var(--step-pad-top) .65rem 1rem;
+    min-height: 9.5rem;
     border: 1px solid transparent;
-    border-radius: .9rem;
+    border-radius: 1rem;
     background: transparent;
     color: var(--vp-muted);
     font-family: inherit;
@@ -206,54 +209,57 @@
     position: relative;
     display: grid;
     place-items: center;
-    flex: none;
-    width: 3.65rem;
-    height: 3.65rem;
-    border-radius: 1rem;
-    background: #edf2f5;
+    width: var(--step-icon-size);
+    height: var(--step-icon-size);
+    border-radius: 1.2rem;
+    background: #f0f3f5;
     color: #647987;
 }
-.vp-step-icon > svg { width: 2rem; height: 2rem; display: block; }
+.vp-step-icon > svg { width: 2.3rem; height: 2.3rem; display: block; }
 .vp-step-number {
     position: absolute;
     inset-inline-end: -.3rem;
     inset-block-start: -.3rem;
     display: grid;
     place-items: center;
-    width: 1.4rem;
-    height: 1.4rem;
+    width: 1.55rem;
+    height: 1.55rem;
     border: 2px solid #fff;
     border-radius: 50%;
     background: #dce5e9;
     color: #526675;
-    font-size: .75rem;
+    font-size: .82rem;
     font-weight: 800;
     line-height: 1;
 }
-.vp-step-number svg { display: none; width: .85rem; height: .85rem; }
-.vp-step-title { display: block; font-size: clamp(1.13rem, 1.4vw, 1.35rem); font-weight: 750; line-height: 1.65; }
+.vp-step-number svg { display: none; width: .9rem; height: .9rem; }
+.vp-step-title { display: block; font-size: clamp(1.2rem, 1.5vw, 1.4rem); font-weight: 800; line-height: 1.6; margin: .1rem 0 0; color: inherit; }
+.vp-step-status { font-size: .9rem; line-height: 1.5; color: #647987; }
 .vp-step-arrow {
     pointer-events: none;
     position: absolute;
-    inset-inline-end: calc((var(--step-gap) + 1.5rem) / -2);
-    inset-block-start: calc(.9rem + 1.075rem);
-    width: 1.5rem;
-    height: 1.5rem;
+    inset-inline-end: calc(-1 * var(--step-gap));
+    inset-block-start: calc(var(--step-pad-top) + var(--step-icon-size) / 2 - .8rem);
+    width: var(--step-gap);
+    height: 1.6rem;
+    display: grid;
+    place-items: center;
     color: #a4b3bc;
 }
-.vp-step-arrow svg { width: 100%; height: 100%; display: block; }
+.vp-step-arrow svg { width: 100%; max-width: 2.5rem; height: 100%; display: block; }
 #kt_stepper_example_clickable .vp-step-list .vp-step[aria-current="step"] {
     color: var(--vp-ink);
     background: #edf5f4;
     border-color: #b9d6d2;
 }
-.vp-step[aria-current="step"] .vp-step-icon { background: var(--vp-accent); color: #fff; }
+.vp-step[aria-current="step"] .vp-step-icon { background: var(--vp-accent); color: #fff; box-shadow: 0 4px 12px rgb(38 86 92 / 16%); }
 .vp-step[aria-current="step"] .vp-step-number { background: var(--vp-ink); color: #fff; }
+.vp-step[aria-current="step"] .vp-step-status { color: var(--vp-accent); font-weight: 700; }
 .vp-step.vp-complete .vp-step-icon { color: var(--vp-accent); background: var(--vp-tint); }
 .vp-step.vp-complete .vp-step-number { color: #fff; background: var(--vp-accent); }
 .vp-step.vp-complete .vp-step-digit { display: none; }
 .vp-step.vp-complete .vp-step-number svg { display: block; }
-.vp-step.vp-complete .vp-step-arrow { color: var(--vp-accent); }
+.vp-step.vp-complete .vp-step-status, .vp-step.vp-complete .vp-step-arrow { color: var(--vp-accent); }
 #kt_stepper_example_clickable .vp-step-list button.vp-step { cursor: pointer; }
 #kt_stepper_example_clickable .vp-step-list button.vp-step:not([aria-current="step"]):hover { background-color: #f3f6f7; color: var(--vp-ink); }
 #kt_stepper_example_clickable .vp-step-list .vp-step:focus-visible { outline: 2px solid var(--vp-accent); outline-offset: -2px; }
@@ -339,11 +345,11 @@
 .vp-route-node[aria-pressed="true"] { border-color: var(--vp-accent); background: var(--vp-tint); box-shadow: inset -3px 0 var(--vp-accent); }
 .vp-route-node small { display: block; color: var(--vp-muted); margin-top: .2rem; }
 @media (max-width: 600px) {
-    #kt_stepper_example_clickable .vp-step-shell { padding: .7rem; }
-    #kt_stepper_example_clickable .vp-step-list { --step-gap: 1.75rem; }
-    #kt_stepper_example_clickable .vp-step-list .vp-step { flex: 0 0 8.25rem; min-width: 8.25rem; padding: .8rem .45rem; min-height: 7rem; }
-    .vp-step-title { font-size: 1.1rem; }
-    .vp-step-arrow { inset-block-start: calc(.8rem + 1.075rem); }
+    #kt_stepper_example_clickable .vp-step-shell { padding: .75rem; }
+    #kt_stepper_example_clickable .vp-step-list { --step-gap: 2rem; --step-icon-size: 3.75rem; --step-pad-top: .85rem; }
+    #kt_stepper_example_clickable .vp-step-list .vp-step { flex: 0 0 9rem; min-width: 9rem; padding-inline: .5rem; min-height: 8.5rem; }
+    .vp-step-title { font-size: 1.15rem; }
+    .vp-step-icon > svg { width: 2rem; height: 2rem; }
     .vp-route-columns { grid-template-columns: 1fr; gap: 1rem; }
     .vp-route-columns > div + div::before { content: none; }
     .vp-route-branches, .vp-route-targets { max-height: 10rem; }

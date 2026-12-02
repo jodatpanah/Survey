@@ -132,7 +132,8 @@ window.createVotePackageDesigner = function () {
                     </span>
                 </span>
                 <strong class="vp-step-title">${descriptions[step].desc}</strong>
-                ${index < steps.length - 1 ? '<span class="vp-step-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M20 12H4m7-7-7 7 7 7"/></svg></span>' : ''}
+                <span class="vp-step-status"></span>
+                ${index < steps.length - 1 ? '<span class="vp-step-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M20 12H4m6-6-6 6 6 6"/></svg></span>' : ''}
             </${tag}>
         `).join('');
         nav.firstElementChild?.classList.add('current');
@@ -145,6 +146,8 @@ window.createVotePackageDesigner = function () {
             if (index + 1 === position) step.setAttribute('aria-current', 'step');
             else step.removeAttribute('aria-current');
             step.classList.toggle('vp-complete', index + 1 < position);
+            const status = step.querySelector('.vp-step-status');
+            if (status) status.textContent = index + 1 === position ? 'مرحله فعلی' : index + 1 < position ? 'تکمیل شده' : 'مرحله ' + (index + 1).toLocaleString('fa-IR');
         });
         // Keep the active step visible on narrow screens without scrolling the page.
         const active = steps[position - 1];
