@@ -1,0 +1,370 @@
+.glass-dropdown-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    font-size: 0.95rem;
+}
+
+.glass-dropdown-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(73, 10, 67, 0.18);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: 48px;
+    user-select: none;
+    box-shadow: 0 2px 12px rgba(73, 10, 67, 0.07);
+}
+
+.glass-dropdown-trigger:hover {
+    border-color: rgba(73, 10, 67, 0.32);
+    box-shadow: 0 4px 20px rgba(73, 10, 67, 0.12);
+    transform: translateY(-1px);
+}
+
+.glass-dropdown-trigger.open {
+    border-color: rgba(73, 10, 67, 0.4);
+    background: rgba(255, 255, 255, 0.75);
+    box-shadow: 0 6px 24px rgba(73, 10, 67, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    border-radius: 14px 14px 0 0;
+}
+
+.glass-dropdown-selected {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1;
+    align-items: center;
+    min-height: 28px;
+}
+
+.glass-dropdown-placeholder {
+    color: rgba(73, 10, 67, 0.45);
+    font-size: 0.9rem;
+}
+
+.glass-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px 3px 6px;
+    background: rgba(73, 10, 67, 0.1);
+    border: 1px solid rgba(73, 10, 67, 0.2);
+    border-radius: 20px;
+    font-size: 0.8rem;
+    color: #490a43;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    max-width: 160px;
+}
+
+.glass-tag span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.glass-tag-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: rgba(73, 10, 67, 0.15);
+    border: none;
+    cursor: pointer;
+    color: #490a43;
+    font-size: 0.75rem;
+    line-height: 1;
+    transition: background 0.2s ease;
+    flex-shrink: 0;
+}
+
+.glass-tag-remove:hover {
+    background: rgba(73, 10, 67, 0.35);
+    color: #fff;
+}
+
+.glass-tag-overflow {
+    padding: 3px 10px;
+    background: rgba(73, 10, 67, 0.08);
+    border: 1px dashed rgba(73, 10, 67, 0.25);
+    border-radius: 20px;
+    font-size: 0.78rem;
+    color: rgba(73, 10, 67, 0.7);
+    cursor: pointer;
+}
+
+.glass-dropdown-arrow {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+    color: rgba(73, 10, 67, 0.5);
+}
+
+.glass-dropdown-trigger.open .glass-dropdown-arrow {
+    transform: rotate(180deg);
+    color: #490a43;
+}
+
+.glass-clear-all {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(73, 10, 67, 0.1);
+    border: none;
+    cursor: pointer;
+    color: #490a43;
+    transition: background 0.2s ease;
+    flex-shrink: 0;
+}
+
+.glass-clear-all:hover {
+    background: rgba(73, 10, 67, 0.25);
+}
+
+.glass-clear-all.visible {
+    display: flex;
+}
+
+.glass-dropdown-panel {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(73, 10, 67, 0.18);
+    border-top: none;
+    border-radius: 0 0 14px 14px;
+    box-shadow: 0 12px 40px rgba(73, 10, 67, 0.15);
+    z-index: 999;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    animation: dropIn 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-dropdown-panel.visible {
+    display: flex;
+}
+
+@keyframes dropIn {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ─── Search Input ─── */
+.glass-search-box {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(73, 10, 67, 0.08);
+}
+
+.glass-search-input {
+    width: 100%;
+    padding: 8px 36px 8px 12px;
+    background: rgba(73, 10, 67, 0.05);
+    border: 1px solid rgba(73, 10, 67, 0.12);
+    border-radius: 10px;
+    outline: none;
+    font-size: 0.88rem;
+    color: #490a43;
+    font-family: inherit;
+    direction: rtl;
+    transition: border-color 0.2s ease;
+}
+
+    .glass-search-input::placeholder {
+        color: rgba(73, 10, 67, 0.4);
+    }
+
+    .glass-search-input:focus {
+        border-color: rgba(73, 10, 67, 0.35);
+    }
+
+.glass-search-wrap {
+    position: relative;
+}
+
+.glass-search-icon {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(73, 10, 67, 0.4);
+    pointer-events: none;
+    width: 16px;
+    height: 16px;
+}
+
+/* ─── Options List ─── */
+.glass-options-list {
+    list-style: none;
+    overflow-y: auto;
+    max-height: 240px;
+    padding: 6px 0;
+}
+
+    .glass-options-list::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .glass-options-list::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .glass-options-list::-webkit-scrollbar-thumb {
+        background: rgba(73, 10, 67, 0.2);
+        border-radius: 4px;
+    }
+
+/* ─── Option Item ─── */
+.glass-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    cursor: pointer;
+    transition: background 0.18s ease;
+    position: relative;
+}
+
+    .glass-option:hover {
+        background: rgba(73, 10, 67, 0.06);
+    }
+
+    .glass-option.selected {
+        background: rgba(73, 10, 67, 0.09);
+    }
+
+        .glass-option.selected::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 20%;
+            bottom: 20%;
+            width: 3px;
+            background: #490a43;
+            border-radius: 0 3px 3px 0;
+        }
+
+/* ─── Custom Checkbox ─── */
+.glass-checkbox {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border: 2px solid rgba(73, 10, 67, 0.25);
+    background: rgba(255, 255, 255, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+}
+
+.glass-option.selected .glass-checkbox {
+    background: #490a43;
+    border-color: #490a43;
+}
+
+.glass-checkbox svg {
+    width: 11px;
+    height: 11px;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.glass-option.selected .glass-checkbox svg {
+    opacity: 1;
+}
+
+.glass-option-label {
+    font-size: 0.88rem;
+    color: #2d1a2b;
+    flex: 1;
+}
+
+/* ─── Empty / Loading State ─── */
+.glass-state-msg {
+    text-align: center;
+    padding: 20px;
+    color: rgba(73, 10, 67, 0.45);
+    font-size: 0.85rem;
+    list-style: none;
+}
+
+.glass-loader {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(73, 10, 67, 0.15);
+    border-top-color: #490a43;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin-bottom: 6px;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ─── Footer ─── */
+.glass-panel-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    border-top: 1px solid rgba(73, 10, 67, 0.07);
+    font-size: 0.8rem;
+    color: rgba(73, 10, 67, 0.55);
+}
+
+.glass-select-all {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #490a43;
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 2px 6px;
+    border-radius: 6px;
+    transition: background 0.2s ease;
+    font-family: inherit;
+}
+
+    .glass-select-all:hover {
+        background: rgba(73, 10, 67, 0.08);
+    }
+
+/* footer فقط در multi نمایش داده میشه */
+.glass-dropdown-wrapper:not([data-multi="true"]) .glass-panel-footer {
+    display: none;
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 480px) {
+    .glass-tag {
+        max-width: 110px;
+    }
+}
