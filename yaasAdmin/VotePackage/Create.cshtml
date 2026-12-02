@@ -13,7 +13,32 @@
     <link href="~/assets/css/VotePackageGraph.css" rel="stylesheet" type="text/css" asp-append-version="true" />
 }
 
-@await Html.PartialAsync("_VotePackagePurpose", Model)
+@{
+    var modelType = Model?.GetType();
+    var savedPurpose = ViewData["FormPurpose"] ?? modelType?.GetProperty("FormPurpose")?.GetValue(Model);
+    var savedNegativeMarking = ViewData["HasNegativeMarking"] ?? modelType?.GetProperty("HasNegativeMarking")?.GetValue(Model);
+}
+<section id="vote-package-purpose" class="vp-purpose" dir="rtl"
+         aria-labelledby="vp-purpose-heading" data-purpose="@savedPurpose" data-negative-marking="@savedNegativeMarking">
+    <h1 id="vp-purpose-heading" tabindex="-1">هدف فرم چیست؟</h1>
+    <div class="vp-purpose-grid" role="group" aria-labelledby="vp-purpose-heading">
+        <label class="vp-purpose-option">
+            <input type="radio" name="VotePackagePurposeSelection" value="Exam" />
+            <span><strong>آزمون</strong><small>سؤال‌های نمره‌دار، پاسخ درست و محدودیت ورود</small></span>
+        </label>
+        <label class="vp-purpose-option">
+            <input type="radio" name="VotePackagePurposeSelection" value="Survey" />
+            <span><strong>نظرسنجی</strong><small>دریافت نظر و سنجش رضایت</small></span>
+        </label>
+        <label class="vp-purpose-option">
+            <input type="radio" name="VotePackagePurposeSelection" value="DataCollection" />
+            <span><strong>جمع‌آوری داده</strong><small>دریافت اطلاعات، پاسخ متنی یا فایل</small></span>
+        </label>
+    </div>
+    <div class="vp-purpose-actions">
+        <button type="button" class="btn btn-primary" id="vp-purpose-continue" disabled>ادامه به تنظیمات فرم</button>
+    </div>
+</section>
 
 <div class="mb-5" id="setFormDetails" hidden>
     <div class="vp-designer-toolbar" dir="rtl">
