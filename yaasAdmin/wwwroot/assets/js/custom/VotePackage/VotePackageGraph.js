@@ -4,12 +4,14 @@ window.createVotePackageDesigner = function () {
 
     const wizard = document.getElementById('setFormDetails');
     const continueButton = document.getElementById('vp-purpose-continue');
-    const attempts = document.getElementById('MaxParticipations');
+    const registrations = document.getElementById('MaxParticipations');
+    const entries = document.getElementById('MaxExamEntries');
+    const duration = document.getElementById('ExamDurationMinutes');
     const negative = document.getElementById('vp-negative-marking');
     const route = document.getElementById('vp-question-route');
     const createQuestionLink = document.querySelector('[data-vp-create-question]');
     const changePurposeButton = document.getElementById('vp-change-purpose');
-    if (!wizard || !continueButton || !attempts || !negative || !route || !createQuestionLink || !changePurposeButton) {
+    if (!wizard || !continueButton || !registrations || !entries || !duration || !negative || !route || !createQuestionLink || !changePurposeButton) {
         return undefined;
     }
 
@@ -18,24 +20,20 @@ window.createVotePackageDesigner = function () {
         Survey: 'نظرسنجی',
         DataCollection: 'جمع‌آوری داده'
     };
-    let purpose = '';
+    let purpose = picker.dataset.purpose || '';
     let startQuestionId;
-    let savedSettings = {
-        FormPurpose: picker.dataset.purpose || '',
-        HasNegativeMarking: (picker.dataset.negativeMarking || '').toLowerCase() === 'true',
-        MaxParticipations: attempts.value
-    };
+    negative.checked = (picker.dataset.negativeMarking || '').toLowerCase() === 'true';
+    let savedSettings = settings();
 
     function isExam() {
         return purpose === 'Exam';
     }
 
     function settings() {
-        return {
-            FormPurpose: purpose,
-            HasNegativeMarking: isExam() && negative.checked,
-            MaxParticipations: attempts.value
-        };
+        const limits = isExam()
+            ? { MaxExamEntries: entries.value, ExamDurationMinutes: duration.value }
+            : { MaxParticipations: registrations.value };
+        return { FormPurpose: purpose, HasNegativeMarking: isExam() && negative.checked, ...limits };
     }
 
     function hasUnsavedSettings() {
@@ -49,7 +47,7 @@ window.createVotePackageDesigner = function () {
 
     function validateSettings() {
         if (!purpose) return false;
-        return !isExam() || attempts.reportValidity();
+        return isExam() ? entries.reportValidity() && duration.reportValidity() : registrations.reportValidity();
     }
 
     function syncQuestionLink() {
@@ -72,28 +70,44 @@ window.createVotePackageDesigner = function () {
         document.querySelectorAll('[data-vp-manual-weight]').forEach(element => {
             element.hidden = exam;
         });
-        attempts.min = exam ? '1' : '0';
-        attempts.required = exam;
-        if (exam && (!attempts.value || Number(attempts.value) === 0)) attempts.value = '1';
+        registrations.closest('[data-vp-registration-only]').hidden = exam;
+        registrations.disabled = exam;
+        entries.disabled = duration.disabled = !exam;
         document.querySelector('[data-vp-current-purpose]').textContent = labels[purpose];
         document.querySelector('[data-vp-title]').textContent = labels[purpose];
         document.querySelector('[data-vp-finish]').textContent = 'اتمام ' + labels[purpose];
         document.getElementById('Title').placeholder = 'عنوان ' + labels[purpose];
         syncQuestionLink();
-        picker.hidden = true;
+        picker.remove();
         wizard.hidden = false;
+        wizard.dispatchEvent(new Event('vp:purposechange'));
         changePurposeButton.focus();
     }
 
     function renderSteps(nav, steps, descriptions) {
         nav.classList.add('vp-step-list');
+        const editable = !!document.getElementById('HasPackageBeenUsed');
+        const tag = editable ? 'button' : 'div';
         nav.innerHTML = steps.map((step, index) => `
-            <button type="button" class="stepper-item vp-step ${index === 0 ? 'current' : ''}"
-                    data-kt-stepper-element="nav" data-kt-stepper-action="step" data-original-step="${step}">
-                <span class="vp-step-number">${(index + 1).toLocaleString('fa-IR')}</span>
-                <span>${step === 3 ? 'سؤال‌ها و مسیر پاسخ' : descriptions[step].desc.trim()}</span>
-            </button>
+            <${tag} ${editable ? 'type="button" data-kt-stepper-action="step"' : ''} class="stepper-item vp-step"
+                    data-kt-stepper-element="nav" data-original-step="${step}">
+                <span class="vp-step-number" aria-hidden="true">${(index + 1).toLocaleString('fa-IR')}</span>
+                <span><small>مرحله ${(index + 1).toLocaleString('fa-IR')} از ${steps.length.toLocaleString('fa-IR')}</small>
+                    <strong>${descriptions[step].desc}</strong></span>
+            </${tag}>
         `).join('');
+        nav.firstElementChild.classList.add('current');
+        updateProgress(1);
+    }
+
+    function updateProgress(position) {
+        const steps = wizard.querySelectorAll('.vp-step');
+        steps.forEach((step, index) => {
+            if (index + 1 === position) step.setAttribute('aria-current', 'step');
+            else step.removeAttribute('aria-current');
+            step.classList.toggle('vp-complete', index + 1 < position);
+        });
+        changePurposeButton.closest('.vp-designer-toolbar').hidden = position !== 1;
     }
 
     function selectStart() {
@@ -149,20 +163,120 @@ window.createVotePackageDesigner = function () {
         input.addEventListener('change', () => { continueButton.disabled = false; });
     });
     continueButton.disabled = !picker.querySelector('input:checked');
-    negative.checked = (picker.dataset.negativeMarking || '').toLowerCase() === 'true';
     negative.addEventListener('change', syncQuestionLink);
     continueButton.addEventListener('click', openWizard);
     changePurposeButton.addEventListener('click', () => {
         wizard.hidden = true;
-        picker.hidden = false;
+        wizard.before(picker);
         document.getElementById('vp-purpose-heading').focus();
     });
     $(document).on('change', '#drop-items input[name="isStartInPackage"]', function () {
         startQuestionId = this.value;
     });
 
-    return { isExam, settings, hasUnsavedSettings, markSettingsSaved, validateSettings, renderSteps, selectStart, afterQuestionSaved, validateExamOptions, configureAfterAdd, updateRouteChoice };
+    setupQuestionRouteMap(document.getElementById('kt_modal_condition'));
+
+    return { isExam, settings, updateProgress, hasUnsavedSettings, markSettingsSaved, validateSettings, renderSteps, selectStart, afterQuestionSaved, validateExamOptions, configureAfterAdd, updateRouteChoice };
 };
+
+function setupQuestionRouteMap(modal) {
+    const map = modal?.querySelector('[data-vp-route-map]');
+    if (!map) return;
+    const branches = map.querySelector('.vp-route-branches');
+    const targets = map.querySelector('.vp-route-targets');
+    const search = map.querySelector('input[type="search"]');
+    const destinationSelector = 'select[id^="getQuestionList"], select[class*="getQuestionList"], #ElseAnswearQuestion';
+    let routes = [];
+    let active;
+    let frame;
+
+    function node(label, pressed) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'vp-route-node';
+        button.textContent = label;
+        button.setAttribute('aria-pressed', String(pressed));
+        return button;
+    }
+
+    function branchLabel(select, index) {
+        if (select.id === 'ElseAnswearQuestion') return 'مسیر پیش‌فرض';
+        const row = select.closest('[data-repeater-item]');
+        const values = Array.from(row?.querySelectorAll('select, input:not([type="hidden"])') || [])
+            .filter(field => field !== select && !field.matches(destinationSelector) && field.value
+                && (!field.matches('select') || !field.selectedOptions[0]?.disabled))
+            .map(field => field.matches('select') ? field.selectedOptions[0]?.text.trim() : field.value);
+        const title = 'شرط ' + (index + 1).toLocaleString('fa-IR');
+        return values.length ? title + ' · ' + values.join('، ') : title;
+    }
+
+    function render() {
+        const focused = map.contains(document.activeElement) ? document.activeElement.dataset : {};
+        routes = Array.from(modal.querySelectorAll(destinationSelector))
+            .filter(select => !select.disabled && select.parentElement.getClientRects().length);
+        if (!routes.includes(active)) active = routes.find(select => select.id === 'ElseAnswearQuestion') || routes[0];
+        const branchNodes = routes.map((select, index) => {
+            const button = node(branchLabel(select, index), select === active);
+            button.dataset.branch = index;
+            const caption = document.createElement('small');
+            const selected = select.selectedOptions[0];
+            caption.textContent = selected && !selected.disabled && selected.value ? selected.text : 'مقصد انتخاب نشده';
+            button.append(caption);
+            return button;
+        });
+        branches.replaceChildren(...branchNodes);
+        const term = search.value.trim();
+        const options = Array.from(active?.options || []).filter(option =>
+            !option.disabled && option.value.trim() && option.value !== 'None' && option.text.includes(term));
+        targets.replaceChildren(...options.map(option => {
+            const button = node(option.text, option.selected);
+            button.dataset.destination = option.value;
+            return button;
+        }));
+        if (!options.length) targets.textContent = term ? 'سؤالی با این عنوان پیدا نشد.' : 'سؤال مقصدی در دسترس نیست.';
+        const nextFocus = focused.branch !== undefined ? branches.children[Number(focused.branch)]
+            : Array.from(targets.children).find(button => button.dataset.destination === focused.destination);
+        nextFocus?.focus({ preventScroll: true });
+    }
+
+    function scheduleRender() {
+        if (frame) return;
+        frame = requestAnimationFrame(() => { frame = null; render(); });
+    }
+
+    branches.addEventListener('click', event => {
+        const button = event.target.closest('[data-branch]');
+        if (!button) return;
+        active = routes[Number(button.dataset.branch)];
+        search.value = '';
+        render();
+    });
+    targets.addEventListener('click', event => {
+        const button = event.target.closest('[data-destination]');
+        if (!button || !active?.isConnected || active.disabled) return;
+        $(active).val(button.dataset.destination).trigger('change');
+        render();
+    });
+    search.addEventListener('input', render);
+    // Repeater rows, option lists and previously saved branches arrive asynchronously.
+    const observer = new MutationObserver(records => {
+        if (records.some(record => !map.contains(record.target))) scheduleRender();
+    });
+    $(modal).on('shown.bs.modal', () => {
+        active = null;
+        search.value = '';
+        observer.observe(modal.querySelector('.modal-body'), {
+            childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'disabled', 'hidden']
+        });
+        $(modal).on('change.vpRoute', 'select, input', scheduleRender);
+        render();
+    }).on('hidden.bs.modal', () => {
+        observer.disconnect();
+        $(modal).off('change.vpRoute');
+        cancelAnimationFrame(frame);
+        frame = null;
+    });
+}
 
 (function (window, $) {
     'use strict';

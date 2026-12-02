@@ -4,14 +4,16 @@
     ViewData["Title"] = "Update";
 }
 @section Styles {
-    <link href="~/assets/css/vote-package-designer.css" rel="stylesheet" asp-append-version="true" />
-    <link href="../assets/css/VotePackageUpdate.css" rel="stylesheet" type="text/css" />
+    <link href="~/assets/css/VotePackageUpdate.css" asp-append-version="true" rel="stylesheet" type="text/css" />
     <link href="~/assets/css/VotePackageGraph.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="~/assets/css/vote-package-designer.css" rel="stylesheet" asp-append-version="true" />
 }
 @{
     var modelType = Model?.GetType();
     var savedPurpose = ViewData["FormPurpose"] ?? modelType?.GetProperty("FormPurpose")?.GetValue(Model);
     var savedNegativeMarking = ViewData["HasNegativeMarking"] ?? modelType?.GetProperty("HasNegativeMarking")?.GetValue(Model);
+    var examEntries = ViewData["MaxExamEntries"] ?? modelType?.GetProperty("MaxExamEntries")?.GetValue(Model) ?? 1;
+    var examDuration = ViewData["ExamDurationMinutes"] ?? modelType?.GetProperty("ExamDurationMinutes")?.GetValue(Model);
 }
 <section id="vote-package-purpose" class="vp-purpose" dir="rtl"
          aria-labelledby="vp-purpose-heading" data-purpose="@savedPurpose" data-negative-marking="@savedNegativeMarking">
@@ -43,83 +45,7 @@
     <div class="stepper stepper-pills" id="kt_stepper_example_clickable">
         <div class="card">
             <div class="card-header align-items-center py-3 gap-2 gap-md-5">
-                <div class="stepper-nav flex-center flex-wrap mx-auto w-100 mx-auto  mw-800px stepper-rtl">
-                    <!--begin::Step 1-->
-                    <div class="stepper-item current" data-kt-stepper-element="nav" data-kt-stepper-action="step">
-                        <div class="stepper-topPart w-100 steper-100">
-                            <div class="stepper-icon w-50px h-50px">
-                                <i class="stepper-check fas fa-check"></i>
-                                <span class="stepper-number">
-                                    <span class="font-icon">
-                                        <i class="fa fa-clipboard-check"></i>
-                                    </span>
-                                </span>
-                            </div>
-                            <div class="stepper-line  w-100"></div>
-                        </div>
-                        <div class="stepper-label px-4">
-                            <h3 class="stepper-title">مرحله 1</h3>
-                            <div class="stepper-desc">طراحی فرم</div>
-                        </div>
-                    </div>
-                    <!--begin::Step 2-->
-                    <div class="stepper-item" data-kt-stepper-element="nav" data-kt-stepper-action="step">
-                        <div class="stepper-topPart w-100 steper-100">
-                            <div class="stepper-icon w-50px h-50px">
-                                <i class="stepper-check fas fa-check"></i>
-                                <span class="stepper-number">
-                                    <span class="font-icon">
-                                        <i class="fa  fa-clipboard-list "></i>
-                                    </span>
-                                </span>
-                            </div>
-                            <div class="stepper-line w-100"></div>
-                        </div>
-                        <div class="stepper-label px-4">
-                            <h3 class="stepper-title">مرحله 2</h3>
-                            <div class="stepper-desc"> لیست خدمت</div>
-                        </div>
-                    </div>
-                    <!--begin::Step 3-->
-                    <div class="stepper-item" data-kt-stepper-element="nav" data-kt-stepper-action="step">
-                        <div class="stepper-topPart w-100 steper-100">
-                            <div class="stepper-icon w-50px h-50px">
-                                <i class="stepper-check fas fa-check"></i>
-                                <span class="stepper-number">
-                                    <span class="font-icon">
-                                        <i class="fa  fa-user-cog "></i>
-                                    </span>
-                                </span>
-                            </div>
-                            <div class="stepper-line w-100"></div>
-                        </div>
-                        <div class="stepper-label px-4">
-                            <h3 class="stepper-title">مرحله 3</h3>
-                            <div class="stepper-desc"> پرسشنامه و شروط</div>
-                        </div>
-                    </div>
-                    <!--begin::Step 4-->
-                    <div class="stepper-item" data-kt-stepper-element="nav" data-kt-stepper-action="step">
-                        <div class="stepper-topPart w-100 steper-100">
-                            <div class="stepper-icon w-50px h-50px">
-                                <i class="stepper-check fas fa-check"></i>
-                                <span class="stepper-number">
-                                    <span class="stepper-number">
-                                        <span class="font-icon">
-                                            <i class="fa fa-user-shield "></i>
-                                        </span>
-                                    </span>
-                                </span>
-                            </div>
-                            <div class="stepper-line  w-100"></div>
-                        </div>
-                        <div class="stepper-label px-4">
-                            <h3 class="stepper-title">مرحله  4</h3>
-                            <div class="stepper-desc">  خدمات دهندگان  </div>
-                        </div>
-                        <div class="stepper-line w-40px"></div>
-                    </div>
-                </div>
+                <nav class="stepper-nav vp-step-list w-100 mx-auto" aria-label="مراحل تنظیم فرم"></nav>
             </div>
         </div>
         <div class="seprator"></div>
@@ -239,15 +165,20 @@
                                         </label>
                                         <input type="text" class="form-control form-control-solid" name="Title" id="Title" placeholder="عنوان فرم را وارد کنید" maxlength="200" value="@Model.Title" />
                                     </div>
-                                    <div class="col-md-6 col-md-6 fv-row fv-plugins-icon-container" data-vp-exam-only hidden>
-                                        <label for="MaxParticipations" class="form-label fw-bold">تعداد دفعات مجاز ورود از لینک</label>
-                                        <input type="number"
-                                               class="form-control form-control-solid"
-                                               asp-for="MaxParticipations" aria-describedby="vp-attempts-hint"
-                                               min="0"
-                                               max="100"
-                                               step="1" />
-                                        <p id="vp-attempts-hint" class="form-text">بین ۱ تا ۱۰۰ بار.</p>
+                                    <div class="col-md-6 fv-row" data-vp-registration-only hidden>
+                                        <label for="MaxParticipations" class="form-label fw-bold">تعداد دفعات مجاز ثبت پاسخ</label>
+                                        <input type="number" asp-for="MaxParticipations" class="form-control form-control-solid"
+                                               min="0" max="100" step="1" />
+                                    </div>
+                                    <div class="col-md-6 fv-row" data-vp-exam-only hidden>
+                                        <label for="MaxExamEntries" class="form-label required fw-bold">تعداد دفعات مجاز ورود به آزمون</label>
+                                        <input type="number" id="MaxExamEntries" name="MaxExamEntries" value="@examEntries"
+                                               class="form-control form-control-solid" min="1" max="100" step="1" required />
+                                    </div>
+                                    <div class="col-md-6 fv-row" data-vp-exam-only hidden>
+                                        <label for="ExamDurationMinutes" class="form-label required fw-bold">مدت آزمون (دقیقه)</label>
+                                        <input type="number" id="ExamDurationMinutes" name="ExamDurationMinutes" value="@examDuration"
+                                               class="form-control form-control-solid" min="1" step="1" required />
                                     </div>
                                     <div class="col-md-6 vp-exam-settings" data-vp-exam-only hidden>
                                         <div class="form-check">
@@ -1155,12 +1086,12 @@
 <!--end::Modal - Composition - Add-->
 <!--kt_modal_condition -->
 <!--kt_modal_condition -->
-<div class="modal fade " id="kt_modal_condition" aria-hidden="true">
+<div class="modal fade " id="kt_modal_condition" aria-labelledby="vp-route-heading" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered mw-950px">
         <div class="modal-content">
             <div id="kt_modal_ConditionForm_form">
                 <div class="modal-header" id="kt_modal_add_header">
-                    <h2 class="fw-bold"> افزودن سوال </h2>
+                    <h2 id="vp-route-heading" class="fw-bold">تنظیم مسیر سؤال</h2>
                     <div id="kt_modal_add_customer_close" class="btn btn-icon btn-sm btn-active-icon-primary" data-bs-dismiss="modal" aria-label="Close">
                         <!--begin::Svg Icon | path: icons/duotune/arrows/arr061.svg-->
                         <span class="svg-icon svg-icon-1">
@@ -1210,6 +1141,21 @@
                                 </div>
                             </div>
                         </div>
+                        <section class="vp-route-map" data-vp-route-map aria-label="انتخاب تصویری مسیر">
+                            <h3>مسیر پاسخ</h3>
+                            <p>یک مسیر را انتخاب کنید و روی سؤال مقصد بزنید. شرط‌های هر مسیر را می‌توانید پایین همین بخش تغییر دهید.</p>
+                            <div class="vp-route-columns">
+                                <div>
+                                    <h4>مسیر خروجی</h4>
+                                    <div class="vp-route-branches"></div>
+                                </div>
+                                <div>
+                                    <h4>سؤال مقصد</h4>
+                                    <input type="search" class="form-control form-control-sm mb-2" aria-label="جستجوی سؤال مقصد" placeholder="جستجوی سؤال مقصد" />
+                                    <div class="vp-route-targets"></div>
+                                </div>
+                            </div>
+                        </section>
                         <input id="VotePackageDetailGraphIdHidden" type="hidden" value="" />
                         <div class="d-none InCardQTypeClass" id="InCardQType1">
                             <input type="hidden" value="" id="QuestionIdHidden" />
@@ -1664,7 +1610,7 @@
                 <div class="modal-footer flex-end">
                     <button type="reset" id="kt_modal_add_customer_cancel" data-bs-dismiss="modal" aria-label="Close" class="btn btn-light me-3">انصراف</button>
                     <button id="kt_modal_add_Condition_submit" class="btn btn-primary">
-                        <span class="indicator-label">تایید</span>
+                        <span class="indicator-label">ذخیره مسیرها</span>
                         <span class="indicator-progress">
                             Please wait...
                             <span class="spinner-border spinner-border-sm align-middle ms-2"></span>

@@ -12,104 +12,11 @@ if (!votePackageDesigner) {
 }
 
 const STEP_CONFIG = {
-    1: {
-        icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32">
-  <defs>
-    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="60%" stop-color="#F5FBDA"/>
-      <stop offset="100%" stop-color="#D9EFBD"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="16" fill="url(#g1)"/>
-  <rect x="16" y="10" width="26" height="34" rx="4" fill="none" stroke="#4A5568" stroke-width="2.5"/>
-  <rect x="22" y="18" width="14" height="3" rx="1.5" fill="#4A5568"/>
-  <rect x="22" y="25" width="10" height="3" rx="1.5" fill="#4A5568"/>
-  <rect x="22" y="32" width="12" height="3" rx="1.5" fill="#4A5568"/>
-  <g transform="translate(39, 38) rotate(-45)">
-    <rect x="-4" y="-12" width="8" height="16" rx="2" fill="#B7E28E"/>
-    <polygon points="-4,4 4,4 0,11" fill="#88C757"/>
-    <rect x="-4" y="-15" width="8" height="4" rx="1" fill="#4A5568"/>
-  </g>
-</svg>`,
-        title: 'مرحله 1',
-        desc: 'طراحی فرم'
-    },
-    2: {
-        icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32">
-  <defs>
-    <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="60%" stop-color="#F5FBDA"/>
-      <stop offset="100%" stop-color="#D9EFBD"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="16" fill="url(#g2)"/>
-  <rect x="10" y="12" width="44" height="11" rx="5" fill="#FFFFFF" opacity="0.8" stroke="#4A5568" stroke-width="1.8"/>
-  <circle cx="20" cy="17.5" r="3.5" fill="#88C757"/>
-  <rect x="28" y="16" width="20" height="3" rx="1.5" fill="#4A5568"/>
-  
-  <rect x="10" y="27" width="44" height="11" rx="5" fill="#FFFFFF" opacity="0.8" stroke="#4A5568" stroke-width="1.8"/>
-  <circle cx="20" cy="32.5" r="3.5" fill="#88C757"/>
-  <rect x="28" y="31" width="24" height="3" rx="1.5" fill="#4A5568"/>
-  
-  <rect x="10" y="42" width="44" height="11" rx="5" fill="#FFFFFF" opacity="0.8" stroke="#4A5568" stroke-width="1.8"/>
-  <circle cx="20" cy="47.5" r="3.5" fill="#88C757"/>
-  <rect x="28" y="46" width="18" height="3" rx="1.5" fill="#4A5568"/>
-</svg>`,
-        title: 'مرحله 2',
-        desc: 'لیست خدمت'
-    },
-    3: {
-        icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32">
-  <defs>
-    <linearGradient id="g3" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="60%" stop-color="#F5FBDA"/>
-      <stop offset="100%" stop-color="#D9EFBD"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="16" fill="url(#g3)"/>
-  <rect x="13" y="14" width="34" height="40" rx="4" fill="none" stroke="#4A5568" stroke-width="2.5"/>
-  <rect x="23" y="9" width="14" height="9" rx="3" fill="#B7E28E" stroke="#4A5568" stroke-width="1.5"/>
-  
-  <rect x="20" y="26" width="6" height="6" rx="1.5" fill="none" stroke="#4A5568" stroke-width="2"/>
-  <polyline points="21,29 22.5,30.5 25.5,27" fill="none" stroke="#68A33C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="30" y="27.5" width="14" height="3" rx="1.5" fill="#4A5568"/>
-  
-  <rect x="20" y="36" width="6" height="6" rx="1.5" fill="none" stroke="#4A5568" stroke-width="2"/>
-  <polyline points="21,39 22.5,40.5 25.5,37" fill="none" stroke="#68A33C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="30" y="37.5" width="18" height="3" rx="1.5" fill="#4A5568"/>
-  <text x="36" y="53" font-size="14" font-family="sans-serif" font-weight="900" fill="#68A33C" text-anchor="middle">?</text>
-</svg>`,
-        title: 'مرحله 3',
-        desc: 'پرسشنامه و شروط'
-    },
-    4: {
-        icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32">
-  <defs>
-    <linearGradient id="g4" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="60%" stop-color="#F5FBDA"/>
-      <stop offset="100%" stop-color="#D9EFBD"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="16" fill="url(#g4)"/>
-  <circle cx="32" cy="20" r="7.5" fill="#4A5568"/>
-  <path d="M17,48 C17,37 47,37 47,48" fill="#4A5568"/>
-  
-  <circle cx="13" cy="26" r="5" fill="#88C757" opacity="0.9"/>
-  <path d="M3,48 C3,40 21,40 21,48" fill="#88C757" opacity="0.9"/>
-  
-  <circle cx="51" cy="26" r="5" fill="#88C757" opacity="0.9"/>
-  <path d="M43,48 C43,40 61,40 61,48" fill="#88C757" opacity="0.9"/>
-  
-  <line x1="32" y1="20" x2="13" y2="26" stroke="#4A5568" stroke-width="1.8" stroke-dasharray="3,2"/>
-  <line x1="32" y1="20" x2="51" y2="26" stroke="#4A5568" stroke-width="1.8" stroke-dasharray="3,2"/>
-</svg>`,
-        title: 'مرحله 4',
-        desc: 'خدمات دهندگان'
-    }
+    1: { desc: 'تنظیمات فرم' },
+    2: { desc: 'انتخاب خدمت' },
+    3: { desc: 'سؤال‌ها و مسیر پاسخ' },
+    4: { desc: 'ارائه‌دهندگان خدمت' },
+    5: { desc: 'دسترسی به فرم و گزارش‌ها' }
 };
 let nextVotePackageDetailOrderIndex = 1;
 
@@ -134,15 +41,10 @@ const COMPOSITION_CONFIG = {
 var currentStep = null
 
 function getActiveSteps(surveyTypeId) {
-    // Link 4
-    // SMS 3
-    // QR 2
-
-    if (surveyTypeId == 2) {
-        return [1, 2, 3, 4];
-    } else {
-        return [1, 2, 3];
-    }
+    const steps = [1, 2, 3];
+    if (Number(surveyTypeId) === 2) steps.push(4);
+    const purpose = document.getElementById('setFormDetails').dataset.formPurpose;
+    return steps.filter(step => step !== 2 || !purpose || purpose === 'Survey');
 }
 
 function buildStepperNav(activeSteps) {
@@ -167,7 +69,7 @@ const _panelCache = {};
 function buildStepperContent(activeSteps) {
     const wrapper = document.querySelector('#kt_stepper_example_clickable .stepper-content');
 
-    wrapper.querySelectorAll('[data-kt-stepper-element="content"]').forEach(panel => {
+    wrapper.querySelectorAll(':scope > [data-kt-stepper-element="content"]').forEach(panel => {
         const step = panel.dataset.originalStep;
         _panelCache[step] = panel;
     });
@@ -187,6 +89,10 @@ function buildStepperContent(activeSteps) {
 var stepper = null;
 var stepperNextHandler = null;
 var stepperHandlerAttached = false;
+
+document.getElementById('setFormDetails').addEventListener('vp:purposechange', () => {
+    reinitStepper(document.querySelector('input[name="SurveyTypeSelect"]:checked')?.value || document.getElementById('SurveyTypeId').value);
+});
 
 function reinitStepper(surveyTypeId) {
     const activeSteps = getActiveSteps(surveyTypeId);
@@ -211,15 +117,14 @@ function reinitStepper(surveyTypeId) {
     stepper = null;
 
     const nav = element.querySelector('.stepper-nav');
-    const contentWrapper = element.querySelector('.stepper-content-wrapper');
 
     if (nav) nav.innerHTML = '';
-    if (contentWrapper) contentWrapper.innerHTML = '';
 
     buildStepperNav(activeSteps);
     buildStepperContent(activeSteps);
 
     stepper = new KTStepper(element);
+    stepper.on('kt.stepper.changed', current => votePackageDesigner?.updateProgress(current.getCurrentStepIndex()));
     attachStepperNextHandler(stepper, activeSteps);
 }
 
@@ -277,7 +182,7 @@ $(document).ajaxError(function (event, jqxhr, settings, thrownError) {
 });
 
 function attachStepperNextHandler(instance, activeSteps) {
-    instance.on('kt.stepper.click', handleEditStepClick);
+    instance.on('kt.stepper.click', current => handleEditStepClick(current, activeSteps));
     instance.on('kt.stepper.next', current => {
         if ($('#HasPackageBeenUsed').val()?.toLowerCase() !== 'true') {
             handleEditStepNext(activeSteps[current.getCurrentStepIndex() - 1]);
@@ -515,7 +420,6 @@ $(document).ready(function () {
                             </div>
                             <div class="survey-card-content">
                                 <div class="survey-card-title">${data[i].title}</div>
-                                <div class="survey-card-subtitle">برای انتخاب کلیک کنید</div>
                             </div>
                             <div class="survey-card-check">
                                 <i class="fas fa-check"></i>
@@ -528,7 +432,8 @@ $(document).ready(function () {
 
             var SurveyTypeIdNumber = $('#SurveyTypeId').val();
             var activeSurveyType = $('#SurveyTypeList input[value="' + SurveyTypeIdNumber + '"]')
-            activeSurveyType.prop('checked', true)
+            activeSurveyType.prop('checked', true);
+            $('#SurveyTypeList input').not(activeSurveyType).prop('disabled', true);
 
             reinitStepper(SurveyTypeIdNumber)
 
@@ -648,28 +553,32 @@ let selectedOrganizationStructureCodes = [];
 let selectedprocessTypeId = [];
 
 
-var element = document.querySelector("#kt_stepper_example_clickable");
-var stepper = new KTStepper(element);
 
-function handleEditStepClick(stepper) {
+
+function handleEditStepClick(stepper, activeSteps) {
     var CurrentStepp = stepper.getClickedStepIndex();
     if (CurrentStepp > stepper.getCurrentStepIndex()
         && stepper.getCurrentStepIndex() === 1
-        && votePackageDesigner?.hasUnsavedSettings()) {
-        return;
+        && $('#HasPackageBeenUsed').val()?.toLowerCase() !== 'true') {
+        if (votePackageDesigner?.validateSettings() === false) return;
+        if (votePackageDesigner?.hasUnsavedSettings()) {
+            Swal.fire({ text: 'برای ذخیره تنظیمات فرم، دکمه مرحله بعد را بزنید.', icon: 'info', confirmButtonText: 'متوجه شدم' });
+            return;
+        }
     }
-    if (CurrentStepp == 2) {
+    const targetStep = activeSteps[CurrentStepp - 1];
+    if (targetStep === 2) {
         var selectedprocessTypeId = null
         CheckAllProcessTypesSelectedItem(selectedprocessTypeId);
     }
 
-    if (CurrentStepp == 3) {
+    if (targetStep === 3) {
 
         loadQuestionForVotePackage();
         addSelectStartQuestionList();
 
     }
-    if (CurrentStepp == 4) {
+    if (targetStep === 4) {
         LoadAllOwnr();
         UpdateOwnerAll();
 
@@ -1985,8 +1894,11 @@ function handleEditStepNext(currentStep) {
                 });
             }
 
-            CheckAllProcessTypesSelectedItem(selectedprocessTypeId);
-
+            if (getActiveSteps($('#SurveyTypeId').val()).includes(2)) {
+                CheckAllProcessTypesSelectedItem(selectedprocessTypeId);
+            } else {
+                loadQuestionForVotePackage();
+            }
             break;
         case 2:
 
@@ -2011,7 +1923,7 @@ function handleEditStepNext(currentStep) {
     }
 }
 
-attachStepperNextHandler(stepper, getActiveSteps($('#SurveyTypeId').val()));
+
 
 $(document).on('change', '#IsActive', function () {
     if (this.checked) {
@@ -5769,13 +5681,13 @@ function AjaxQuestionList(name, selectedValue) {
                 else {
                     var itemType = new Option(data.result[i].voteQuestionTitle, data.result[i].votePackageDetailId, false, false);
                 }
-                $('.getQuestionList[name = "MultipleChoiceRepeater[' + name + '][selectQuestion]').append(itemType)
+                $('.getQuestionList[name = "MultipleChoiceRepeater[' + name + '][selectQuestion]"]').append(itemType)
             }
         }
     });
 }
 function AjaxQuestionList2(name, selectedValue) {
-    $('.getQuestionList1_2[name = "MultipleChoiceRepeater2[' + name + '][selectQuestion]').empty();
+    $('.getQuestionList1_2[name = "MultipleChoiceRepeater2[' + name + '][selectQuestion]"]').empty();
     $.ajax({
         type: "post",
         url: '/VotePackageDetail/GetAllVotePackageDetailByVotePackageIdExceptByVoteQuestionId',
@@ -5796,11 +5708,11 @@ function AjaxQuestionList2(name, selectedValue) {
                 else {
                     var itemType = new Option(data.result[i].voteQuestionTitle, data.result[i].votePackageDetailId, false, false);
                 }
-                $('.getQuestionList1_2[name = "MultipleChoiceRepeater2[' + name + '][selectQuestion]').append(itemType)
+                $('.getQuestionList1_2[name = "MultipleChoiceRepeater2[' + name + '][selectQuestion]"]').append(itemType)
             }
         }
     });
-    $('.getQuestionList1_2[name = "MultipleChoiceRepeater2[' + name + '][selectQuestion]').prepend('<Option selected disabled >       </option>');
+    $('.getQuestionList1_2[name = "MultipleChoiceRepeater2[' + name + '][selectQuestion]"]').prepend('<Option selected disabled >       </option>');
 }
 
 
@@ -5825,7 +5737,7 @@ function AjaxQuestionListTypeDate(name, selectedValue) {
                     var itemType = new Option(data.result[i].voteQuestionTitle, data.result[i].votePackageDetailId, false, false);
                 }
 
-                $('.getQuestionList5[name = "DateTimeRepeater[' + name + '][selectQuestion5]').append(itemType)
+                $('.getQuestionList5[name = "DateTimeRepeater[' + name + '][selectQuestion5]"]').append(itemType)
             }
         }
     });
@@ -5863,7 +5775,7 @@ function AjaxQuestionListTypeNumeric(name, selectedValue) {
 
                 }
 
-                $('.getQuestionList3[name = "NumericRangeRepeater[' + name + '][getQuestionList3]').append(itemType)
+                $('.getQuestionList3[name = "NumericRangeRepeater[' + name + '][getQuestionList3]"]').append(itemType)
             }
         }
     });
@@ -5891,7 +5803,7 @@ function AjaxQuestionListTypeStar(name, selectedValue) {
 
                 }
 
-                $('.getQuestionList10[name = "StarRepeater[' + name + '][getQuestionList10]').append(itemType)
+                $('.getQuestionList10[name = "StarRepeater[' + name + '][getQuestionList10]"]').append(itemType)
             }
         }
     });
@@ -5919,7 +5831,7 @@ function AjaxQuestionListTypeRange(name, selectedValue) {
 
                 }
 
-                $('.getQuestionList11[name = "RangeRepeater[' + name + '][getQuestionList11]').append(itemType);
+                $('.getQuestionList11[name = "RangeRepeater[' + name + '][getQuestionList11]"]').append(itemType);
             }
         }
     });
@@ -6194,7 +6106,7 @@ function addConditionForItemQuestionBtn() {
         $('[data-repeater-item]').filter(function () { return $.trim($(this).find('.voteQuestionItemsList').val()) != "" })
             .each(function () {
 
-                let nextVotePackageDetailId = $('.getQuestionList[name = "MultipleChoiceRepeater[' + i + '][selectQuestion]').val();
+                let nextVotePackageDetailId = $('.getQuestionList[name = "MultipleChoiceRepeater[' + i + '][selectQuestion]"]').val();
                 let voteQuestionItemId = $('.voteQuestionItemsList[name = "MultipleChoiceRepeater[' + i + '][selectItems]"]').val();
                 var exists = listItem.some(function (item) {
                     return item.VoteQuestionItemId === voteQuestionItemId && item.Index !== i;
@@ -6238,7 +6150,7 @@ function addConditionForItemQuestionBtn2() {
         $('[data-repeater-item]').filter(function () { return $.trim($(this).find('.getQuestionList1_2').val()) != "" })
             .each(function () {
 
-                let nextVotePackageDetailId = $('.getQuestionList1_2[name = "MultipleChoiceRepeater2[' + i + '][selectQuestion]').val();
+                let nextVotePackageDetailId = $('.getQuestionList1_2[name = "MultipleChoiceRepeater2[' + i + '][selectQuestion]"]').val();
                 let voteQuestionItemId = $('.voteQuestionItemsList1_2[name = "SubMultipleChoiceRepeater2[' + i + '][selectItems]"]').val();
 
 
@@ -6279,7 +6191,7 @@ function addConditionForStarQuestionBtn() {
                 var index = $(this).closest('[data-repeater-item]').index();
 
                 listItem.push({
-                    NextVotePackageDetailId: $('.getQuestionList10[name = "StarRepeater[' + index + '][getQuestionList10]').val(),
+                    NextVotePackageDetailId: $('.getQuestionList10[name = "StarRepeater[' + index + '][getQuestionList10]"]').val(),
 
                     LowerLimitStarCondition: $('.LowerLimitStarCondition[name = "StarRepeater[' + index + '][LowerLimitStarCondition]').val(),
                     UpperLimitStarCondition: $('.UpperLimitStarCondition[name = "StarRepeater[' + index + '][UpperLimitStarCondition]').val(),
@@ -6318,7 +6230,7 @@ function addConditionForRangeQuestionBtn() {
                 var index = $(this).closest('[data-repeater-item]').index();
 
                 listItem.push({
-                    NextVotePackageDetailId: $('.getQuestionList11[name = "RangeRepeater[' + index + '][getQuestionList11]').val(),
+                    NextVotePackageDetailId: $('.getQuestionList11[name = "RangeRepeater[' + index + '][getQuestionList11]"]').val(),
                     LowerLimitStarCondition: $('.LowerLimitRangeCondition[name = "RangeRepeater[' + index + '][LowerLimitRangeCondition]').val(),
                     UpperLimitStarCondition: $('.UpperLimitRangeCondition[name = "RangeRepeater[' + index + '][UpperLimitRangeCondition]').val(),
 
@@ -6356,7 +6268,7 @@ function addConditionForNumericQuestionBtn(QuestionId) {
                 var index = $(this).closest('[data-repeater-item]').index();
 
                 listItem.push({
-                    NextVotePackageDetailId: $('.getQuestionList3[name = "NumericRangeRepeater[' + index + '][getQuestionList3]').val(),
+                    NextVotePackageDetailId: $('.getQuestionList3[name = "NumericRangeRepeater[' + index + '][getQuestionList3]"]').val(),
 
                     LowerLimitNumericCondition: $('.LowerLimitNumericCondition[name = "NumericRangeRepeater[' + index + '][LowerLimitNumericCondition]').val(),
                     UpperLimitNumericCondition: $('.UpperLimitNumericCondition[name = "NumericRangeRepeater[' + index + '][UpperLimitNumericCondition]').val(),
@@ -6404,7 +6316,7 @@ function addConditionForDateTimeQuestionBtn(QuestionId) {
 
                 listItem.push({
 
-                    NextVotePackageDetailId: $('.getQuestionList[name = "MultipleChoiceRepeater[' + index + '][selectQuestion]').val(),
+                    NextVotePackageDetailId: $('.getQuestionList[name = "MultipleChoiceRepeater[' + index + '][selectQuestion]"]').val(),
 
                     VoteQuestionItemId: $('.voteQuestionItemsList[name = "MultipleChoiceRepeater[' + index + '][selectItems]"]').val()
 
@@ -6454,7 +6366,7 @@ ConditionAddBtn.addEventListener('click', function (e) {
                     }
 
                     listItem.push({
-                        NextVotePackageDetailId: $('.getQuestionList1_2[name = "MultipleChoiceRepeater2[' + index + '][selectQuestion]').val(),
+                        NextVotePackageDetailId: $('.getQuestionList1_2[name = "MultipleChoiceRepeater2[' + index + '][selectQuestion]"]').val(),
                         VoteQuestionItemId: '',
                         VotePackageDetailId: VoteQuestionIdInPackage,
                         AllOfItemsChosenCondition: $('.getIsAll[name = "MultipleChoiceRepeater2[' + index + '][selectIsAll]').val(),
@@ -6505,7 +6417,7 @@ ConditionAddBtn.addEventListener('click', function (e) {
 
 
                         listItem.push({
-                            NextVotePackageDetailId: $('.getQuestionList[name = "MultipleChoiceRepeater[' + index + '][selectQuestion]').val(),
+                            NextVotePackageDetailId: $('.getQuestionList[name = "MultipleChoiceRepeater[' + index + '][selectQuestion]"]').val(),
                             VoteQuestionItemId: '',
                             VotePackageDetailId: VoteQuestionIdInPackage,
                             AllOfItemsChosenCondition: '',
@@ -6565,7 +6477,7 @@ ConditionAddBtn.addEventListener('click', function (e) {
 
                     } else {
                         listItem.push({
-                            NextVotePackageDetailId: $('.getQuestionList3[name = "NumericRangeRepeater[' + index + '][getQuestionList3]').val(),
+                            NextVotePackageDetailId: $('.getQuestionList3[name = "NumericRangeRepeater[' + index + '][getQuestionList3]"]').val(),
                             VoteQuestionItemId: '',
                             VotePackageDetailId: VoteQuestionIdInPackage,
                             AllOfItemsChosenCondition: '',
@@ -6638,7 +6550,7 @@ ConditionAddBtn.addEventListener('click', function (e) {
                     var index = $(this).closest('[data-repeater-item]').index();
 
                     listItem.push({
-                        NextVotePackageDetailId: $('.getQuestionList5[name = "DateTimeRepeater[' + index + '][selectQuestion5]').val(),
+                        NextVotePackageDetailId: $('.getQuestionList5[name = "DateTimeRepeater[' + index + '][selectQuestion5]"]').val(),
                         VoteQuestionItemId: '',
                         VotePackageDetailId: VoteQuestionIdInPackage,
                         AllOfItemsChosenCondition: '',
@@ -6718,7 +6630,7 @@ ConditionAddBtn.addEventListener('click', function (e) {
 
                     } else {
                         listItem.push({
-                            NextVotePackageDetailId: $('.getQuestionList10[name = "StarRepeater[' + index + '][getQuestionList10]').val(),
+                            NextVotePackageDetailId: $('.getQuestionList10[name = "StarRepeater[' + index + '][getQuestionList10]"]').val(),
                             VoteQuestionItemId: '',
                             VotePackageDetailId: VoteQuestionIdInPackage,
                             AllOfItemsChosenCondition: '',
@@ -6776,7 +6688,7 @@ ConditionAddBtn.addEventListener('click', function (e) {
 
                     } else {
                         listItem.push({
-                            NextVotePackageDetailId: $('.getQuestionList11[name = "RangeRepeater[' + index + '][getQuestionList11]').val(),
+                            NextVotePackageDetailId: $('.getQuestionList11[name = "RangeRepeater[' + index + '][getQuestionList11]"]').val(),
                             VoteQuestionItemId: '',
                             VotePackageDetailId: VoteQuestionIdInPackage,
                             AllOfItemsChosenCondition: '',
