@@ -10,37 +10,46 @@
 }
 @{
     var modelType = Model?.GetType();
-    var savedPurpose = ViewData["FormPurpose"] ?? modelType?.GetProperty("FormPurpose")?.GetValue(Model);
+    var savedType = ViewData["PackageType"] ?? modelType?.GetProperty("PackageType")?.GetValue(Model);
+    var packageTypeCode = savedType is System.Enum enumValue ? System.Convert.ToInt32(enumValue).ToString() : savedType?.ToString();
     var savedNegativeMarking = ViewData["HasNegativeMarking"] ?? modelType?.GetProperty("HasNegativeMarking")?.GetValue(Model);
     var examEntries = ViewData["MaxExamEntries"] ?? modelType?.GetProperty("MaxExamEntries")?.GetValue(Model) ?? 1;
-    var examDuration = ViewData["ExamDurationMinutes"] ?? modelType?.GetProperty("ExamDurationMinutes")?.GetValue(Model);
+    var examDuration = ViewData["TimeLimitInMinutes"] ?? modelType?.GetProperty("TimeLimitInMinutes")?.GetValue(Model);
 }
 <section id="vote-package-purpose" class="vp-purpose" dir="rtl"
-         aria-labelledby="vp-purpose-heading" data-purpose="@savedPurpose" data-negative-marking="@savedNegativeMarking">
-    <h1 id="vp-purpose-heading" tabindex="-1">هدف فرم چیست؟</h1>
-    <div class="vp-purpose-grid" role="group" aria-labelledby="vp-purpose-heading">
-        <label class="vp-purpose-option">
-            <input type="radio" name="VotePackagePurposeSelection" value="Exam" />
-            <span><strong>آزمون</strong><small>سؤال‌های نمره‌دار، پاسخ درست و محدودیت ورود</small></span>
-        </label>
-        <label class="vp-purpose-option">
-            <input type="radio" name="VotePackagePurposeSelection" value="Survey" />
-            <span><strong>نظرسنجی</strong><small>دریافت نظر و سنجش رضایت</small></span>
-        </label>
-        <label class="vp-purpose-option">
-            <input type="radio" name="VotePackagePurposeSelection" value="DataCollection" />
-            <span><strong>جمع‌آوری داده</strong><small>دریافت اطلاعات، پاسخ متنی یا فایل</small></span>
-        </label>
-    </div>
-    <div class="vp-purpose-actions">
-        <button type="button" class="btn btn-primary" id="vp-purpose-continue" disabled>ادامه به تنظیمات فرم</button>
+         aria-labelledby="vp-purpose-heading" data-package-type="@packageTypeCode" data-negative-marking="@savedNegativeMarking">
+    <div class="vp-purpose-panel">
+        <h1 id="vp-purpose-heading" tabindex="-1">هدف فرم چیست؟</h1>
+        <div class="vp-purpose-grid" role="radiogroup" aria-labelledby="vp-purpose-heading">
+            <label class="vp-purpose-option vp-purpose-survey">
+                <input type="radio" name="PackageType" value="1" data-purpose="Survey" />
+                <span class="vp-purpose-icon" aria-hidden="true"><i class="fas fa-poll-h"></i></span>
+                <span><strong>نظرسنجی</strong><small>نظر افراد را بشنوید و رضایتشان را بسنجید.</small></span>
+            </label>
+            <label class="vp-purpose-option vp-purpose-exam">
+                <input type="radio" name="PackageType" value="2" data-purpose="Exam" />
+                <span class="vp-purpose-icon" aria-hidden="true"><i class="fas fa-graduation-cap"></i></span>
+                <span><strong>آزمون</strong><small>با سؤال‌های نمره‌دار و زمان مشخص، دانش افراد را ارزیابی کنید.</small></span>
+            </label>
+            <label class="vp-purpose-option vp-purpose-data">
+                <input type="radio" name="PackageType" value="3" data-purpose="DataCollection" />
+                <span class="vp-purpose-icon" aria-hidden="true"><i class="fas fa-clipboard-list"></i></span>
+                <span><strong>جمع‌آوری داده</strong><small>اطلاعات، پاسخ‌های متنی و فایل‌ها را دریافت کنید.</small></span>
+            </label>
+        </div>
+        <div class="vp-purpose-actions">
+            <button type="button" class="btn btn-primary" id="vp-purpose-continue" disabled>ادامه به تنظیمات فرم</button>
+            <button type="button" class="btn btn-light" id="vp-purpose-cancel" hidden>انصراف</button>
+        </div>
     </div>
 </section>
 
 <div class="mb-5" id="setFormDetails" hidden>
     <div class="vp-designer-toolbar" dir="rtl">
-        <strong data-vp-current-purpose></strong>
-        <button type="button" class="btn btn-sm btn-light-primary" id="vp-change-purpose">تغییر هدف فرم</button>
+        <span>نوع فرم <strong data-vp-current-purpose></strong></span>
+        <button type="button" class="btn btn-sm" id="vp-change-purpose">
+            <i class="fas fa-pen" aria-hidden="true"></i> تغییر نوع فرم
+        </button>
     </div>
     <div class="stepper stepper-pills" id="kt_stepper_example_clickable">
         <div class="card">
@@ -176,8 +185,8 @@
                                                class="form-control form-control-solid" min="1" max="100" step="1" required />
                                     </div>
                                     <div class="col-md-6 fv-row" data-vp-exam-only hidden>
-                                        <label for="ExamDurationMinutes" class="form-label required fw-bold">مدت آزمون (دقیقه)</label>
-                                        <input type="number" id="ExamDurationMinutes" name="ExamDurationMinutes" value="@examDuration"
+                                        <label for="TimeLimitInMinutes" class="form-label required fw-bold">مدت آزمون (دقیقه)</label>
+                                        <input type="number" id="TimeLimitInMinutes" name="TimeLimitInMinutes" value="@examDuration"
                                                class="form-control form-control-solid" min="1" step="1" required />
                                     </div>
                                     <div class="col-md-6 vp-exam-settings" data-vp-exam-only hidden>

@@ -4,36 +4,34 @@ window.createVotePackageDesigner = function () {
 
     const wizard = document.getElementById('setFormDetails');
     const continueButton = document.getElementById('vp-purpose-continue');
+    const cancelButton = document.getElementById('vp-purpose-cancel');
     const registrations = document.getElementById('MaxParticipations');
     const entries = document.getElementById('MaxExamEntries');
-    const duration = document.getElementById('ExamDurationMinutes');
+    const duration = document.getElementById('TimeLimitInMinutes');
     const negative = document.getElementById('vp-negative-marking');
     const route = document.getElementById('vp-question-route');
     const createQuestionLink = document.querySelector('[data-vp-create-question]');
     const changePurposeButton = document.getElementById('vp-change-purpose');
-    if (!wizard || !continueButton || !registrations || !entries || !duration || !negative || !route || !createQuestionLink || !changePurposeButton) {
+    if (!wizard || !continueButton || !cancelButton || !registrations || !entries || !duration || !negative || !route || !createQuestionLink || !changePurposeButton) {
         return undefined;
     }
 
-    const labels = {
-        Exam: 'آزمون',
-        Survey: 'نظرسنجی',
-        DataCollection: 'جمع‌آوری داده'
-    };
-    let purpose = picker.dataset.purpose || '';
+    const options = Array.from(picker.querySelectorAll('input[name="PackageType"]'));
+    const savedOption = options.find(input => input.value === picker.dataset.packageType);
+    let packageType = savedOption ? Number(savedOption.value) : null;
     let startQuestionId;
     negative.checked = (picker.dataset.negativeMarking || '').toLowerCase() === 'true';
     let savedSettings = settings();
 
     function isExam() {
-        return purpose === 'Exam';
+        return packageType === 2;
     }
 
     function settings() {
         const limits = isExam()
-            ? { MaxExamEntries: entries.value, ExamDurationMinutes: duration.value }
+            ? { MaxExamEntries: entries.value, TimeLimitInMinutes: duration.valueAsNumber || null }
             : { MaxParticipations: registrations.value };
-        return { FormPurpose: purpose, HasNegativeMarking: isExam() && negative.checked, ...limits };
+        return { PackageType: packageType, HasNegativeMarking: isExam() && negative.checked, ...limits };
     }
 
     function hasUnsavedSettings() {
@@ -46,7 +44,7 @@ window.createVotePackageDesigner = function () {
     }
 
     function validateSettings() {
-        if (!purpose) return false;
+        if (!packageType) return false;
         return isExam() ? entries.reportValidity() && duration.reportValidity() : registrations.reportValidity();
     }
 
@@ -61,9 +59,11 @@ window.createVotePackageDesigner = function () {
         const selected = picker.querySelector('input:checked');
         if (!selected) return;
 
-        purpose = selected.value;
+        const changed = !wizard.dataset.formPurpose || Number(selected.value) !== packageType;
+        packageType = Number(selected.value);
+        const title = selected.closest('label').querySelector('strong').textContent;
         const exam = isExam();
-        wizard.dataset.formPurpose = purpose;
+        wizard.dataset.formPurpose = selected.dataset.purpose;
         document.querySelectorAll('[data-vp-exam-only]').forEach(element => {
             element.hidden = !exam;
         });
@@ -73,14 +73,18 @@ window.createVotePackageDesigner = function () {
         registrations.closest('[data-vp-registration-only]').hidden = exam;
         registrations.disabled = exam;
         entries.disabled = duration.disabled = !exam;
-        document.querySelector('[data-vp-current-purpose]').textContent = labels[purpose];
-        document.querySelector('[data-vp-title]').textContent = labels[purpose];
-        document.querySelector('[data-vp-finish]').textContent = 'اتمام ' + labels[purpose];
-        document.getElementById('Title').placeholder = 'عنوان ' + labels[purpose];
+        document.querySelector('[data-vp-current-purpose]').textContent = title;
+        document.querySelector('[data-vp-title]').textContent = title;
+        document.querySelector('[data-vp-finish]').textContent = 'اتمام ' + title;
+        document.getElementById('Title').placeholder = 'عنوان ' + title;
         syncQuestionLink();
+        closePicker();
+        if (changed) wizard.dispatchEvent(new Event('vp:purposechange'));
+    }
+
+    function closePicker() {
         picker.remove();
         wizard.hidden = false;
-        wizard.dispatchEvent(new Event('vp:purposechange'));
         changePurposeButton.focus();
     }
 
@@ -107,7 +111,6 @@ window.createVotePackageDesigner = function () {
             else step.removeAttribute('aria-current');
             step.classList.toggle('vp-complete', index + 1 < position);
         });
-        changePurposeButton.closest('.vp-designer-toolbar').hidden = position !== 1;
     }
 
     function selectStart() {
@@ -158,18 +161,22 @@ window.createVotePackageDesigner = function () {
         route.value = 'later';
     }
 
-    picker.querySelectorAll('input').forEach(input => {
-        if (input.value === picker.dataset.purpose) input.checked = true;
+    options.forEach(input => {
+        input.checked = Number(input.value) === packageType;
         input.addEventListener('change', () => { continueButton.disabled = false; });
     });
     continueButton.disabled = !picker.querySelector('input:checked');
     negative.addEventListener('change', syncQuestionLink);
     continueButton.addEventListener('click', openWizard);
     changePurposeButton.addEventListener('click', () => {
+        options.forEach(input => { input.checked = Number(input.value) === packageType; });
+        continueButton.textContent = 'تأیید نوع فرم';
+        cancelButton.hidden = false;
         wizard.hidden = true;
         wizard.before(picker);
         document.getElementById('vp-purpose-heading').focus();
     });
+    cancelButton.addEventListener('click', closePicker);
     $(document).on('change', '#drop-items input[name="isStartInPackage"]', function () {
         startQuestionId = this.value;
     });
