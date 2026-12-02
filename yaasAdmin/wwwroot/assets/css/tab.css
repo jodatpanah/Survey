@@ -1,0 +1,126 @@
+/* ==========================================================
+   MODERN SEAMLESS TABS (NO BOTTOM BORDER / SHADOW ON ACTIVE)
+   ========================================================== */
+
+:root {
+    --tab-nav-bg: #f1f5f9;
+    --tab-card-bg: #ffffff;
+    --tab-border-color: #e2e8f0;
+    --tab-text-muted: #64748b;
+    --tab-text-main: #0f172a;
+    --tab-primary: #2563eb;
+    --tab-radius: 12px;
+}
+
+/* کانتینر اصلی کارت */
+.modern-tab-card {
+    background: var(--tab-card-bg);
+    border: 1px solid var(--tab-border-color);
+    border-radius: var(--tab-radius);
+    overflow: hidden;
+    margin-bottom: 2rem;
+}
+
+/* نوار سربرگ تب‌ها */
+.modern-tab-card-header {
+    background: var(--tab-nav-bg);
+    border-bottom: 1px solid var(--tab-border-color);
+    padding: 8px 12px 0 12px; /* فضای پایین صفر است تا تب روی خط بردر بنشیند */
+    position: relative;
+}
+
+.modern-tab-nav {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* استایل دکمه‌های تب در حالت عادی */
+.modern-tab-item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--tab-text-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-bottom: none;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    outline: none;
+    cursor: pointer;
+    box-shadow: none; /* حذف هرگونه سایه */
+    transition: color 0.15s ease, background 0.15s ease;
+    user-select: none;
+    margin-bottom: -1px; /* برای همپوشانی و محو کردن بردر زیرین */
+    z-index: 1;
+}
+
+    .modern-tab-item:hover {
+        color: var(--tab-text-main);
+    }
+
+    /* استایل تب در وضعیت فعال (کاملاً فلت، بدون سایه و بردر در پایین) */
+    .modern-tab-item.active {
+        background: var(--tab-card-bg); /* همرنگ شدن با پس‌زمینه کانتنت */
+        color: var(--tab-primary);
+        font-weight: 600;
+        border-color: var(--tab-border-color); /* بردر در بالا، چپ و راست */
+        border-bottom: 1px solid var(--tab-card-bg); /* حذف خط زیر با همرنگ کردن آن با بدنه */
+        box-shadow: none !important; /* حذف تضمینی شدو */
+        z-index: 2; /* قرارگیری روی خط Border هدر */
+    }
+
+/* بدنه محتوا */
+.modern-tab-card-body {
+    padding: 1.5rem;
+    background: var(--tab-card-bg);
+}
+
+.modern-tab-pane {
+    display: none;
+    opacity: 0;
+    transition: opacity 0.2s ease-out;
+}
+
+    .modern-tab-pane.active {
+        display: block;
+        opacity: 1;
+    }
+
+/* هدر داخل محتوا برای تشخیص سریع بخش فعال */
+.tab-content-headline {
+    display: flex;
+    align-items: center;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px dashed var(--tab-border-color);
+}
+
+    .tab-content-headline .headline-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--tab-text-main);
+    }
+
+        .tab-content-headline .headline-title::before {
+            content: "";
+            display: inline-block;
+            width: 4px;
+            height: 14px;
+            background: var(--tab-primary);
+            border-radius: 4px;
+        }
+
+.tab-content-area {
+    min-height: 120px;
+}
