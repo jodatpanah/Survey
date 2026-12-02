@@ -12,11 +12,11 @@ if (!votePackageDesigner) {
 }
 
 const STEP_CONFIG = {
-    1: { desc: 'تنظیمات فرم' },
-    2: { desc: 'انتخاب خدمت' },
-    3: { desc: 'سؤال‌ها' },
-    4: { desc: 'ارائه‌دهندگان خدمت' },
-    5: { desc: 'دسترسی به فرم و گزارش‌ها' }
+    1: { desc: 'تنظیمات' },
+    2: { desc: 'خدمات' },
+    3: { desc: 'سوالات' },
+    4: { desc: 'متولیان' },
+    5: { desc: 'دسترسی' }
 };
 let nextVotePackageDetailOrderIndex = 1;
 
