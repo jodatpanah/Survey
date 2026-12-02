@@ -1,3 +1,16 @@
+const votePackageDesigner = window.createVotePackageDesigner?.();
+
+if (!votePackageDesigner) {
+    const purpose = document.getElementById('vote-package-purpose');
+    if (purpose) {
+        const message = document.createElement('p');
+        message.className = 'text-danger mb-0';
+        message.setAttribute('role', 'alert');
+        message.textContent = 'تنظیمات فرم بارگذاری نشد. صفحه را دوباره بارگذاری کنید.';
+        purpose.appendChild(message);
+    }
+}
+
 let page = 1;
 let page2 = 1;
 let page3 = 1;
@@ -1342,7 +1355,19 @@ function getActiveSteps(surveyTypeId) {
 }
 function buildStepperNav(activeSteps) {
     const nav = document.querySelector('#kt_stepper_example_clickable .stepper-nav');
-    VotePackageDesigner.renderSteps(nav, activeSteps, STEP_CONFIG);
+    if (votePackageDesigner) {
+        votePackageDesigner.renderSteps(nav, activeSteps, STEP_CONFIG);
+        return;
+    }
+
+    nav.innerHTML = activeSteps.map((step, index) => `
+        <button type="button" class="stepper-item ${index === 0 ? 'current' : ''}"
+                data-kt-stepper-element="nav" data-kt-stepper-action="step" data-original-step="${step}">
+            <span class="stepper-label p-3">
+                <strong class="stepper-title">${STEP_CONFIG[step].desc}</strong>
+            </span>
+        </button>
+    `).join('');
 }
 
 const _panelCache = {};
@@ -1442,7 +1467,7 @@ function attachStepperNextHandler(stepperInstance, activeSteps) {
                     //console.log(validatorStep)
                     const status = await validatorStep.validate();
                     //console.log(status)
-                    if (status == 'Valid' && VotePackageDesigner.validateSettings()) {
+                    if (status == 'Valid' && votePackageDesigner?.validateSettings() !== false) {
                         if (hasIdVotePackage > 0) {
                             await updateVotePackage();
                         } else {
@@ -1929,7 +1954,7 @@ function createVotePackage() {
                 'IsActive': $("#IsActive").val(),
                 'IsDefault': $("#IsDefault").val(),
                 'IsLoginMandatory': $("#IsLoginMandatory").val(),
-                ...VotePackageDesigner.settings(),
+                ...(votePackageDesigner?.settings() ?? { MaxParticipations: $('#MaxParticipations').val() }),
                 /* 'Weight': $("#WeightOfForm").val(),*/
                 'UserIds': userIds
             },
@@ -2007,7 +2032,7 @@ function updateVotePackage() {
             'IsActive': $("#IsActive").val(),
             'IsDefault': $("#IsDefault").val(),
             'IsLoginMandatory': $("#IsLoginMandatory").val(),
-            ...VotePackageDesigner.settings(),
+            ...(votePackageDesigner?.settings() ?? { MaxParticipations: $('#MaxParticipations').val() }),
             //'Weight': $("#WeightOfForm").val()
         },
         beforeSend: function (xhr) {
@@ -3100,7 +3125,8 @@ function addSelectStartQuestionList() {
 function checkedSelectedStartQuestion() {
 }
 function selectStartQuestion(selectStartQuestion, onSaved) {
-    var selectStartQuestion = VotePackageDesigner.selectStart();
+    var selectStartQuestion = votePackageDesigner?.selectStart()
+        ?? $('input[name="isStartInPackage"]:checked').val();
 
 
     if (selectStartQuestion > 0) {
@@ -3218,7 +3244,7 @@ function GetAllVotePackageDetailByVotePackageId(afterReload) {
 
 
 
-            VotePackageDesigner.selectStart();
+            votePackageDesigner?.selectStart();
             afterReload?.(currentVotePackageDetails);
             $('#kt_modal_add_question').modal('hide');
 
@@ -4551,7 +4577,7 @@ function updateVotePackageQuestionWeightValidity(input) {
 }
 
 function getVotePackageQuestionWeight() {
-    if (VotePackageDesigner.isExam()) {
+    if (votePackageDesigner?.isExam()) {
         return Number($('#QuestionTypeIdToAdd').val()) === 1 ? 1 : 0;
     }
     const input = document.getElementById('weightOfQuestion');
@@ -4602,7 +4628,7 @@ function clearModalAddQuestionForGroup() {
 function prepareAddQuestionModal(
     compositionDetailId = null
 ) {
-    VotePackageDesigner.updateRouteChoice(compositionDetailId);
+    votePackageDesigner?.updateRouteChoice(compositionDetailId);
 
     activeCompositionDetailId =
         compositionDetailId
@@ -5325,7 +5351,7 @@ function CreateVotePackageDetailFunction(
         );
 
 
-    if (!VotePackageDesigner.validateExamOptions(selectedVotePackageQuestion, questionTypeId)) return;
+    if (votePackageDesigner?.validateExamOptions(selectedVotePackageQuestion, questionTypeId) === false) return;
 
     const weight = questionTypeId === 14 ? 0 : getVotePackageQuestionWeight();
     if (weight === null) {
@@ -5373,7 +5399,7 @@ function CreateVotePackageDetailFunction(
 
     // فقط یک بار اجرا شود
     const questionId = $("#voteQuestionIdGET").val();
-    const configureNow = VotePackageDesigner.configureAfterAdd(parentId);
+    const configureNow = votePackageDesigner?.configureAfterAdd(parentId);
 
     const orderIndex =
         getNextOrderIndex();
@@ -5482,7 +5508,7 @@ function CreateVotePackageDetailFunction(
             if (response.success) {
 
                 GetAllVotePackageDetailByVotePackageId(details => {
-                    VotePackageDesigner.afterQuestionSaved(details, questionId, parentId, configureNow);
+                    votePackageDesigner?.afterQuestionSaved(details, questionId, parentId, configureNow);
                 });
 
             }
