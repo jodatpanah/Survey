@@ -1,0 +1,128 @@
+#pagination-container {
+    display: flex;
+    justify-content: center; /* وسط افقی */
+    align-items: center; /* وسط عمودی */
+}
+
+#pagination {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+}
+
+.page-btn {
+    position: relative;
+    display: block;
+    color: #5E6278;
+    background-color: transparent;
+    border: 0 solid transparent;
+    transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    padding: 0.30rem 1.1rem;
+    font-size: 1.075rem;
+    border-radius: 0.475rem;
+}
+
+    .page-btn:hover {
+        z-index: 2;
+        color: #009EF7;
+        text-decoration: none;
+        background-color: #F1FAFF;
+        border-color: transparent;
+    }
+
+    .page-btn:focus {
+        z-index: 3;
+        color: #009EF7;
+        background-color: #F1FAFF;
+        outline: 0;
+        box-shadow: none;
+    }
+
+    .page-btn.active {
+        color: #FFFFFF;
+        background-color: #009EF7;
+        border-color: transparent;
+    }
+
+    .page-btn:disabled {
+        color: #B5B5C3;
+        pointer-events: none;
+        background-color: transparent;
+        border-color: transparent;
+    }
+
+/* وسط‌چین کردن محتوای تمام سلول‌های جدول */
+#answerReportTable th,
+#answerReportTable td {
+    text-align: center; /* وسط‌چین کردن متن */
+    vertical-align: middle; /* وسط‌چین کردن عمودی (اختیاری) */
+}
+
+/* استایل‌های اضافی برای جدول */
+#answerReportTableContainer {
+    position: relative; /* برای موقعیت‌دهی هدر */
+}
+
+#answerReportTable {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+    #answerReportTable thead th {
+        position: sticky; /* هدر چسبان */
+        top: 0; /* چسبیدن به بالای container */
+        background-color: #f1f1f1; /* رنگ پس‌زمینه هدر */
+        z-index: 1; /* هدر بالای سایر عناصر باشد */
+    }
+
+    #answerReportTable tbody td {
+        /* padding-right: 100px; */
+        border-bottom: 1px solid #ddd;
+        padding: 22px 7px;
+    }
+
+    #answerReportTable thead th {
+        padding: 10px;
+    }
+
+/* تغییر استایل اسکرولبار در مرورگرهای مبتنی بر WebKit */
+#answerReportTableContainer::-webkit-scrollbar {
+    width: 10px; /* ضخامت اسکرولبار */
+}
+
+#answerReportTableContainer::-webkit-scrollbar-track {
+    background: #f1f1f1; /* رنگ پس‌زمینه */
+    border-radius: 10px; /* گرد کردن گوشه‌ها */
+}
+
+#answerReportTableContainer::-webkit-scrollbar-thumb {
+    background: #888; /* رنگ نوار اسکرولبار */
+    border-radius: 10px; /* گرد کردن گوشه‌ها */
+}
+
+    #answerReportTableContainer::-webkit-scrollbar-thumb:hover {
+        background: #555; /* رنگ نوار اسکرولبار هنگام hover */
+    }
+
+
+/* تغییر استایل اسکرولبار افقی */
+#answerReportTableContainer::-webkit-scrollbar {
+    height: 12px; /* ضخامت اسکرولبار افقی */
+}
+
+/* تغییر استایل پس‌زمینه اسکرولبار افقی */
+#answerReportTableContainer::-webkit-scrollbar-track {
+    background: #f1f1f1; /* رنگ پس‌زمینه */
+    border-radius: 10px; /* گرد کردن گوشه‌ها */
+}
+
+/* تغییر استایل نوار اسکرولبار افقی */
+#answerReportTableContainer::-webkit-scrollbar-thumb {
+    background: #888; /* رنگ نوار اسکرولبار */
+    border-radius: 10px; /* گرد کردن گوشه‌ها */
+}
+
+    /* تغییر استایل نوار اسکرولبار افقی هنگام hover */
+    #answerReportTableContainer::-webkit-scrollbar-thumb:hover {
+        background: #555; /* رنگ نوار اسکرولبار هنگام hover */
+    }
