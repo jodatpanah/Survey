@@ -1,0 +1,228 @@
+.yas-primary-btn {
+    background-color: #7f2576;
+    color: #fff;
+}
+
+.yas-primary-btn:hover {
+    background-color: #7f2576c4;
+    color: #fff;
+}
+
+.yas-btn-light-primary {
+    color: #312e2e;
+    background-color: #dddddd;
+}
+
+.yas-btn-light-primary:hover {
+    color: #312e2e;
+    background-color: #dddddd;
+}
+
+.yas-btn-active-light {
+    color: #312e2e;
+    background-color: #dddddd;
+}
+
+.yas-btn-active-light:hover {
+    color: #312e2e;
+    background-color: #dddddd;
+}
+
+.yas-menubar {
+    background-color: #490a43 !important;
+    position: fixed;
+    top: 8px;
+    bottom: 10px;
+    left: auto;
+    right: 10px;
+    z-index: 100;
+    width: 260px;
+    overflow: hidden;
+    border-radius: 2rem;
+    background-size: cover;
+    transition: right 0.3s ease;
+}
+
+.yas-menubar .aside {
+    position: fixed;
+    top: 8px;
+    bottom: 10px;
+    left: auto;
+    right: 10px;
+    z-index: 100;
+    width: 260px;
+    overflow: hidden;
+    border-radius: 2rem;
+    background-color: #7f2576 !important;
+    background-size: cover;
+    transition: right 0.3s ease;
+}
+
+#kt_charts_widget_2_chart .apexcharts-tooltip {
+    width: 100%;
+}
+
+.yas-menu-item .yas-menu-link .yas-menu-title {
+    color: #dadbe1;
+    font-weight: 600;
+}
+
+.yas-btn-success {
+    color: #8dc63f;
+}
+
+#offline-line-chart-wrapper {
+    width: 100%;
+    overflow: hidden;
+}
+
+#offlineLineChart {
+    background: #ffffff;
+    border: 1px solid #e1e1e1;
+    border-radius: 12px;
+}
+
+.tab-pane-content {
+    transition: 0.2s;
+}
+
+.nav-link {
+    cursor: pointer;
+}
+
+.btn-group .btn.active {
+    color: #8e8091 !important;
+    border: 1px solid #7f2576 !important;
+    border-top-right-radius: 17px !important;
+    border-top-left-radius: 17px !important;
+}
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 300px;
+}
+
+#satisfactionChart {
+    width: 100%;
+    height: 410px !important;
+}
+
+.chart-bar {
+    fill: #4e73df;
+    transition: 0.3s;
+}
+
+.chart-bar:hover {
+    fill: #2e59d9;
+}
+
+.chart-label {
+    font-size: 12px;
+    fill: #333;
+    text-anchor: middle;
+}
+
+#chartTooltip {
+    position: fixed;
+    display: none;
+    background: #333;
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+.chart-container {
+    width: 100%;
+    height: 300px;
+}
+
+.compact-form .form-control-sm,
+.compact-form .form-select-sm {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    height: auto;
+}
+
+.compact-form .btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+}
+
+.compact-form label {
+    font-size: 0.7rem;
+    margin-bottom: 0.15rem;
+}
+
+.compact-form .nav-group .btn {
+    padding: 0.15rem 0.5rem !important;
+    font-size: 0.7rem !important;
+}
+
+.compact-card {
+    margin-bottom: 0.75rem;
+}
+
+.compact-card .card-body {
+    padding: 0.75rem !important;
+}
+
+#votesCountChart{
+    height:410px  !important;
+}
+
+.nav-item .nav-link.active {
+    background-color: transparent !important;
+    color: #47BE7D !important;
+    border: 2px solid #47be7d45 !important;
+    font-weight: bold;
+    border-top-right-radius: 10px;
+    border-top-left-radius: 10px;
+}
+
+.label-with-line {
+    border-bottom: 2px solid #7f25767a;
+    display: inline-block;
+    padding-bottom: 4px;
+}
+
+#table-responsivePeople{
+    max-height:200px !important;
+    overflow-y:auto;
+}
+
+.tablePeople{
+    height:150px !important;
+}
+
+.custom-link {
+    background-color: #f0f0f0;
+    color: #7f2576 !important;
+    transition: all 0.3s ease;
+}
+
+.custom-link:hover img {
+    color: #7f2576;
+}
+
+.menu-item .menu-link .custom-link:hover{
+    color: #7f2576 !important;
+}
+
+#satisfactionPeopleListBody {
+    max-height: 190px !important;
+    overflow-y: auto !important;
+}
+
+.custom-link span:hover{
+    color:#490a43;
+}
+
+.table-showPeople tr {
+    background-color: #7f257630;
+    color: #000;
+    font-weight: 600;
+}
