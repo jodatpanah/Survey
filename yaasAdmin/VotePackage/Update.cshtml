@@ -16,40 +16,14 @@
     var examEntries = ViewData["MaxExamEntries"] ?? modelType?.GetProperty("MaxExamEntries")?.GetValue(Model) ?? 1;
     var examDuration = ViewData["TimeLimitInMinutes"] ?? modelType?.GetProperty("TimeLimitInMinutes")?.GetValue(Model);
 }
-<section id="vote-package-purpose" class="vp-purpose" dir="rtl"
-         aria-labelledby="vp-purpose-heading" data-package-type="@packageTypeCode" data-negative-marking="@savedNegativeMarking">
-    <div class="vp-purpose-panel">
-        <h1 id="vp-purpose-heading" tabindex="-1">هدف فرم چیست؟</h1>
-        <div class="vp-purpose-grid" role="radiogroup" aria-labelledby="vp-purpose-heading">
-            <label class="vp-purpose-option vp-purpose-survey">
-                <input type="radio" name="PackageType" value="1" data-purpose="Survey" />
-                <span class="vp-purpose-icon" aria-hidden="true"><i class="fas fa-poll-h"></i></span>
-                <span><strong>نظرسنجی</strong><small>نظر افراد را بشنوید و رضایتشان را بسنجید.</small></span>
-            </label>
-            <label class="vp-purpose-option vp-purpose-exam">
-                <input type="radio" name="PackageType" value="2" data-purpose="Exam" />
-                <span class="vp-purpose-icon" aria-hidden="true"><i class="fas fa-graduation-cap"></i></span>
-                <span><strong>آزمون</strong><small>با سؤال‌های نمره‌دار و زمان مشخص، دانش افراد را ارزیابی کنید.</small></span>
-            </label>
-            <label class="vp-purpose-option vp-purpose-data">
-                <input type="radio" name="PackageType" value="3" data-purpose="DataCollection" />
-                <span class="vp-purpose-icon" aria-hidden="true"><i class="fas fa-clipboard-list"></i></span>
-                <span><strong>جمع‌آوری داده</strong><small>اطلاعات، پاسخ‌های متنی و فایل‌ها را دریافت کنید.</small></span>
-            </label>
-        </div>
-        <div class="vp-purpose-actions">
-            <button type="button" class="btn btn-primary" id="vp-purpose-continue" disabled>ادامه به تنظیمات فرم</button>
-            <button type="button" class="btn btn-light" id="vp-purpose-cancel" hidden>انصراف</button>
-        </div>
-    </div>
-</section>
-
-<div class="mb-5" id="setFormDetails" hidden>
+<div class="mb-5" id="setFormDetails" data-vp-purpose-readonly
+     data-package-type="@packageTypeCode" data-negative-marking="@savedNegativeMarking" hidden>
     <div class="vp-designer-toolbar" dir="rtl">
-        <span>نوع فرم <strong data-vp-current-purpose></strong></span>
-        <button type="button" class="btn btn-sm" id="vp-change-purpose">
-            <i class="fas fa-pen" aria-hidden="true"></i> تغییر نوع فرم
-        </button>
+        <span class="d-inline-flex align-items-center gap-2">
+            <i class="fas fa-file-alt" aria-hidden="true"></i>
+            نوع فرم: <strong data-vp-current-purpose></strong>
+        </span>
+        <span data-vp-purpose-error class="text-danger" role="alert" hidden>نوع فرم از اطلاعات ذخیره‌شده دریافت نشد.</span>
     </div>
     <div class="stepper stepper-pills" id="kt_stepper_example_clickable">
         <div class="card">
