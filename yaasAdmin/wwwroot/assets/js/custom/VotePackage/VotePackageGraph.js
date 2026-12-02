@@ -113,15 +113,26 @@ window.createVotePackageDesigner = function () {
         nav.classList.add('vp-step-list');
         const editable = !!document.getElementById('HasPackageBeenUsed');
         const tag = editable ? 'button' : 'div';
+        const icons = {
+            1: '<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="currentColor" stroke="none"/><circle cx="15" cy="17" r="2.5" fill="currentColor" stroke="none"/>',
+            2: '<rect x="3" y="6" width="18" height="15" rx="3"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 11h18M10 11v3h4v-3"/>',
+            3: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/><path d="m15 17 2 2 4-4"/>',
+            4: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5"/>',
+            5: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 16v-3M12 16V9M16 16V6"/>'
+        };
         nav.innerHTML = steps.map((step, index) => `
             <${tag} ${editable ? 'type="button" data-kt-stepper-action="step"' : ''} class="stepper-item vp-step"
                     data-kt-stepper-element="nav" data-original-step="${step}"
                     aria-label="مرحله ${(index + 1).toLocaleString('fa-IR')} از ${steps.length.toLocaleString('fa-IR')}، ${descriptions[step].desc}">
-                <span class="vp-step-number" aria-hidden="true">
-                    <span class="vp-step-digit">${(index + 1).toLocaleString('fa-IR')}</span>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m5 12 4 4 10-10"/></svg>
+                <span class="vp-step-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">${icons[step] || icons[3]}</svg>
+                    <span class="vp-step-number">
+                        <span class="vp-step-digit">${(index + 1).toLocaleString('fa-IR')}</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m5 12 4 4 10-10"/></svg>
+                    </span>
                 </span>
                 <strong class="vp-step-title">${descriptions[step].desc}</strong>
+                ${index < steps.length - 1 ? '<span class="vp-step-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M20 12H4m7-7-7 7 7 7"/></svg></span>' : ''}
             </${tag}>
         `).join('');
         nav.firstElementChild?.classList.add('current');
