@@ -115,13 +115,16 @@ window.createVotePackageDesigner = function () {
         const tag = editable ? 'button' : 'div';
         nav.innerHTML = steps.map((step, index) => `
             <${tag} ${editable ? 'type="button" data-kt-stepper-action="step"' : ''} class="stepper-item vp-step"
-                    data-kt-stepper-element="nav" data-original-step="${step}">
-                <span class="vp-step-number" aria-hidden="true">${(index + 1).toLocaleString('fa-IR')}</span>
-                <span><small>مرحله ${(index + 1).toLocaleString('fa-IR')} از ${steps.length.toLocaleString('fa-IR')}</small>
-                    <strong>${descriptions[step].desc}</strong></span>
+                    data-kt-stepper-element="nav" data-original-step="${step}"
+                    aria-label="مرحله ${(index + 1).toLocaleString('fa-IR')} از ${steps.length.toLocaleString('fa-IR')}، ${descriptions[step].desc}">
+                <span class="vp-step-number" aria-hidden="true">
+                    <span class="vp-step-digit">${(index + 1).toLocaleString('fa-IR')}</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m5 12 4 4 10-10"/></svg>
+                </span>
+                <strong class="vp-step-title">${descriptions[step].desc}</strong>
             </${tag}>
         `).join('');
-        nav.firstElementChild.classList.add('current');
+        nav.firstElementChild?.classList.add('current');
         updateProgress(1);
     }
 
@@ -132,6 +135,16 @@ window.createVotePackageDesigner = function () {
             else step.removeAttribute('aria-current');
             step.classList.toggle('vp-complete', index + 1 < position);
         });
+        // Keep the active step visible on narrow screens without scrolling the page.
+        const active = steps[position - 1];
+        const nav = active?.closest('.vp-step-list');
+        if (nav && nav.clientWidth > 0 && nav.scrollWidth > nav.clientWidth) {
+            const item = active.getBoundingClientRect();
+            const viewport = nav.getBoundingClientRect();
+            const offset = item.left < viewport.left ? item.left - viewport.left - 4
+                : item.right > viewport.right ? item.right - viewport.right + 4 : 0;
+            if (offset) nav.scrollBy({ left: offset, behavior: 'instant' });
+        }
     }
 
     function selectStart() {
