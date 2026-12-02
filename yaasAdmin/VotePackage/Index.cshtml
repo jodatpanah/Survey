@@ -1,0 +1,421 @@
+@using Survey.EndPoint.Presentation.Helpers
+@using Survey.FrameWork.DomainModel.Dtos.BaseResult
+@model PagedResult<Survey.FrameWork.common.VotePackage.VotePackageListDto>
+
+@{
+    ViewData["TitlePage"] = "لیست فرم نظرسنجی";
+    long i = (Model.PageNumber - 1) * Model.TotalRecordCount;
+}
+
+@section Styles {
+    <link href="../assets/css/allowedUsers.css" rel="stylesheet" type="text/css" />
+}
+
+
+<!--searchForm-->
+<form class="searchForm" action="" method="post" id="searchForm">
+    <input type="hidden" name="page" value="1" id="pageInput" />
+    <!-- Store configuration in hidden input - NO INLINE JS -->
+    <input type="hidden" id="app-config"
+           data-client-presentation-url="@ViewBag.ClientPresentationUrl" />
+    @Html.AntiForgeryToken()
+    <div class="card mb-7">
+        <div class="card-body">
+            <div class="d-flex align-items-center">
+                <input hidden id="searchIsActive" value="@ViewBag.IsActive" />
+                <div class="position-relative w-md-400px me-md-2">
+                    <span class="svg-icon svg-icon-3 svg-icon-gray-500 position-absolute top-50 translate-middle ms-6">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <rect opacity="0.5" x="17.0365" y="15.1223" width="8.15546" height="2" rx="1" transform="rotate(45 17.0365 15.1223)" fill="black" />
+                            <path d="M11 19C6.55556 19 3 15.4444 3 11C3 6.55556 6.55556 3 11 3C15.4444 3 19 6.55556 19 11C19 15.4444 15.4444 19 11 19ZM11 5C7.53333 5 5 7.53333 5 11C5 14.4667 7.53333 17 11 17C14.4667 17 17 14.4667 17 11C17 7.53333 14.4667 5 11 5Z" fill="black" />
+                        </svg>
+                    </span>
+                    <input type="text" class="form-control  form-control-solid form-control-sm ps-10" name="Title" value="@ViewBag.Title" placeholder="عنوان نظرسنجی" />
+                </div>
+                <div class="d-flex align-items-center">
+                    <button type="submit" class="btn btn-sm btn-bg-light px-2 py-2">
+                        <span class="svg-icon svg-icon-1  svg-icon-primary">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#8C2182">
+                                <path d="M21.7 18.9L18.6 15.8C17.9 16.9 16.9 17.9 15.8 18.6L18.9 21.7C19.3 22.1 19.9 22.1 20.3 21.7L21.7 20.3C22.1 19.9 22.1 19.3 21.7 18.9Z" fill="#8C2182" />
+                                <path opacity="0.3" d="M11 20C6 20 2 16 2 11C2 6 6 2 11 2C16 2 20 6 20 11C20 16 16 20 11 20ZM11 4C7.1 4 4 7.1 4 11C4 14.9 7.1 18 11 18C14.9 18 18 14.9 18 11C18 7.1 14.9 4 11 4ZM8 11C8 9.3 9.3 8 11 8C11.6 8 12 7.6 12 7C12 6.4 11.6 6 11 6C8.2 6 6 8.2 6 11C6 11.6 6.4 12 7 12C7.6 12 8 11.6 8 11Z" fill="#8C2182" />
+                            </svg>
+                        </span>
+                    </button>
+
+
+                    <a id="kt_horizontal_search_advanced_link" class="btn btn-sm  btn-icon-primary btn-text-primary me-2  " data-bs-toggle="collapse" href="#kt_advanced_search_form"> جست و جوی پیشرفته</a>
+                </div>
+
+            </div>
+
+            <div class="collapse" id="kt_advanced_search_form">
+                <div class="separator separator-dashed mt-9 mb-6"></div>
+                <div class="scroll-y me-n7 pe-7" id="kt_modal_add_customer_scroll" data-kt-scroll="true" data-kt-scroll-activate="{default: false, lg: true}" data-kt-scroll-max-height="auto"
+                     data-kt-scroll-wrappers="#kt_modal_add_customer_scroll" data-kt-scroll-offset="300px">
+                    <div class="fv-row">
+                        <div class="row mb-2">
+                            <div class="col-md-6 col-lg-4 col-xl-3 fv-plugins-icon-container mb-2">
+                                <label class="fs-6 px-2">از تاریخ</label>
+                                <div class="position-relative align-items-center">
+                                    <span class="svg-icon svg-icon-2 position-absolute mx-4 my-3 z-index-3">
+                                        <img src="assets/media/icons/duotune/general/gen014.svg" class="opacity-50 mx-n1 my-n1 m--3" />
+                                    </span>
+                                    <input class="form-control form-control-sm form-control-solid ps-12 cursor-pointer" placeholder="تاریخ شروع فرم" name="StartDateTime" value="@ViewBag.StartDateTime" readonly autocomplete="off" data-jdp data-jdp-only-date>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4 col-xl-3 fv-plugins-icon-container mb-2">
+                                <label class="fs-6 px-2">تا تاریخ</label>
+                                <div class="position-relative align-items-center">
+                                    <span class="svg-icon svg-icon-2 position-absolute mx-4 my-3 z-index-3">
+                                        <img src="assets/media/icons/duotune/general/gen014.svg" class="opacity-50 mx-n1 my-n1 m--3" />
+                                    </span>
+                                    <input class="form-control form-control-sm form-control-solid ps-12 cursor-pointer" placeholder="تاریخ پایان فرم" name="ExpireDateTime" value="@ViewBag.ExpireDateTime" readonly autocomplete="off" data-jdp data-jdp-only-date>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4 col-xl-3 fv-plugins-icon-container mb-2">
+                                <label class="fs-6 px-2">متن ابتدای فرم</label>
+                                <input class="form-control form-control-sm form-control-solid ps-4" name="WelcomeMessage" placeholder="متن ابتدای فرم" value="@ViewBag.WelcomeMessage">
+                            </div>
+
+                            <div class="col-md-6 col-lg-4 col-xl-3 fv-plugins-icon-container mb-2">
+                                <label class="fs-6 px-2">متن انتهای فرم</label>
+                                <input class="form-control form-control-sm form-control-solid ps-4" name="GoodByeMessage" placeholder="متن انتهای فرم" value="@ViewBag.GoodByeMessage">
+                            </div>
+
+                            <div class="col-md-6 col-lg-4 col-xl-3 fv-plugins-icon-container mb-2">
+                                <label class="fs-6 px-2">وضعیت</label>
+                                <select class="form-select form-select-sm form-select-solid" id="IsActive" name="IsActive" data-control="select2" data-hide-search="true" data-placeholder="وضعیت" data-kt-ecommerce-product-filter="status">
+                                    <option></option>
+                                    <option value="null">همه</option>
+                                    <option value="True">فعال</option>
+                                    <option value="False">غیر فعال</option>
+                                </select>
+                                <input hidden id="searchIsActive" value="@ViewBag.IsActive" />
+                            </div>
+
+                            <!-- Toggle Switch for IsDefault -->
+                            <div class="col-md-6 col-lg-4 col-xl-3 fv-plugins-icon-container mb-2">
+                                <label class="fs-6 px-2 d-block">پیش‌فرض</label>
+                                <div class="d-flex align-items-center mt-2">
+                                    <label class="form-check form-switch form-check-custom form-check-solid">
+                                        <input class="form-check-input" type="checkbox" name="IsDefault" id="IsDefaultFilter" value="true" @(ViewBag.IsDefault == true ? "checked" : "") />
+                                        <span class="form-check-label fw-bold text-muted ms-2">
+                                            فقط پیش‌فرض‌ها
+                                        </span>
+                                    </label>
+                                </div>
+                                <input type="hidden" id="searchIsDefault" value="@ViewBag.IsDefault" />
+                            </div>
+                        </div>
+
+                        <div class="row px-3 float-end">
+                            <button type="submit" class="btn btn-primary btn-sm min-w-125px">
+                                جست و جو
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <img class="bgImage" src="../../assets/media/sigma-1/5.png" />
+
+
+        </div>
+    </div>
+
+</form>
+
+
+<div class="card mb-8">
+    <div class="card-header align-items-center py-4 gap-2 gap-md-5">
+        <h2 class="card-title fw-bolder"> لیست   نظرسنجی </h2>
+        <div class="card-toolbar flex-row-fluid justify-content-end gap-5">
+            <div class="">
+                <div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-800 menu-state-bg-light-primary  w-100 mw-150px py-3" data-kt-menu="true">
+                    <div class="menu-item px-3">
+                        <a href="#" class="menu-link px-3"><img class="w-20px h-20px" src="/assets/media/svg/files/pdf.svg">خروجی اکسل</a>
+                    </div>
+
+                </div>
+            </div>
+            <a href="../VotePackageCreate" class="btn btn-success btn-sm ">
+                <!--begin::Svg Icon | path: assets/media/icons/duotune/abstract/abs011.svg-->
+                <span class="svg-icon svg-icon-muted icon-size-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path opacity="0.3" d="M3 13V11C3 10.4 3.4 10 4 10H20C20.6 10 21 10.4 21 11V13C21 13.6 20.6 14 20 14H4C3.4 14 3 13.6 3 13Z" fill="black"></path>
+                        <path d="M13 21H11C10.4 21 10 20.6 10 20V4C10 3.4 10.4 3 11 3H13C13.6 3 14 3.4 14 4V20C14 20.6 13.6 21 13 21Z" fill="black"></path>
+                    </svg>
+                </span>
+                افزودن  نظرسنجی
+            </a>
+
+        </div>
+    </div>
+
+    <div class="card-body py-4">
+        <div class="table-responsive">
+            <table class="table align-middle table-row-dashed  fs-6 gy-5" id="kt_main_table">
+                <thead>
+                    <tr class="text-start fw-bolder fs-7 bg-light ">
+
+                        <th class="text-start w-auto ps-5">
+                            @Html.DisplayNameFor(model => model.Result.FirstOrDefault().Title)
+                        </th>
+                        <th class="text-start min-w-100px">
+                            @Html.DisplayNameFor(model => model.Result.FirstOrDefault().SurveyType)
+                        </th>
+                        <th class="text-start min-w-100px">
+                            @Html.DisplayNameFor(model => model.Result.FirstOrDefault().WelcomeMessage)
+                        </th>
+                        <th class="text-start min-w-100px">
+                            @Html.DisplayNameFor(model => model.Result.FirstOrDefault().GoodByeMessage)
+                        </th>
+                        <th class="text-start min-w-100px">
+                            @Html.DisplayNameFor(model => model.Result.FirstOrDefault().StartDateTime)
+                        </th>
+                        <th class="text-start min-w-100px">
+                            @Html.DisplayNameFor(model => model.Result.FirstOrDefault().ExpireDateTime)
+                        </th>
+                        <th class="text-start min-w-70px">
+                            وضعیت
+                        </th>
+                        <th class="text-center min-w-70px">
+                            دسترسی افراد
+                        </th>
+
+                        @* <th class="text-center min-w-50px ps-4">پیش نمایش</th> *@
+                        <th class="text-end min-w-50px ps-4">عملیات</th>
+                    </tr>
+                </thead>
+
+
+                <tbody class="fw-bold text-gray-900">
+                    @foreach (var item in Model.Result)
+                    {
+
+                        <tr>
+                            <td class="ps-5 w-auto limitDataTableHead">
+                                <div class="d-flex align-items-center">
+                                    <span class="limitDataTable">@Html.DisplayFor(modelItem => item.Title)</span>
+                                    @if (item.IsDefault)
+                                    {
+                                        <span class="badge badge-primary ms-2">پیش‌فرض</span>
+                                    }
+                                </div>
+                            </td>
+                            <td class="text-start pe-0">
+                                <div class="d-flex">
+                                    <div class="symbol symbol-40px me-2">
+                                        <span class="symbol-label" data-bg-color="@item.SurveyTypeList.Color">
+                                            <img src="@item.SurveyTypeList.Icon">
+                                        </span>
+                                    </div>
+                                    <span class="d-flex flex-column justify-content-center">
+                                        <span class="fw-bold fs-6">@item.SurveyTypeList.Title</span>
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="ps-4  limitDataTableHeadInTable">
+                                <span class="limitDataTable">@Html.DisplayFor(modelItem => item.WelcomeMessage)</span>
+                            </td>
+                            <td class="ps-4  limitDataTableHeadInTable">
+                                <span class="limitDataTable"> @Html.DisplayFor(modelItem => item.GoodByeMessage)</span>
+                            </td>
+                            <td class="ps-4 ">
+                                <span class="limitDataTable">@Html.DisplayFor(modelItem => item.StartDateTimePersian)</span>
+                            </td>
+                            <td class="ps-4 ">
+                                <span class="limitDataTable"> @Html.DisplayFor(modelItem => item.ExpireDateTimePersian)</span>
+                            </td>
+
+
+
+                            <td class="text-start pe-0">
+                                @if (item.IsActive)
+                                {
+                                    <div class="d-flex ">
+
+                                        <label class="form-check form-switch form-check-custom form-check-solid">
+                                            <input class="form-check-input vote-status" type="checkbox" id="VotePackageId-@Html.DisplayFor(modelItem => item.VotePackageId)" checked="checked" data-id="@item.VotePackageId" data-status="0" />
+                                            <span class="form-check-label fw-bold text-muted">  فعال</span>
+                                        </label>
+                                    </div>
+
+                                }
+                                else
+                                {
+                                    <div class="d-flex">
+
+                                        <label class="form-check form-switch form-check-custom form-check-solid">
+                                            <input class="form-check-input vote-status" type="checkbox" id="VotePackageId-@Html.DisplayFor(modelItem => item.VotePackageId)" data-id="@item.VotePackageId" data-status="0" />
+                                            <span class="form-check-label fw-bold text-muted">غیر فعال</span>
+                                        </label>
+                                    </div>
+                                }
+
+                            </td>
+
+
+                            @*   <td class="text-center pe-0">
+                        <a href="#" class="btn btn-icon btn-bg-light btn-active-color-primary btn-sm me-1 btn-icon-primary btn-text-primary btn-sm px-4"
+                        data-bs-toggle="modal" data-bs-target="#kt_modal_show_Preview"
+                        id="@Html.DisplayFor(modelItem => item.VotePackageId)"
+                        title="پیش نمایش">
+
+                        <span class="svg-icon svg-icon-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path opacity="0.3" d="M20 21H3C2.4 21 2 20.6 2 20V10C2 9.4 2.4 9 3 9H20C20.6 9 21 9.4 21 10V20C21 20.6 20.6 21 20 21Z" fill="black" />
+                        <path d="M20 7H3C2.4 7 2 6.6 2 6V3C2 2.4 2.4 2 3 2H20C20.6 2 21 2.4 21 3V6C21 6.6 20.6 7 20 7Z" fill="black" />
+                        </svg>
+                        </span>
+                        </a>
+                        </td> *@
+
+                            <td class="text-center px-3">
+                                <a href="#" class="btn btn-icon btn-bg-light btn-active-color-info btn-sm me-1 btn-icon-info btn-text-info btn-sm px-4 vote-package-users"
+                                   data-bs-target="#kt_modal_Update_users"
+                                   data-bs-toggle="modal"
+                                   id="allowed-users-@Html.DisplayFor(modelItem => item.VotePackageId)"
+                                   data-id="@item.VotePackageId"
+                                   data-title="@item.Title"
+                                   title="دسترسی افراد">
+                                    <span class="svg-icon svg-icon-3">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="10" cy="7" r="4"></circle>
+                                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                        </svg>
+
+                                    </span>
+                                </a>
+                            </td>
+
+                            <td class="text-end px-3">
+                                <!-- Edit Button -->
+                                <a asp-controller="VotePackage" asp-action="Update" asp-route-votePackageId="@item.VotePackageId"
+                                   class="btn btn-icon btn-bg-light btn-active-color-primary btn-sm me-1 btn-icon-primary btn-text-primary btn-sm px-4"
+                                   title="ویرایش">
+                                    <span class="svg-icon svg-icon-3">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                            <path opacity="0.3" d="M21.4 8.35303L19.241 10.511L13.485 4.755L15.643 2.59595C16.0248 2.21423 16.5426 1.99988 17.0825 1.99988C17.6224 1.99988 18.1402 2.21423 18.522 2.59595L21.4 5.474C21.7817 5.85581 21.9962 6.37355 21.9962 6.91345C21.9962 7.45335 21.7817 7.97122 21.4 8.35303ZM3.68699 21.932L9.88699 19.865L4.13099 14.109L2.06399 20.309C1.98815 20.5354 1.97703 20.7787 2.03189 21.0111C2.08674 21.2436 2.2054 21.4561 2.37449 21.6248C2.54359 21.7934 2.75641 21.9115 2.989 21.9658C3.22158 22.0201 3.4647 22.0084 3.69099 21.932H3.68699Z" fill="black"></path>
+                                            <path d="M5.574 21.3L3.692 21.928C3.46591 22.0032 3.22334 22.0141 2.99144 21.9594C2.75954 21.9046 2.54744 21.7864 2.3789 21.6179C2.21036 21.4495 2.09202 21.2375 2.03711 21.0056C1.9822 20.7737 1.99289 20.5312 2.06799 20.3051L2.696 18.422L5.574 21.3ZM4.13499 14.105L9.891 19.861L19.245 10.507L13.489 4.75098L4.13499 14.105Z" fill="black"></path>
+                                        </svg>
+                                    </span>
+                                </a>
+
+                                <!-- Delete Button -->
+                                <a href="#" class="btn btn-icon btn-bg-light btn-active-color-danger btn-sm me-1 btn-icon-danger btn-text-danger btn-sm px-4 delete-vote-package"
+                                   id="@Html.DisplayFor(modelItem => item.VotePackageId)"
+                                   data-id="@item.VotePackageId"
+                                   data-title="@item.Title"
+                                   title="حذف">
+                                    <span class="svg-icon svg-icon-3">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                            <path d="M5 9C5 8.44772 5.44772 8 6 8H18C18.5523 8 19 8.44772 19 9V18C19 19.6569 17.6569 21 16 21H8C6.34315 21 5 19.6569 5 18V9Z" fill="black"></path>
+                                            <path opacity="0.5" d="M5 5C5 4.44772 5.44772 4 6 4H18C18.5523 4 19 4.44772 19 5V5C19 5.55228 18.5523 6 18 6H6C5.44772 6 5 5.55228 5 5V5Z" fill="black"></path>
+                                            <path opacity="0.5" d="M9 4C9 3.44772 9.44772 3 10 3H14C14.5523 3 15 3.44772 15 4V4H9V4Z" fill="black"></path>
+                                        </svg>
+                                    </span>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+
+        </div>
+
+
+
+
+
+        @Html.PagedListPager(Model, page =>
+                 Url.Action("Index", new
+                 {
+                     page,
+                     title = ViewBag.Title,
+                     startDateTime = ViewBag.StartDateTime,
+                     expireDateTime = ViewBag.ExpireDateTime,
+                     goodbyeMessage = ViewBag.GoodByeMessage,
+                     welcomeMessage = ViewBag.WelcomeMessage,
+                     isActive = ViewBag.IsActive,
+                     isDefault = ViewBag.IsDefault
+                 })
+                 )
+
+    </div>
+</div>
+
+
+<div class="modal fade" id="kt_modal_Update_users" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered mw-850px">
+        <div class="modal-content" id="modalcontent1">
+            
+            <div class="modal-header" id="kt_modal_Update_customer_header">
+                <h2 class="fw-bolder">مشاهده و ویرایش افراد دارای دسترسی</h2>
+                <div id="kt_modal_Update_customer_close" class="btn btn-icon btn-sm btn-active-icon-primary" data-bs-dismiss="modal" aria-label="Close">
+                    <!--begin::Svg Icon | path: icons/duotune/arrows/arr061.svg-->
+                    <span class="svg-icon svg-icon-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <rect opacity="0.5" x="6" y="17.3137" width="16" height="2" rx="1" transform="rotate(-45 6 17.3137)" fill="black"></rect>
+                            <rect x="7.41422" y="6" width="16" height="2" rx="1" transform="rotate(45 7.41422 6)" fill="black"></rect>
+                        </svg>
+                    </span>
+                </div>
+            </div>
+
+            <div class="modal-body mx-5 mx-xl-15 my-6">
+                @await Html.PartialAsync("_AllowedUsersSelect")
+            </div>
+
+
+            <div class="modal-footer flex-end">
+                <button type="reset" id="kt_modal_Update_cancel" data-bs-dismiss="modal" aria-label="Close" class="btn btn-light me-3">انصراف</button>
+                <button type="submit" id="kt_modal_Update_submit" class="btn btn-primary">
+                    <span class="indicator-label">ویرایش</span>
+                    <span class="indicator-progress">
+                        Please wait...
+                        <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" tabindex="-1" id="kt_modal_show_Preview">
+    <div class="modal-dialog modal-dialog-centered mw-850px">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">  پیش نمایش</h5>
+                <div class="btn btn-icon btn-sm btn-active-light-primary ms-2" data-bs-dismiss="modal" aria-label="Close">
+                    <span class="svg-icon svg-icon-2x"></span>
+                </div>
+            </div>
+
+            <div class="modal-body scroll-y mx-lg-5">
+                <p>Modal body text goes here.</p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary">Save changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+@section Scripts {
+     <link href="~/assets/js/jalalidatepicker.min.css" rel="stylesheet" />
+    <script src="~/assets/js/jalalidatepicker.min.js"></script>
+
+    <script src="~/assets/js/custom/votepackage/index.js" asp-append-version="true"></script>
+    <script src="~/assets/js/custom/votepackage/allowedUsers.js" asp-append-version="true"></script>
+}
