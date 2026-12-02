@@ -18,18 +18,11 @@
 }
 <div class="mb-5" id="setFormDetails" data-vp-purpose-readonly
      data-package-type="@packageTypeCode" data-negative-marking="@savedNegativeMarking" hidden>
-    <div class="vp-designer-toolbar" dir="rtl">
-        <span class="d-inline-flex align-items-center gap-2">
-            <i class="fas fa-file-alt" aria-hidden="true"></i>
-            نوع فرم: <strong data-vp-current-purpose></strong>
-        </span>
-        <span data-vp-purpose-error class="text-danger" role="alert" hidden>نوع فرم از اطلاعات ذخیره‌شده دریافت نشد.</span>
-    </div>
     <div class="stepper stepper-pills" id="kt_stepper_example_clickable">
         <nav class="stepper-nav vp-step-list" dir="rtl" aria-label="مراحل تنظیم فرم"></nav>
         <div class="card mt-3">
             <div class="card-header card-header-stretch">
-                <div class="card-title d-flex align-items-center w-100 mx-auto  mw-950px">
+                <div class="card-title vp-content-title d-flex align-items-center w-100 mx-auto mw-950px" dir="rtl">
                     <span class="svg-icon svg-icon-1 svg-icon-primary me-3 lh-0">
                         <i class="fa fa-edit fs-2  text-warning"></i>
                     </span>
@@ -37,6 +30,7 @@
                         <span>ویرایش <span data-vp-title></span></span>
                         <span class="fw-bolder text-gray-900" id="VotePackageTitleGET"></span>
                     </h3>
+                    <span data-vp-purpose-error class="text-danger" role="alert" hidden>نوع فرم از اطلاعات ذخیره‌شده دریافت نشد.</span>
                 </div>
             </div>
             <div class="card-body">

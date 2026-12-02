@@ -94,10 +94,9 @@ window.createVotePackageDesigner = function () {
         registrations.closest('[data-vp-registration-only]').hidden = exam;
         registrations.disabled = exam;
         entries.disabled = duration.disabled = !exam;
-        document.querySelector('[data-vp-current-purpose]').textContent = type?.title ?? 'نامشخص';
         const purposeError = wizard.querySelector('[data-vp-purpose-error]');
         if (purposeError) purposeError.hidden = !!type;
-        document.querySelector('[data-vp-title]').textContent = title;
+        document.querySelector('[data-vp-title]').textContent = type?.title ?? (readOnlyPurpose ? 'فرم (نوع نامشخص)' : 'فرم');
         document.querySelector('[data-vp-finish]').textContent = 'اتمام ' + title;
         document.getElementById('Title').placeholder = 'عنوان ' + title;
         syncQuestionLink();

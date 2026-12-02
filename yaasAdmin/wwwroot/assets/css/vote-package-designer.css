@@ -144,17 +144,14 @@
 #vp-purpose-continue, #kt_modal_add_Condition_submit { background: var(--vp-ink); color: white; }
 #vote-package-purpose[hidden], #setFormDetails[hidden], #setFormDetails [hidden],
 [data-exam-answer-controls][hidden] { display: none !important; }
-.vp-designer-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 1rem;
-    max-width: 950px;
-    margin: 0 auto .75rem;
-    color: var(--vp-ink);
+.vp-content-title {
+    flex-wrap: wrap;
+    row-gap: .6rem;
 }
-.vp-designer-toolbar strong { margin-inline-start: .35rem; }
-#vp-change-purpose { color: var(--vp-accent); background: var(--vp-tint); border-radius: .65rem; }
+.vp-content-title h3 { min-width: 0; overflow-wrap: anywhere; }
+.vp-content-title [data-vp-title] { color: var(--vp-accent); font-weight: 800; }
+.vp-content-title [data-vp-purpose-error] { flex-basis: 100%; font-size: .9rem; }
+#vp-change-purpose { margin-inline-start: auto; flex: none; color: var(--vp-accent); background: var(--vp-tint); border-radius: .65rem; }
 #vp-change-purpose i { color: inherit; }
 /* Reference-style circular progress stepper, in RTL reading order. */
 /* Override the theme's stepper-nav surface only in the package designer. */
