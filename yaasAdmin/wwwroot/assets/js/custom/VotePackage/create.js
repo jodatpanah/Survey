@@ -1342,26 +1342,7 @@ function getActiveSteps(surveyTypeId) {
 }
 function buildStepperNav(activeSteps) {
     const nav = document.querySelector('#kt_stepper_example_clickable .stepper-nav');
-    nav.innerHTML = activeSteps.map((stepNum, idx) => {
-        const cfg = STEP_CONFIG[stepNum];
-        const isCurrent = idx === 0 ? 'current' : '';
-        return `
-        <div class="stepper-item ${isCurrent}" data-kt-stepper-element="nav" data-kt-stepper-action="step" data-original-step="${stepNum}">
-            <div class="stepper-topPart w-100 steper-100">
-                <div class="stepper-icon w-50px h-50px">
-                    <i class="stepper-check fas fa-check"></i>
-                    <span class="stepper-number">
-                        <span class="font-icon">${cfg.icon}</span>
-                    </span>
-                </div>
-                <div class="stepper-line w-100"></div>
-            </div>
-            <div class="stepper-label px-4">
-                <h3 class="stepper-title">مرحله ${toPersianDigits(idx + 1)}</h3>
-                <div class="stepper-desc">${cfg.desc}</div>
-            </div>
-        </div>`;
-    }).join('');
+    VotePackageDesigner.renderSteps(nav, activeSteps, STEP_CONFIG);
 }
 
 const _panelCache = {};
@@ -1461,7 +1442,7 @@ function attachStepperNextHandler(stepperInstance, activeSteps) {
                     //console.log(validatorStep)
                     const status = await validatorStep.validate();
                     //console.log(status)
-                    if (status == 'Valid') {
+                    if (status == 'Valid' && VotePackageDesigner.validateSettings()) {
                         if (hasIdVotePackage > 0) {
                             await updateVotePackage();
                         } else {
@@ -1948,7 +1929,7 @@ function createVotePackage() {
                 'IsActive': $("#IsActive").val(),
                 'IsDefault': $("#IsDefault").val(),
                 'IsLoginMandatory': $("#IsLoginMandatory").val(),
-                'MaxParticipations': $('#MaxParticipations').val(),
+                ...VotePackageDesigner.settings(),
                 /* 'Weight': $("#WeightOfForm").val(),*/
                 'UserIds': userIds
             },
@@ -1990,6 +1971,7 @@ function createVotePackage() {
                 }
             },
             error: function (xhr, status, message) {
+                const response = xhr.responseJSON;
                 var errorMessage = response?.operationErrors?.[0]?.description ??
                     response?.validationErrors?.[0]?.errorMessage ??
                     response?.message ??
@@ -2025,14 +2007,20 @@ function updateVotePackage() {
             'IsActive': $("#IsActive").val(),
             'IsDefault': $("#IsDefault").val(),
             'IsLoginMandatory': $("#IsLoginMandatory").val(),
+            ...VotePackageDesigner.settings(),
             //'Weight': $("#WeightOfForm").val()
         },
         beforeSend: function (xhr) {
             xhr.setRequestHeader("RequestVerificationToken", $('input[name="__RequestVerificationToken"]').val());
         }, success: function (response) {
-            stepper.goNext();
-
-
+            if (response.success) {
+                stepper.goNext();
+                return;
+            }
+            Swal.fire({
+                text: response?.validationErrors?.[0]?.errorMessage ?? response?.operationErrors?.[0]?.description ?? 'ذخیره تنظیمات فرم انجام نشد.',
+                icon: 'warning'
+            });
         },
         error: function (xhr, status, message) {
             Swal.fire({
@@ -2612,7 +2600,7 @@ function renderVoteQuestionSection(
 
                         data-bs-toggle="modal"
 
-                        title="پیکربندی"
+                        title="مسیر سؤال"
                     >
 
                         <div class="icon-config">
@@ -2638,7 +2626,7 @@ function renderVoteQuestionSection(
 
                         </div>
 
-                        پیکربندی
+                        مسیر سؤال
 
                     </a>
 
@@ -2950,7 +2938,7 @@ function renderVoteQuestionCard(
 
                     </div>
 
-                    پیکربندی
+                    مسیر سؤال
 
                 </a>
               `
@@ -3111,8 +3099,8 @@ function addSelectStartQuestionList() {
 
 function checkedSelectedStartQuestion() {
 }
-function selectStartQuestion(selectStartQuestion) {
-    var selectStartQuestion = $('input[name="isStartInPackage"]:checked').val();
+function selectStartQuestion(selectStartQuestion, onSaved) {
+    var selectStartQuestion = VotePackageDesigner.selectStart();
 
 
     if (selectStartQuestion > 0) {
@@ -3127,7 +3115,8 @@ function selectStartQuestion(selectStartQuestion) {
                 xhr.setRequestHeader("RequestVerificationToken", $('input[name="__RequestVerificationToken"]').val());
             }, success: function (data) {
                 if (data.success) {
-                    stepper.goNext();
+                    if (onSaved) onSaved();
+                    else stepper.goNext();
                 } else {
                     Swal.fire({
                         text: data.operationErrors[0].description,
@@ -3163,7 +3152,7 @@ function selectStartQuestion(selectStartQuestion) {
     return selectStartQuestion;
 }
 
-function GetAllVotePackageDetailByVotePackageId() {
+function GetAllVotePackageDetailByVotePackageId(afterReload) {
 
     $.ajax({
 
@@ -3228,8 +3217,10 @@ function GetAllVotePackageDetailByVotePackageId() {
             }
 
 
-            $('#kt_modal_add_question')
-                .modal('hide');
+
+            VotePackageDesigner.selectStart();
+            afterReload?.(currentVotePackageDetails);
+            $('#kt_modal_add_question').modal('hide');
 
         },
 
@@ -3608,11 +3599,6 @@ EndAndSaveProcessTypeVotePackage.addEventListener('click', function (e) {
     const hasStructures = selectedOrganizationStructureCodes && selectedOrganizationStructureCodes.length > 0;
     const activeSteps = getActiveSteps($('input[name="SurveyTypeSelect"]:checked').val())
 
-    if (activeSteps.includes(3)) {
-        selectStartQuestion(selectStartQuestion);
-        if (!selectStartQuestion(selectStartQuestion)) return
-    }
-
     if (activeSteps.includes(2) && activeSteps.includes(4) && isOwnerRequired) {
         if (!hasEmployees && !hasOrganizations && !hasStructures) {
             Swal.fire({
@@ -3627,7 +3613,9 @@ EndAndSaveProcessTypeVotePackage.addEventListener('click', function (e) {
     }
 
 
-    GetDataToVotePackageOwner(selectedPersonnelCodes, selectedOrganizationCodes, selectedOrganizationStructureCodes);
+    selectStartQuestion(selectStartQuestion, function () {
+        GetDataToVotePackageOwner(selectedPersonnelCodes, selectedOrganizationCodes, selectedOrganizationStructureCodes);
+    });
 });
 
 
@@ -4563,6 +4551,9 @@ function updateVotePackageQuestionWeightValidity(input) {
 }
 
 function getVotePackageQuestionWeight() {
+    if (VotePackageDesigner.isExam()) {
+        return Number($('#QuestionTypeIdToAdd').val()) === 1 ? 1 : 0;
+    }
     const input = document.getElementById('weightOfQuestion');
     updateVotePackageQuestionWeightValidity(input);
     return /^-?\d+$/.test(input.value) && input.validity.valid
@@ -4611,6 +4602,7 @@ function clearModalAddQuestionForGroup() {
 function prepareAddQuestionModal(
     compositionDetailId = null
 ) {
+    VotePackageDesigner.updateRouteChoice(compositionDetailId);
 
     activeCompositionDetailId =
         compositionDetailId
@@ -4945,7 +4937,7 @@ $('#AllQuestionByVoteQuestionGroupId').on('select2:select', function (e) {
                         $("#voteQuestionItemsListGET").append(
                             '<div class="d-flex align-items-center mb-2 gap-4"><span class="svg-icon svg-icon-1 svg-icon-success"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><rect opacity="0.3" x="2" y="2" width="20" height="20" rx="10" fill="black"></rect><path d="M10.4343 12.4343L8.75 10.75C8.33579 10.3358 7.66421 10.3358 7.25 10.75C6.83579 11.1642 6.83579 11.8358 7.25 12.25L10.2929 15.2929C10.6834 15.6834 11.3166 15.6834 11.7071 15.2929L17.25 9.75C17.6642 9.33579 17.6642 8.66421 17.25 8.25C16.8358 7.83579 16.1642 7.83579 15.75 8.25L11.5657 12.4343C11.2533 12.7467 10.7467 12.7467 10.4343 12.4343Z" fill="black"></path></svg></span><span class="fw-bold fs-5 text-gray-700 flex-grow-1 '
                             + ((lengthTitle) > 60 ? 'textScroll' : '') + '"><span>'
-                            + itemsListChoose[i].title + '</span></span><span class="badge badge-square badge-secondary ls-2 px-3 me-2 mb-0"> <span class="svg-icon svg-icon-1x svg-icon-warning"><svg xmlns = "http://www.w3.org/2000/svg" width = "24" height = "24" viewBox = "0 0 24 24" fill = "none" ><path opacity="0.3" d="M21.25 18.525L13.05 21.825C12.35 22.125 11.65 22.125 10.95 21.825L2.75 18.525C1.75 18.125 1.75 16.725 2.75 16.325L4.04999 15.825L10.25 18.325C10.85 18.525 11.45 18.625 12.05 18.625C12.65 18.625 13.25 18.525 13.85 18.325L20.05 15.825L21.35 16.325C22.35 16.725 22.35 18.125 21.25 18.525ZM13.05 16.425L21.25 13.125C22.25 12.725 22.25 11.325 21.25 10.925L13.05 7.62502C12.35 7.32502 11.65 7.32502 10.95 7.62502L2.75 10.925C1.75 11.325 1.75 12.725 2.75 13.125L10.95 16.425C11.65 16.725 12.45 16.725 13.05 16.425Z" fill="black"></path><path d="M11.05 11.025L2.84998 7.725C1.84998 7.325 1.84998 5.925 2.84998 5.525L11.05 2.225C11.75 1.925 12.45 1.925 13.15 2.225L21.35 5.525C22.35 5.925 22.35 7.325 21.35 7.725L13.05 11.025C12.45 11.325 11.65 11.325 11.05 11.025Z" fill="black"></path></svg ></span > وزن'
+                            + itemsListChoose[i].title + '</span></span><span class="badge badge-square badge-secondary ls-2 px-3 me-2 mb-0 vp-option-weight"> <span class="svg-icon svg-icon-1x svg-icon-warning"><svg xmlns = "http://www.w3.org/2000/svg" width = "24" height = "24" viewBox = "0 0 24 24" fill = "none" ><path opacity="0.3" d="M21.25 18.525L13.05 21.825C12.35 22.125 11.65 22.125 10.95 21.825L2.75 18.525C1.75 18.125 1.75 16.725 2.75 16.325L4.04999 15.825L10.25 18.325C10.85 18.525 11.45 18.625 12.05 18.625C12.65 18.625 13.25 18.525 13.85 18.325L20.05 15.825L21.35 16.325C22.35 16.725 22.35 18.125 21.25 18.525ZM13.05 16.425L21.25 13.125C22.25 12.725 22.25 11.325 21.25 10.925L13.05 7.62502C12.35 7.32502 11.65 7.32502 10.95 7.62502L2.75 10.925C1.75 11.325 1.75 12.725 2.75 13.125L10.95 16.425C11.65 16.725 12.45 16.725 13.05 16.425Z" fill="black"></path><path d="M11.05 11.025L2.84998 7.725C1.84998 7.325 1.84998 5.925 2.84998 5.525L11.05 2.225C11.75 1.925 12.45 1.925 13.15 2.225L21.35 5.525C22.35 5.925 22.35 7.325 21.35 7.725L13.05 11.025C12.45 11.325 11.65 11.325 11.05 11.025Z" fill="black"></path></svg ></span > وزن'
                             + data.data.voteQuestionItemsList[i].weight + '</span></div>')
                     }
                     break;
@@ -5022,7 +5014,7 @@ $('#AllQuestionByVoteQuestionGroupId').on('select2:select', function (e) {
                             '</span>' +
                             // اضافه شدن کامپوننت تصویر در این بخش
                             imageHtml +
-                            '<span class="badge badge-square badge-secondary ls-2 px-3 me-2 mb-0">' +
+                            '<span class="badge badge-square badge-secondary ls-2 px-3 me-2 mb-0 vp-option-weight">' +
                             '<span class="svg-icon svg-icon-1x svg-icon-warning">' +
                             '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">' +
                             '<path opacity="0.3" d="M21.25 18.525L13.05 21.825C12.35 22.125 11.65 22.125 10.95 21.825L2.75 18.525C1.75 18.125 1.75 16.725 2.75 16.325L4.04999 15.825L10.25 18.325C10.85 18.525 11.45 18.625 12.05 18.625C12.65 18.625 13.25 18.525 13.85 18.325L20.05 15.825L21.35 16.325C22.35 16.725 22.35 18.125 21.25 18.525ZM13.05 16.425L21.25 13.125C22.25 12.725 22.25 11.325 21.25 10.925L13.05 7.62502C12.35 7.32502 11.65 7.32502 10.95 7.62502L2.75 10.925C1.75 11.325 1.75 12.725 2.75 13.125L10.95 16.425C11.65 16.725 12.45 16.725 13.05 16.425Z" fill="black"></path>' +
@@ -5333,6 +5325,8 @@ function CreateVotePackageDetailFunction(
         );
 
 
+    if (!VotePackageDesigner.validateExamOptions(selectedVotePackageQuestion, questionTypeId)) return;
+
     const weight = questionTypeId === 14 ? 0 : getVotePackageQuestionWeight();
     if (weight === null) {
         document.getElementById('weightOfQuestion').reportValidity();
@@ -5378,6 +5372,9 @@ function CreateVotePackageDetailFunction(
 
 
     // فقط یک بار اجرا شود
+    const questionId = $("#voteQuestionIdGET").val();
+    const configureNow = VotePackageDesigner.configureAfterAdd(parentId);
+
     const orderIndex =
         getNextOrderIndex();
 
@@ -5484,29 +5481,8 @@ function CreateVotePackageDetailFunction(
 
             if (response.success) {
 
-                Swal.fire({
-
-                    text:
-                        "با موفقیت انجام شد",
-
-                    icon:
-                        "success",
-
-                    buttonsStyling:
-                        false,
-
-                    confirmButtonText:
-                        "بستن",
-
-                    customClass: {
-                        confirmButton:
-                            "btn btn-confirmPage"
-                    }
-
-                }).then(function () {
-
-                    GetAllVotePackageDetailByVotePackageId();
-
+                GetAllVotePackageDetailByVotePackageId(details => {
+                    VotePackageDesigner.afterQuestionSaved(details, questionId, parentId, configureNow);
                 });
 
             }

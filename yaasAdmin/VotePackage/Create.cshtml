@@ -6,13 +6,20 @@
 }
 
 @section Styles {
+    <link href="~/assets/css/vote-package-designer.css" rel="stylesheet" asp-append-version="true" />
     <link href="~/assets/css/CreateVotePackage.css" rel="stylesheet" />
     <link href="../assets/css/allowedUsers.css" rel="stylesheet" type="text/css" />
     <link href="../assets/css/HierarchySelectorPartial.css" rel="stylesheet" type="text/css" />
     <link href="~/assets/css/VotePackageGraph.css" rel="stylesheet" type="text/css" asp-append-version="true" />
 }
 
-<div class="mb-5" id="setFormDetails">
+@await Html.PartialAsync("_VotePackagePurpose", Model)
+
+<div class="mb-5" id="setFormDetails" hidden>
+    <div class="vp-designer-toolbar" dir="rtl">
+        <strong data-vp-current-purpose></strong>
+        <button type="button" class="btn btn-sm btn-light-primary" id="vp-change-purpose">تغییر هدف فرم</button>
+    </div>
     <div class="stepper stepper-pills" id="kt_stepper_example_clickable">
         <div class="card">
             <div class="card-header align-items-center py-3 gap-2 gap-md-5">
@@ -219,7 +226,7 @@
 
 
                     <h3 class="m-0 text-gray-600 fs-5 ">
-                        <span class="text-gray-600"> اطلاعات فرم نظرسنجی</span>
+                        <span class="text-gray-600"> اطلاعات فرم <span data-vp-title></span></span>
                         <span class="fw-bolder text-gray-900" id="VotePackageTitleGET"></span>
                     </h3>
 
@@ -238,14 +245,14 @@
 
                                     <div class="fv-row mb-6">
                                         <label class="d-flex align-items-center fs-5 fw-bolder mb-2">
-                                            <span class="required">انتخاب نوع نظرسنجی</span>
+                                            <span class="required">انتخاب روش انتشار</span>
                                             <i class="fas fa-exclamation-circle ms-2 fs-7"
                                                data-bs-toggle="tooltip"
-                                               title="انتخاب نوع نظرسنجی"></i>
+                                               title="انتخاب روش انتشار"></i>
                                         </label>
 
                                         <div class="text-muted fs-7">
-                                            نوع نظرسنجی، ساختار و جریان کلی فرم را مشخص می‌کند.
+                                            روش انتشار فرم را انتخاب کنید.
                                         </div>
                                     </div>
 
@@ -398,24 +405,26 @@
                                             <span class="px-2"> عنوان  </span>
                                             <i class="fas fa-exclamation-circle ms-1 fs-7" data-bs-toggle="tooltip" title="حداکثر 200 کاراکتر می توانید وارد کنید"></i>
                                         </label>
-                                        <input type="text" class="form-control form-control-solid" asp-for="Title" placeholder="عنوان نظرسنجی را وارد نمایید" maxlength="200" />
+                                        <input type="text" class="form-control form-control-solid" asp-for="Title" placeholder="عنوان فرم را وارد کنید" maxlength="200" />
                                     </div>
-                                    <div class="col-md-6 col-md-6 fv-row fv-plugins-icon-container">
-                                        <label for="MaxParticipations" class=" fs-6 fw-bold mb-1">
-                                            <span class="px-2">تعداد دفعات مجاز استفاده از لینک</span>
-                                            <i class="fas fa-exclamation-circle ms-1 fs-7"
-                                               data-bs-toggle="tooltip"
-                                               title="در صورت استفاده مجدد از لینک میتوانید آن را وارد کنید">
-                                            </i>
-                                        </label>
+                                    <div class="col-md-6 col-md-6 fv-row fv-plugins-icon-container" data-vp-exam-only hidden>
+                                        <label for="MaxParticipations" class="form-label fw-bold">تعداد دفعات مجاز ورود از لینک</label>
 
                                         <input type="number"
                                                class="form-control form-control-solid"
                                                id="MaxParticipations"
-                                               asp-for="MaxParticipations"
+                                               asp-for="MaxParticipations" aria-describedby="vp-attempts-hint"
                                                min="0"
                                                max="100"
                                                step="1" />
+                                        <p id="vp-attempts-hint" class="form-text">بین ۱ تا ۱۰۰ بار.</p>
+                                    </div>
+                                    <div class="col-md-6 vp-exam-settings" data-vp-exam-only hidden>
+                                        <div class="form-check">
+                                            <input type="checkbox" class="form-check-input" id="vp-negative-marking" aria-describedby="vp-scoring-hint" />
+                                            <label class="form-check-label fw-bold" for="vp-negative-marking">آزمون نمره منفی دارد</label>
+                                        </div>
+                                        <p id="vp-scoring-hint" class="form-text">در ساخت سؤال آزمون، پاسخ درست ۱ امتیاز دارد. پاسخ غلط ۰ امتیاز دارد و با نمره منفی ۱ امتیاز کم می‌کند.</p>
 
                                     </div>
                                     @*  <div class="col-xs-12 col-md-6 fv-row fv-plugins-icon-container">
@@ -610,6 +619,10 @@
                                 </div>
                                 <div class="card-body pt-0">
 
+                            <div class="vp-guide">
+                                <p>سؤال شروع را از فهرست مشخص کنید. اولین سؤال به‌طور پیش‌فرض انتخاب می‌شود.</p>
+                                <p>برای تعیین سؤال بعدی یا شرط، «مسیر سؤال» را باز کنید.</p>
+                            </div>
                                     <div class="drop-container" id="drop-items">
                                     </div>
                                 </div>
@@ -920,7 +933,7 @@
                                                                             <h2 class="text-dark  fs-6 fw-bolder ps-2">تنظیمات عمومی سوال</h2>
                                                                         </div>
 
-                                                                        <label class="d-flex justify-content-center align-items-center cursor-pointer px-2">
+                                                                        <label data-vp-manual-weight class="d-flex justify-content-center align-items-center cursor-pointer px-2">
                                                                             <span class="d-flex align-items-center me-2">
                                                                                 <span class="symbol symbol-50px m-3">
                                                                                     <span class="svg-icon svg-icon-2x svg-icon-warning">
@@ -1016,6 +1029,13 @@
                                                                     <div class="fw-bold me-5">
                                                                         <label class="fs-6 mb-2">آیا سوال مورد تایید است؟</label>
                                                                     </div>
+                                                                    <div class="vp-question-route" data-vp-route-control>
+                                                                        <label for="vp-question-route" class="form-label fw-bold">بعد از افزودن سؤال</label>
+                                                                        <select class="form-select form-select-sm" id="vp-question-route">
+                                                                            <option value="later">بازگشت به فهرست سؤال‌ها</option>
+                                                                            <option value="configure">تنظیم سؤال بعدی یا شرط پاسخ</option>
+                                                                        </select>
+                                                                    </div>
                                                                     <div class="d-flex align-items-center px-2">
 
                                                                         <a id="cancele_Quetion_Btn" data-bs-dismiss="modal" aria-label="Close" class="btn btn-sm btn-danger me-2 mb-2">
@@ -1024,7 +1044,7 @@
                                                                         </a>
                                                                         <a id="Accept_Quetion_Btn" class="btn btn-sm btn-success me-2 mb-2">
                                                                             <i class="la la-check text-white"></i>
-                                                                            تایید سوال
+                                                                            افزودن سؤال
                                                                         </a>
                                                                     </div>
                                                                 </div>
@@ -1034,7 +1054,7 @@
                                                 </div>
                                             </div>
                                             <div class="modal-footer flex-end">
-                                                <a href="../VoteQuestionCreate" target="_blank" class="btn btn-lg btn-primary  m-2">
+                                                <a asp-controller="VoteQuestion" asp-action="Create" data-vp-create-question target="_blank" rel="noopener" class="btn btn-lg btn-primary  m-2">
                                                     <i class="la la-plus"></i>
                                                     افزودن سوال جدید
                                                 </a>
@@ -1327,11 +1347,7 @@
                 </div>
                 <div>
                     <button type="button" class="btn btn-lg me-3 btn-primary" data-kt-stepper-action="submit" id="kt_submit">
-                        <span class="indicator-label">
-                            اتمام
-
-
-                        </span>
+                        <span class="indicator-label" data-vp-finish>اتمام فرم</span>
                         <span class="indicator-progress">
                             Please wait...
                             <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
@@ -2110,7 +2126,7 @@
                                 </svg>
                             </span>
                             <div class="d-flex pe-0 pe-sm-10 w-100 ElseOtherState" for="ElseAnswearQuestion">
-                                <span class="w-100">در صورت عدم پاسخ دهی یا سایر حالات برو به </span>
+                                <span class="w-100">مسیر پیش‌فرض، وقتی هیچ شرطی برقرار نیست </span>
                                 <div class="input-group d-flex w-100">
                                     <div class="input-group flex-nowrap">
                                         <span class="input-group-text"> برو به </span>
@@ -2159,9 +2175,10 @@
     <script src="~/assets/js/jalalidatepicker.min.js"></script>
 
     <script src="~/assets/plugins/custom/cytoscape/cytoscape.min.js" asp-append-version="true"></script>
-    <script src="~/assets/js/custom/votepackage/VotePackageGraph.js" asp-append-version="true"></script>
+    <script src="~/assets/js/custom/VotePackage/VotePackageGraph.js" asp-append-version="true"></script>
 
-    <script src="~/assets/js/custom/votepackage/create.js" asp-append-version="true"></script>
-    <script src="~/assets/js/custom/votepackage/allowedUsers.js" asp-append-version="true"></script>
+    <script src="~/assets/js/custom/VotePackage/VotePackageDesigner.js" asp-append-version="true"></script>
+    <script src="~/assets/js/custom/VotePackage/create.js" asp-append-version="true"></script>
+    <script src="~/assets/js/custom/VotePackage/allowedUsers.js" asp-append-version="true"></script>
     <script src="~/assets/js/custom/shared/hierarchySelectorPartial.js" asp-append-version="true"></script>
 }

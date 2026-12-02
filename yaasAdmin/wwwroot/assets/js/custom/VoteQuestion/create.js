@@ -1,3 +1,16 @@
+const examScoring = document.getElementById('kt_add_Question_form')?.dataset.examScoring;
+
+function hasChoiceContent(row) {
+    return Boolean(row.querySelector('.VoteQuestionItemTitle')?.value.trim()
+        || row.querySelector('.file-input-option')?.files?.[0]);
+}
+
+function getChoiceWeight(row) {
+    if (!examScoring) return row.querySelector('.Weight').valueAsNumber;
+    if (row.querySelector('.js-exam-correct-option').checked) return 1;
+    return examScoring === 'negative' ? -1 : 0;
+}
+
 function fillOptionPriorities() {
     const inputs = Array.from(document.querySelectorAll('#kt_repeater_RadioShowcase .OrderIndex:enabled'));
     const used = new Set(inputs.filter(input => input.value !== '' && input.validity.valid)
@@ -26,6 +39,17 @@ function fillOptionPriorities() {
 
 function validateChoiceOptions() {
     fillOptionPriorities();
+    if (examScoring) {
+        const choices = Array.from(document.querySelectorAll('#kt_repeater_RadioShowcase .vote-option-row:has(.OrderIndex:enabled)'));
+        const hasCorrect = choices.some(row => hasChoiceContent(row) && row.querySelector('.js-exam-correct-option').checked);
+        const error = document.getElementById('exam-answer-error');
+        error.textContent = hasCorrect ? '' : 'حداقل یک گزینه تکمیل‌شده را به‌عنوان پاسخ درست انتخاب کنید.';
+        if (!hasCorrect) {
+            choices[0]?.querySelector('.js-exam-correct-option')?.focus();
+            return false;
+        }
+    }
+
     const invalidField = document.querySelector(
         '#kt_repeater_RadioShowcase .OrderIndex:enabled:invalid, #kt_repeater_RadioShowcase .Weight:enabled:invalid'
     );
@@ -434,6 +458,7 @@ $(document).ready(function () {
             $row.find('.OrderIndex').val('');
             fillOptionPriorities();
             $row.find('.Weight').val('1').attr('data-last-integer-weight', '1');
+            $row.find('.js-exam-correct-option').prop('checked', false);
             $row.slideDown(function () {
                 $row.find('.VoteQuestionItemTitle').trigger('focus');
             });
@@ -864,7 +889,7 @@ if (submitButton) {
             $('#kt_repeater_RadioShowcase [data-repeater-item]:has(.OrderIndex:enabled)').each(function () {
                 const $row = $(this);
                 var title = $(this).find('.VoteQuestionItemTitle').val();
-                const weight = $row.find('.Weight')[0].valueAsNumber;
+                const weight = getChoiceWeight(this);
                 var orderIndex = $(this).find('.OrderIndex').val();
                 var imageFile = $row.find('.file-input-option').first()[0]?.files?.[0];
 
