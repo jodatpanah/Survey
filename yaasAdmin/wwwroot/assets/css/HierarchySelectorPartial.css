@@ -1,0 +1,497 @@
+/* =========================================================
+   Organization Dropdown
+   Closed state: simple form/select-like appearance
+   Open state: modern white panel
+   ========================================================= */
+
+.org-dropdown {
+    --org-primary: #2563eb;
+    --org-primary-soft: #eff6ff;
+    --org-text: #1f2937;
+    --org-muted: #64748b;
+    --org-border: #d8dee8;
+    --org-border-focus: #93b4f8;
+    --org-panel: #ffffff;
+    --org-background: #f8fafc;
+    --org-danger: #dc2626;
+    position: relative;
+    width: 100%;
+    min-width: 220px;
+    direction: rtl;
+    font-family: inherit;
+    color: var(--org-text);
+}
+
+
+/* =========================================================
+   Closed state
+   ظاهر ساده و مشابه Select عادی
+   ========================================================= */
+
+.org-dropdown__trigger {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    gap: 10px;
+    border: 1px solid var(--org-border);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--org-text);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: right;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+    .org-dropdown__trigger:hover {
+        border-color: #b9c3d1;
+        background: #fdfefe;
+    }
+
+    .org-dropdown__trigger:focus,
+    .org-dropdown.is-open .org-dropdown__trigger {
+        border-color: var(--org-border-focus);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.09);
+    }
+
+.org-dropdown__title {
+    flex: 0 0 auto;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.org-dropdown__summary {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.org-dropdown__arrow {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    color: #94a3b8;
+    font-size: 15px;
+    line-height: 1;
+    transition: transform 0.2s ease;
+}
+
+.org-dropdown.is-open .org-dropdown__arrow {
+    transform: rotate(180deg);
+}
+
+
+/* =========================================================
+   Open panel
+   ========================================================= */
+
+.org-dropdown__panel {
+    position: absolute;
+    z-index: 1050;
+    top: calc(100% + 8px);
+    right: 0;
+    left: 0;
+    display: none;
+    padding: 18px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: var(--org-panel);
+    box-shadow: 0 18px 45px rgba(15, 23, 42, 0.12), 0 3px 10px rgba(15, 23, 42, 0.05);
+    opacity: 0;
+    transform: translateY(-6px);
+    transform-origin: top right;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.org-dropdown.is-open .org-dropdown__panel {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+
+/* =========================================================
+   Panel header
+   ========================================================= */
+
+.org-dropdown__panel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #eef1f5;
+}
+
+    .org-dropdown__panel-header strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #1e293b;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .org-dropdown__panel-header small {
+        display: block;
+        color: var(--org-muted);
+        font-size: 11px;
+        font-weight: 400;
+    }
+
+.org-dropdown__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+    .org-dropdown__close:hover {
+        background: #f1f5f9;
+        color: #334155;
+    }
+
+
+/* =========================================================
+   Hierarchy mode switch
+   ========================================================= */
+
+.org-dropdown__mode {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding: 11px 12px;
+    border: 1px solid #e7edf5;
+    border-radius: 10px;
+    background: #fafcff;
+    cursor: pointer;
+    user-select: none;
+}
+
+    .org-dropdown__mode > input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .org-dropdown__mode > span:last-child {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .org-dropdown__mode strong {
+        color: #334155;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .org-dropdown__mode small {
+        color: #94a3b8;
+        font-size: 10px;
+    }
+
+.org-dropdown__switch {
+    position: relative;
+    flex: 0 0 auto;
+    width: 36px;
+    height: 20px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    transition: background-color 0.2s ease;
+}
+
+    .org-dropdown__switch::after {
+        position: absolute;
+        top: 3px;
+        right: 3px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+        content: "";
+        transition: transform 0.2s ease;
+    }
+
+.org-dropdown__mode > input:checked + .org-dropdown__switch {
+    background: var(--org-primary);
+}
+
+    .org-dropdown__mode > input:checked + .org-dropdown__switch::after {
+        transform: translateX(-16px);
+    }
+
+
+/* =========================================================
+   Fields
+   ========================================================= */
+
+.org-dropdown__fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.org-dropdown__field {
+    min-width: 0;
+}
+
+    .org-dropdown__field > label {
+        display: block;
+        margin-bottom: 6px;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+
+/* Select2 داخل پنل */
+
+.org-dropdown .select2-container {
+    width: 100% !important;
+}
+
+.org-dropdown .select2-container--default
+.select2-selection--single {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--org-border);
+    border-radius: 8px;
+    background: #fff;
+}
+
+    .org-dropdown .select2-container--default
+    .select2-selection--single
+    .select2-selection__rendered {
+        width: 100%;
+        padding: 0;
+        color: #334155;
+        font-family: inherit;
+        font-size: 12px;
+        line-height: 38px;
+        text-align: right;
+    }
+
+    .org-dropdown .select2-container--default
+    .select2-selection--single
+    .select2-selection__placeholder {
+        color: #94a3b8;
+    }
+
+    .org-dropdown .select2-container--default
+    .select2-selection--single
+    .select2-selection__arrow {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: 18px;
+        height: 38px;
+    }
+
+        .org-dropdown .select2-container--default
+        .select2-selection--single
+        .select2-selection__arrow b {
+            margin-top: -3px;
+            margin-left: 0;
+            border-color: #94a3b8 transparent transparent transparent;
+        }
+
+.org-dropdown .select2-container--default.select2-container--open
+.select2-selection--single {
+    border-color: var(--org-border-focus);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+}
+
+.org-dropdown .select2-container--default
+.select2-selection--single
+.select2-selection__clear {
+    margin-left: 8px;
+    color: #94a3b8;
+    font-size: 16px;
+}
+
+
+/* لیست Select2 */
+
+.org-dropdown .select2-dropdown {
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    box-shadow: 0 12px 25px rgba(15, 23, 42, 0.1);
+}
+
+.org-dropdown .select2-search--dropdown {
+    padding: 8px;
+}
+
+    .org-dropdown .select2-search--dropdown
+    .select2-search__field {
+        height: 34px;
+        padding: 6px 9px;
+        border: 1px solid #dbe3ed;
+        border-radius: 7px;
+        outline: none;
+        font-family: inherit;
+        font-size: 12px;
+        text-align: right;
+    }
+
+        .org-dropdown .select2-search--dropdown
+        .select2-search__field:focus {
+            border-color: var(--org-border-focus);
+        }
+
+.org-dropdown .select2-results__option {
+    padding: 9px 11px;
+    color: #334155;
+    font-family: inherit;
+    font-size: 12px;
+    text-align: right;
+}
+
+.org-dropdown .select2-results__option--highlighted {
+    background: var(--org-primary-soft);
+    color: #1d4ed8;
+}
+
+.org-dropdown .select2-results__option[aria-selected="true"] {
+    background: #f1f5f9;
+    color: #1e40af;
+}
+
+.org-result {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.org-result__title {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.org-result__meta {
+    color: #94a3b8;
+    font-size: 10px;
+}
+
+
+/* =========================================================
+   Footer buttons
+   ========================================================= */
+
+.org-dropdown__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid #eef1f5;
+}
+
+.org-btn {
+    min-height: 36px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.org-btn--ghost {
+    border: 1px solid #dbe3ed;
+    background: #fff;
+    color: #64748b;
+}
+
+    .org-btn--ghost:hover {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+        color: #334155;
+    }
+
+.org-btn--primary {
+    border: 1px solid var(--org-primary);
+    background: var(--org-primary);
+    color: #fff;
+}
+
+    .org-btn--primary:hover {
+        border-color: #1d4ed8;
+        background: #1d4ed8;
+    }
+
+
+/* =========================================================
+   Responsive
+   ========================================================= */
+
+@media (max-width: 700px) {
+    .org-dropdown__panel {
+        position: fixed;
+        top: 50%;
+        right: 14px;
+        left: 14px;
+        width: auto;
+        max-height: calc(100vh - 28px);
+        overflow-y: auto;
+        transform: translateY(calc(-50% - 8px));
+    }
+
+    .org-dropdown.is-open .org-dropdown__panel {
+        transform: translateY(-50%);
+    }
+
+    .org-dropdown__fields {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 420px) {
+    .org-dropdown__panel {
+        padding: 14px;
+    }
+
+    .org-dropdown__title {
+        display: none;
+    }
+
+    .org-dropdown__trigger {
+        min-height: 38px;
+    }
+}
