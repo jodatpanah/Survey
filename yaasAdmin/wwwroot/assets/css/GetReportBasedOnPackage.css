@@ -1,0 +1,524 @@
+#kt_apexcharts_1 {
+    overflow: hidden; /* جلوگیری از رشد افقی tooltip */
+}
+
+#pagination-container {
+    display: flex;
+    justify-content: center; /* وسط افقی */
+    align-items: center; /* وسط عمودی */
+}
+
+#pagination {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+}
+
+.page-btn {
+    position: relative;
+    display: block;
+    color: #5E6278;
+    background-color: transparent;
+    border: 0 solid transparent;
+    transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    padding: 0.30rem 1.1rem;
+    font-size: 1.075rem;
+    border-radius: 0.475rem;
+}
+
+    .page-btn:hover {
+        z-index: 2;
+        color: #181C32;
+        text-decoration: none;
+        background-color: #F1FAFF;
+        border-color: transparent;
+    }
+
+    .page-btn:focus {
+        z-index: 3;
+        color: #181C32;
+        background-color: #F1FAFF;
+        outline: 0;
+        box-shadow: none;
+    }
+
+    .page-btn.active {
+        color: #FFFFFF;
+        background-color: #7f2576;
+        border-color: transparent;
+    }
+
+    .page-btn:disabled {
+        color: #B5B5C3;
+        pointer-events: none;
+        background-color: transparent;
+        border-color: transparent;
+    }
+
+/* وسط‌چین کردن محتوای تمام سلول‌های جدول */
+#answerReportTable th,
+#answerReportTable td {
+    text-align: center; /* وسط‌چین کردن متن */
+    vertical-align: middle; /* وسط‌چین کردن عمودی (اختیاری) */
+}
+
+/* استایل‌های اضافی برای جدول */
+#answerReportTableContainer {
+    position: relative; /* برای موقعیت‌دهی هدر */
+}
+
+#answerReportTable {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+    #answerReportTable thead th {
+        position: sticky; /* هدر چسبان */
+        top: 0; /* چسبیدن به بالای container */
+        background-color: #f1f1f1; /* رنگ پس‌زمینه هدر */
+        z-index: 1; /* هدر بالای سایر عناصر باشد */
+    }
+
+    #answerReportTable tbody td {
+        /* padding-right: 100px; */
+        border-bottom: 1px solid #ddd;
+        padding: 22px 7px;
+    }
+
+    #answerReportTable thead th {
+        padding: 10px;
+    }
+
+/* تغییر استایل اسکرولبار در مرورگرهای مبتنی بر WebKit */
+#answerReportTableContainer::-webkit-scrollbar,
+#answerReportTableContainer::-moz-scrollbar {
+    width: 10px; /* ضخامت اسکرولبار */
+}
+
+#answerReportTableContainer::-webkit-scrollbar-track,
+#answerReportTableContainer::-moz-scrollbar-track {
+    background: #f1f1f1; /* رنگ پس‌زمینه */
+    border-radius: 10px; /* گرد کردن گوشه‌ها */
+}
+
+#answerReportTableContainer::-webkit-scrollbar-thumb,
+#answerReportTableContainer::-moz-scrollbar-thumb {
+    background: #888; /* رنگ نوار اسکرولبار */
+    border-radius: 10px; /* گرد کردن گوشه‌ها */
+}
+
+    #answerReportTableContainer::-webkit-scrollbar-thumb:hover,
+    #answerReportTableContainer::-moz-scrollbar-thumb:hover {
+        background: #555; /* رنگ نوار اسکرولبار هنگام hover */
+    }
+
+
+/* تغییر استایل اسکرولبار افقی */
+#answerReportTableContainer::-webkit-scrollbar,
+#answerReportTableContainer::-moz-scrollbar {
+    height: 12px; /* ضخامت اسکرولبار افقی */
+}
+
+/* تغییر استایل پس‌زمینه اسکرولبار افقی */
+#answerReportTableContainer::-webkit-scrollbar-track,
+#answerReportTableContainer::-moz-scrollbar-track {
+    background: #f1f1f1; /* رنگ پس‌زمینه */
+    border-radius: 10px; /* گرد کردن گوشه‌ها */
+}
+
+/* تغییر استایل نوار اسکرولبار افقی */
+#answerReportTableContainer::-webkit-scrollbar-thumb,
+#answerReportTableContainer::-moz-scrollbar-thumb {
+    background: #888; /* رنگ نوار اسکرولبار */
+    border-radius: 10px; /* گرد کردن گوشه‌ها */
+}
+
+    /* تغییر استایل نوار اسکرولبار افقی هنگام hover */
+    #answerReportTableContainer::-webkit-scrollbar-thumb:hover,
+    #answerReportTableContainer::-moz-scrollbar-thumb:hover {
+        background: #555; /* رنگ نوار اسکرولبار هنگام hover */
+    }
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 45px;
+    height: 20px;
+}
+
+    .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    -webkit-transition: .4s;
+    transition: .4s;
+}
+
+    .slider:before {
+        position: absolute;
+        content: "";
+        height: 18px;
+        width: 18px;
+        left: 0px;
+        bottom: 1px;
+        background-color: white;
+        -webkit-transition: .4s;
+        transition: .4s;
+    }
+
+input:checked + .slider {
+    background-color: #2196F3;
+}
+
+input:focus + .slider {
+    box-shadow: 0 0 1px #2196F3;
+}
+
+input:checked + .slider:before {
+    -webkit-transform: translateX(26px);
+    -ms-transform: translateX(26px);
+    transform: translateX(26px);
+}
+
+.spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #fff;
+    border-top-color: transparent;
+    border-radius: 50%;
+    display: inline-block;
+    animation: spin 0.6s linear infinite;
+    position: unset;
+}
+
+
+
+/* Rounded sliders */
+.slider.round {
+    border-radius: 34px;
+}
+
+    .slider.round:before {
+        border-radius: 50%;
+    }
+
+.apexcharts-text {
+    font-family: 'iransansweb_light' !important;
+    font-weight: normal !important;
+}
+
+
+
+.cards-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 16px;
+    padding: 32px;
+    height: 310px;
+    overflow: scroll;
+    border-radius: 8px;
+}
+
+.group-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 12px 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.08);
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 199px;
+    justify-content: space-between;
+}
+
+.group-card__title {
+    font-weight: 600;
+    font-size: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid gray-100
+}
+
+.group-card__subtitle {
+    font-weight: 400;
+    font-size: 14px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid gray-100
+}
+
+.group-card__stats {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    justify-content: space-between;
+    font-size: 13px;
+}
+
+.stat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.stat-value {
+    font-weight: 700;
+    font-size: 15px;
+}
+
+.stat-label {
+    font-size: 11px;
+    color: #666;
+}
+
+.stat-chart {
+    display: flex;
+    justify-content: center;
+}
+
+    .stat-chart circle {
+        transition: stroke-dashoffset 0.6s ease, stroke 0.3s ease;
+    }
+
+.chart-loading-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(243, 244, 246, 0.9); /* طوسی روشن */
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+}
+
+.loading-content {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 500;
+    color: #374151;
+}
+
+.spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #d1d5db;
+    border-top-color: #4b5563;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+.nav-group__lable span {
+    white-space: nowrap
+}
+
+
+.nav-group__lable {
+    min-width: 116px;
+}
+
+.kt_chartjs_3-container {
+    height: 400px;
+}
+
+#kt_apexcharts_1 {
+    height: 400px;
+}
+
+
+@media (max-width: 1024px) {
+    .cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .cards-grid {
+    grid-template-columns: 1fr;
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+.chart-container {
+    min-height: 350px;
+    height: auto;
+}
+
+.modern-loader {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(3px);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    border-radius: 8px;
+}
+
+.loader-spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid #ddd;
+    border-top-color: #3b82f6;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.no-data-box {
+    text-align: center;
+    padding: 20px;
+    background: #f9fafb;
+    border-radius: 8px;
+    border: 1px dashed #e5e7eb;
+    margin-top: 20px;
+    color: #6b7280;
+}
+
+/* Cards grid */
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+}
+
+.chart-loading-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    border-radius: 8px;
+}
+
+.loading-content {
+    display: flex;
+    align-items: center;
+    font-weight: 500;
+    color: #1e1e2d;
+}
+
+.loading-text {
+    font-size: 1rem;
+}
+
+.dashboard-card {
+    border-radius: 14px;
+    transition: all .25s ease;
+}
+
+    .dashboard-card:hover {
+        box-shadow: 0 8px 32px rgba(0,0,0,0.06);
+    }
+
+.chart-loading-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    z-index: 50;
+}
+
+.loading-content {
+    display: flex;
+    align-items: center;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #3e3e4a;
+}
+
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1rem;
+}
+
+
+.chart-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    z-index: 5;
+}
+
+.chart-loading-box {
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+    color: #3f4254;
+}
+
+.chart-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #fafafa;
+    border-radius: 10px;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    transition: .2s;
+}
+
+/* Fix button sizes */
+.row.px-3.float-end.mt-4 {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+#clearFiltersButton,
+#getReportButton {
+    min-width: 140px; /* Fixed minimum width for both */
+    white-space: nowrap; /* Prevent text wrapping */
+    padding: 8px 16px; /* Consistent padding */
+    font-size: 14px; /* Adjust font size if needed */
+    border-radius: 6px;
+    text-align: center;
+    line-height: 1.5;
+}
+
+/* Optional: for very small screens, allow wrapping but keep width */
+@media (max-width: 768px) {
+    #clearFiltersButton,
+    #getReportButton {
+        min-width: 120px;
+        white-space: normal;
+    }
+}
