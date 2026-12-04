@@ -10,10 +10,29 @@
     // Serialize directly in the view to a data attribute
     var votePackageDataJson = JsonSerializer.Serialize(Model.VotePackageData ?? (object)null);
     string escapedJson = votePackageDataJson.Replace("\"", "&quot;");
+    var packageData = Model.VotePackageData;
+    var rawPackageType = packageData?.GetType().GetProperty("PackageType")?.GetValue(packageData)
+        ?? Model.GetType().GetProperty("PackageType")?.GetValue(Model)
+        ?? ViewData["PackageType"];
+    var packageTypeCode = rawPackageType is System.Enum packageTypeEnum
+        ? System.Convert.ToInt32(packageTypeEnum)
+        : (int.TryParse(System.Convert.ToString(rawPackageType), out var parsedPackageType) ? parsedPackageType : 1);
+    var rawTimeLimit = packageData?.GetType().GetProperty("TimeLimitInMinutes")?.GetValue(packageData)
+        ?? Model.GetType().GetProperty("TimeLimitInMinutes")?.GetValue(Model)
+        ?? ViewData["TimeLimitInMinutes"];
+    var timeLimit = System.Convert.ToString(rawTimeLimit, System.Globalization.CultureInfo.InvariantCulture);
+    var formName = packageTypeCode == 2 ? "آزمون" : packageTypeCode == 3 ? "فرم" : "نظرسنجی";
+    var startText = packageTypeCode == 2 ? "شروع آزمون" : packageTypeCode == 3 ? "تکمیل فرم" : "شروع نظرسنجی";
+    var submitText = packageTypeCode == 2 ? "پایان آزمون" : packageTypeCode == 3 ? "ثبت اطلاعات" : "ثبت نظرسنجی";
+    var confirmTitle = packageTypeCode == 2 ? "آماده پایان آزمون هستید؟" : packageTypeCode == 3 ? "آماده ثبت اطلاعات هستید؟" : "آماده ثبت نظرسنجی هستید؟";
+    var formEndTitle = packageTypeCode == 3 ? "پایان تکمیل فرم" : "پایان " + formName;
+    var systemTitle = packageTypeCode == 2 ? "سامانه آزمون یاس ارغوانی" : packageTypeCode == 3 ? "سامانه فرم‌های یاس ارغوانی" : "سامانه نظرسنجی یاس ارغوانی";
 }
 
 <!-- Use data attribute instead of value attribute - more CSP friendly -->
 <input type="hidden" id="vote-package-data" data-vote-package="@Html.Raw(escapedJson)" />
+<input type="hidden" id="PackageType" value="@packageTypeCode" />
+<input type="hidden" id="TimeLimitInMinutes" value="@timeLimit" />
 
 
 <div class="DesktopBox">
@@ -33,7 +52,7 @@
             </div>
 
         </div>
-        <h1 class="text3 animatTop2">سامانه نظرسنجی یاس ارغوانی</h1>
+        <h1 class="text3 animatTop2">@systemTitle</h1>
     </div>
 
 </div>
@@ -175,11 +194,11 @@
                                     <div class="survey-mobile-login-heading">
 
                                         <h2 class="survey-mobile-login-title">
-                                            ورود به نظرسنجی
+                                            ورود به @formName
                                         </h2>
 
                                         <p class="survey-mobile-login-description">
-                                            لطفاً شماره موبایل خود را برای شرکت در نظرسنجی وارد نمایید.
+                                            لطفاً شماره موبایل خود را برای @(packageTypeCode == 3 ? "تکمیل فرم" : "شرکت در " + formName) وارد نمایید.
                                         </p>
 
                                     </div>
@@ -552,7 +571,7 @@
 
                                 <div class="survey-welcome-panel-content">
 
-                                    <div class="survey-welcome-copy" role="region" aria-label="معرفی نظرسنجی" tabindex="0">
+                                    <div class="survey-welcome-copy" role="region" aria-label="@("معرفی " + formName)" tabindex="0">
                                         <h1 class="survey-welcome-title"></h1>
 
                                         <div class="survey-welcome-divider" aria-hidden="true">
@@ -566,7 +585,7 @@
                                             class="survey-welcome-start-btn"
                                             onclick="StartVotePackage();">
 
-                                        <span>شروع نظرسنجی</span>
+                                        <span>@startText</span>
 
                                         <span class="survey-welcome-start-icon">
                                             <i class="fa fa-angle-left"></i>
@@ -604,6 +623,16 @@
 
                                     </div>
 
+                                    <div class="exam-timer" data-exam-timer hidden role="timer" aria-label="زمان باقی‌مانده آزمون" aria-live="off">
+                                        <svg class="exam-timer-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l3 2M9 2h6m4 3 2 2"></path>
+                                        </svg>
+                                        <div class="exam-timer-text">
+                                            <span class="exam-timer-label">زمان باقی‌مانده</span>
+                                            <span class="exam-timer-value" dir="ltr">۰۰:۰۰</span>
+                                        </div>
+                                    </div>
+
                                     <div class="survey-question-progress-info">
 
                                         <span class="survey-question-progress-label">
@@ -638,7 +667,7 @@
                                         <div class="survey-question-meta">
 
                                             <span class="NumberQuestion">
-                                                سؤال
+                                                @(packageTypeCode == 3 ? "فیلد" : "سؤال")
                                                 <span class="CounterQuestion"></span>
                                             </span>
 
@@ -696,7 +725,7 @@
                                     <button id="finishBtn"
                                             type="button"
                                             style="display:none;">
-                                        Finish
+                                        @submitText
                                     </button>
 
                                 </main>
@@ -729,7 +758,7 @@
                                         <i class="fa fa-angle-right"></i>
 
                                         <span class="TextPrev">
-                                            قبلی
+                                            @(packageTypeCode == 3 ? "بازگشت" : "قبلی")
                                         </span>
 
                                     </a>
@@ -739,7 +768,7 @@
                                        id="nextBtn">
 
                                         <span class="TextNext">
-                                            ذخیره و بعدی
+                                            @(packageTypeCode == 3 ? "ادامه" : "ذخیره و بعدی")
                                         </span>
 
                                         <i class="fa fa-angle-left"></i>
@@ -774,6 +803,16 @@
                                     <div class="confirm-survey-header-title"></div>
 
                                 </div>
+
+                                    <div class="exam-timer" data-exam-timer hidden role="timer" aria-label="زمان باقی‌مانده آزمون" aria-live="off">
+                                        <svg class="exam-timer-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l3 2M9 2h6m4 3 2 2"></path>
+                                        </svg>
+                                        <div class="exam-timer-text">
+                                            <span class="exam-timer-label">زمان باقی‌مانده</span>
+                                            <span class="exam-timer-value" dir="ltr">۰۰:۰۰</span>
+                                        </div>
+                                    </div>
 
                             </header>
 
@@ -874,27 +913,29 @@
 
                                     <div class="confirm-survey-eyebrow">
                                         <span class="confirm-survey-eyebrow-dot"></span>
-                                        پایان پرسشنامه
+                                        <span data-client-form-end-title>@formEndTitle</span>
                                     </div>
 
                                     <!-- Heading -->
                                     <h2 class="confirm-survey-title">
-                                        آماده ثبت پرسشنامه هستید؟
+                                        @confirmTitle
                                     </h2>
 
 
                                     <!-- Existing AskToSend -->
                                     <div class="AskToSend lblTextEnd confirm-survey-description">
 
-                                        پاسخ‌های شما تا این مرحله ثبت شده‌اند.
-                                        برای نهایی کردن پرسشنامه، دکمه
-                                        <strong>ثبت پرسشنامه</strong>
+                                        @(packageTypeCode == 3 ? "اطلاعات واردشده آماده ثبت نهایی هستند." : "پاسخ‌های شما آماده ثبت نهایی هستند.")
+                                        برای نهایی کردن @formName، دکمه
+                                        <strong>@submitText</strong>
                                         را انتخاب کنید.
 
                                     </div>
 
 
                                     <!-- Note -->
+                                    <div class="exam-timer-expired-message" data-exam-expired-message hidden role="alert">زمان آزمون به پایان رسیده است. برای ثبت پاسخ‌هایی که تا این لحظه تکمیل کرده‌اید، دکمه پایان آزمون را انتخاب کنید.</div>
+
                                     <div class="confirm-survey-note">
 
                                         <span class="confirm-survey-note-icon">
@@ -923,7 +964,7 @@
                                         </span>
 
                                         <span>
-                                            در صورت نیاز می‌توانید به پرسشنامه بازگردید و پاسخ‌های خود را بررسی کنید.
+                                            در صورت نیاز می‌توانید به @formName بازگردید و @(packageTypeCode == 3 ? "اطلاعات" : "پاسخ‌های") خود را بررسی کنید.
                                         </span>
 
                                     </div>
@@ -954,7 +995,7 @@
                                    onclick="ConfirmTosentSurveyBtn();">
 
                                     <span class="TextPrev">
-                                        ثبت پرسشنامه
+                                        @submitText
                                     </span>
 
                                     <i class="fa fa-angle-left"></i>
@@ -974,7 +1015,7 @@
                 </div>
             </div>
 
-            <h1 class="text3  animatTop2 showOnMobile"> سامانه نظرسنجی یاس ارغوانی</h1>
+            <h1 class="text3  animatTop2 showOnMobile"> @systemTitle</h1>
         </div>
     </div>
 </div>

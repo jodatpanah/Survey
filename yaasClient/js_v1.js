@@ -35,6 +35,147 @@ const TIMER_DURATION = 120; // 2 minutes
 const FULL_DASH_ARRAY = 283;
 const DISPLAY_CONTENT_TYPE_ID = 14;
 
+// Client-only features: no storage, URL or refresh changes.
+let clientQuestionRequests = 0;
+let clientAutoAdvanceTimeout = null;
+let clientFirstQuestionLoaded = false;
+
+function clientPackageType() {
+    return Number(document.getElementById('PackageType')?.value) || 1;
+}
+
+function clientCancelAutoAdvance() {
+    window.clearTimeout(clientAutoAdvanceTimeout);
+    clientAutoAdvanceTimeout = null;
+}
+
+function clientIsSingleChoice() {
+    if (Number($('#QuestionTypeIdthis').val()) !== 1) return false;
+    const $details = $('#DetailsQuestion');
+    if ($details.find('input[name="voteQuestionItem"][type="radio"]').length) return true;
+    return $details.find('.mobile-combo-container').attr('data-selection-mode') === 'single';
+}
+
+function clientQuestionVisible() {
+    return !$('#votePackageBox').hasClass('d-none');
+}
+
+function clientScheduleAutoAdvance() {
+    clientCancelAutoAdvance();
+    if (!clientIsSingleChoice() || !clientQuestionVisible() ||
+        clientQuestionRequests || clientExamTimer.isExpired()) return;
+    const detailId = $('#votePackageDetailId').val();
+    clientAutoAdvanceTimeout = window.setTimeout(function () {
+        clientAutoAdvanceTimeout = null;
+        if (!clientQuestionRequests && !clientExamTimer.isExpired() &&
+            clientQuestionVisible() && clientIsSingleChoice() &&
+            $('#votePackageDetailId').val() === detailId) {
+            $('#nextBtn').click();
+        }
+    }, 300);
+}
+
+function clientBeginQuestionRequest() {
+    clientCancelAutoAdvance();
+    clientQuestionRequests++;
+}
+
+function clientEndQuestionRequest() {
+    clientQuestionRequests = Math.max(0, clientQuestionRequests - 1);
+    if (!clientQuestionRequests && clientExamTimer.isExpired()) clientFinishExpiredExam();
+}
+
+function clientShowConfirmation() {
+    $('#votePackageBox').addClass('d-none');
+    $('.ConfirmTosentSurveyBox').removeClass('d-none');
+    $('.DataBox').removeClass('height85').addClass('height350');
+    $('.dataFirsPage').removeClass('slide-up');
+    $('.MobileTopData').addClass('topheight800');
+}
+
+function clientFinishExpiredExam() {
+    if (!clientExamTimer.isExpired()) return;
+    clientCancelAutoAdvance();
+    $('#DetailsQuestion .combo-sheet.active .sheet-close').trigger('click');
+    $('#imgModal').removeClass('is-open');
+    clientShowConfirmation();
+    $('[data-client-form-end-title]').text('پایان زمان آزمون');
+    $('.confirm-survey-title').text('زمان آزمون به پایان رسیده است');
+    $('.confirm-survey-description, .confirm-survey-note, #backToPackage').addClass('d-none');
+    $('[data-exam-expired-message]').prop('hidden', false);
+}
+
+const clientExamTimer = (function () {
+    let deadline = null;
+    let tickTimeout = null;
+    let expired = false;
+
+    function clearTick() {
+        // Use recursive timeouts: this script already defines clearInterval() for OTP.
+        if (tickTimeout !== null) window.clearTimeout(tickTimeout);
+        tickTimeout = null;
+    }
+
+    function render(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const value = String(minutes).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+        const state = seconds === 0 ? 'expired' : seconds <= 60 ? 'critical' : seconds <= 300 ? 'warning' : 'normal';
+        $('[data-exam-timer]').each(function () {
+            this.hidden = false;
+            this.dataset.state = state;
+            $(this).find('.exam-timer-value').text(toFarsiNumber(value));
+        });
+    }
+
+    function tick() {
+        clearTick();
+        if (deadline === null || expired) return;
+        const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+        render(seconds);
+        if (!seconds) {
+            expired = true;
+            clearTick();
+            clientCancelAutoAdvance();
+            clientFinishExpiredExam();
+        } else {
+            tickTimeout = window.setTimeout(tick, 250);
+        }
+    }
+
+    function start() {
+        if (clientPackageType() !== 2 || deadline !== null) return;
+        const duration = Number(document.getElementById('TimeLimitInMinutes')?.value);
+        if (!Number.isFinite(duration) || duration <= 0) {
+            showAlert('مدت زمان آزمون معتبر نیست.');
+            return;
+        }
+        deadline = Date.now() + duration * 60000;
+        tick();
+    }
+
+    function stop() {
+        clearTick();
+        deadline = null;
+        expired = false;
+        $('[data-exam-timer]').prop('hidden', true);
+    }
+
+    function isExpired() {
+        return expired || (deadline !== null && Date.now() >= deadline);
+    }
+
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) tick();
+    });
+
+    return { start, stop, isExpired };
+})();
+
+$(document).on('change.clientAutoAdvance', '#DetailsQuestion input[type="radio"][name="voteQuestionItem"]', function (event) {
+    if (event.originalEvent && this.checked) clientScheduleAutoAdvance();
+});
+
+
 const voteQuestionFiles =
     new Map();
 
@@ -615,6 +756,11 @@ function AcceptCode() {
 
 //تایید نهایی نظرسنجی
 function ConfirmTosentSurveyBtn() {
+    clientCancelAutoAdvance();
+    if (clientQuestionRequests) {
+        if (clientExamTimer.isExpired()) showAlert('درخواست قبلی هنوز در حال پردازش است. پس از پایان آن دوباره تلاش کنید.');
+        return;
+    }
 
     const $button =
         $('#ConfirmSurveyBtn');
@@ -642,6 +788,8 @@ function EndSurvey() {
 
 
 function UpdateIsDeraftVoteAnswer() {
+    clientCancelAutoAdvance();
+    clientExamTimer.stop();
 
     $('.ConfirmTosentSurveyBox').addClass('d-none');
     $('.EndText').removeClass('d-none');
@@ -656,7 +804,9 @@ function UpdateIsDeraftVoteAnswer() {
     $('.TopInformation ').empty();
     $('.text3').empty();
     $('#backToHomeBranch').removeClass('d-none');
-    var formattedgoodByeMessage = VotePackagegoodByeMessage.replace(String.fromCharCode(10), '<br>');
+    const fallbackGoodbye = clientPackageType() === 2 ? 'آزمون شما با موفقیت ثبت شد.'
+        : clientPackageType() === 3 ? 'اطلاعات شما با موفقیت ثبت شد.' : 'از مشارکت شما در نظرسنجی سپاسگزاریم.';
+    var formattedgoodByeMessage = String(VotePackagegoodByeMessage || fallbackGoodbye).replace(String.fromCharCode(10), '<br>');
     $('.dataFirsPage ').append('<div class="EndText HaveAnimation ">' + formattedgoodByeMessage + '</div > ');
 
 
@@ -1758,6 +1908,8 @@ function setPreviousButtonLoading(
 }
 
 function StartVotePackage() {
+    if (clientFirstQuestionLoaded || clientQuestionRequests || clientExamTimer.isExpired()) return;
+    clientBeginQuestionRequest();
 
     $('#content').css("opacity", "1");
     $('.starterVotepackage').addClass('d-none');
@@ -1779,6 +1931,11 @@ function StartVotePackage() {
         },
 
         success: function (data) {
+            if (data?.success === false || !data?.data?.voteQuestion) {
+                clientRestoreWelcome();
+                showAlert(data?.operationErrors?.[0]?.description || data?.validationErrors?.[0]?.description || "اطلاعات اولین سوال دریافت نشد.");
+                return;
+            }
 
             updateEstimatedProgress(
                 data?.data?.estimatedProgress
@@ -1818,9 +1975,24 @@ function StartVotePackage() {
                 $(".isMandatoryQuestion")
                     .addClass('d-none');
             }
-        }
+            clientFirstQuestionLoaded = true;
+            // Start once after first question is rendered.
+            clientExamTimer.start();
+        },
+        error: function () {
+            clientRestoreWelcome();
+            showAlert('خطا در دریافت اطلاعات اولین سوال. دوباره تلاش کنید.');
+        },
+        complete: clientEndQuestionRequest
     });
 
+}
+
+function clientRestoreWelcome() {
+    $('.starterVotepackage').removeClass('d-none');
+    $('#votePackageBox').addClass('d-none').removeClass('slide-up');
+    $('.DataBox').removeClass('height85');
+    $('.StartPage, .dataFirsPage').removeClass('slide-up');
 }
 
 function getDisplayContentData(questionData) {
@@ -2005,6 +2177,7 @@ $(document).on(
 
 //گرفتن کد سوال در پکیج و لود در قسمت جزییات نوع سوال
 function GetTypeQuestionAndLoadDetails(data) {
+    clientCancelAutoAdvance();
 
     QuestionTypeId = data.data.voteQuestionTypeId;
 
@@ -2014,9 +2187,7 @@ function GetTypeQuestionAndLoadDetails(data) {
 
 
     $('.TextNext').text(
-        isDisplayContent
-            ? 'بعدی'
-            : 'ذخیره و بعدی'
+        clientPackageType() === 3 ? 'ادامه' : isDisplayContent ? 'بعدی' : 'ذخیره و بعدی'
     );
 
     //QuestionTypeId = 12
@@ -6833,12 +7004,15 @@ function initMobileCombobox(id, initialItems) {
     }
 
     function selectSingle(val, label) {
+        const isMainChoice = $container.closest('#DetailsQuestion').length && clientIsSingleChoice();
+        if (isMainChoice && (clientQuestionRequests || clientExamTimer.isExpired())) return;
         selectedItems = [{ val: val, label: label }];
         updateUI();
 
         if (closeOnSelect) {
             closeSheet();
         }
+        if (isMainChoice) clientScheduleAutoAdvance();
     }
 
     function toggleMultiple(val, label) {
@@ -8589,6 +8763,8 @@ function hasAnswearQuestionForMandatory(
 
 
 $('#nextBtn').click(function () {
+    clientCancelAutoAdvance();
+    if (clientQuestionRequests || clientExamTimer.isExpired() || !clientQuestionVisible()) return;
 
     $('#content')
         .removeClass(
@@ -8947,6 +9123,8 @@ $(document)
 previousBtn.addEventListener(
     'click',
     function () {
+        clientCancelAutoAdvance();
+        if (clientQuestionRequests || clientExamTimer.isExpired()) return;
 
         btnAction = 0;
 
@@ -9027,6 +9205,8 @@ previousBtn.addEventListener(
 backToPackage.addEventListener(
     'click',
     function () {
+        clientCancelAutoAdvance();
+        if (clientQuestionRequests || clientExamTimer.isExpired() || $('#ConfirmSurveyBtn').hasClass('is-loading')) return;
 
         if (
             !allAnswerList.length
@@ -9337,8 +9517,10 @@ function countCurrentSteps(btnAction) {
 function GetVotePackageDetailById(
     QuestionId,
     CurrentStep,
-    isPreviousRequest = false
+    isPreviousRequest = false,
+    onRestoreFailure = null
 ) {
+    clientBeginQuestionRequest();
 
     $.ajax({
 
@@ -9394,6 +9576,7 @@ function GetVotePackageDetailById(
                 !data.data
             ) {
 
+                if (onRestoreFailure) onRestoreFailure();
                 showAlert(
                     "اطلاعات سوال دریافت نشد."
                 );
@@ -9777,12 +9960,14 @@ function GetVotePackageDetailById(
             );
 
 
+            if (onRestoreFailure) onRestoreFailure();
             showAlert(
                 "خطا در دریافت اطلاعات سوال"
             );
 
         },
         complete: function () {
+            clientEndQuestionRequest();
 
             if (
                 isPreviousRequest
@@ -10104,7 +10289,7 @@ function checkAnswearCondition(
                         .val();
 
 
-                $('input:checked')
+                $('#DetailsQuestion input[name="voteQuestionItem"]:checked')
                     .each(
                         function () {
 
@@ -10744,6 +10929,7 @@ function saveAnswer(
     options
 ) {
 
+    if (clientQuestionRequests || clientExamTimer.isExpired()) return;
     options =
         options || {};
 
@@ -10867,6 +11053,13 @@ function saveAnswer(
     // History
     // ==========================================
 
+    // Single-choice requests can be retried without advancing the history twice.
+    const retryState = clientIsSingleChoice() ? {
+        step: currentStep,
+        history: allAnswerList.slice(),
+        previousDisabled: $('#previousBtn').attr('disabled')
+    } : null;
+
     const historyStep = {
 
         QuestionTypeId:
@@ -10937,7 +11130,8 @@ function saveAnswer(
 
     loadNextQuestion(
         VoteAnswerDetailDtos,
-        getNumber
+        getNumber,
+        retryState
     );
 
 
@@ -11560,8 +11754,21 @@ function buildFinalVoteAnswerDetailDtos() {
 
 function loadNextQuestion(
     VoteAnswerDetailDtos,
-    getNumber
+    getNumber,
+    retryState = null
 ) {
+    clientBeginQuestionRequest();
+    const $singleRadios = retryState ? $('#DetailsQuestion input[name="voteQuestionItem"][type="radio"]:enabled') : $();
+    $singleRadios.prop("disabled", true);
+
+    function rollbackSingleChoice() {
+        if (!retryState) return;
+        currentStep = retryState.step;
+        allAnswerList.splice(0, allAnswerList.length, ...retryState.history);
+        $(".CounterQuestion").text(toFarsiNumber(currentStep + 1));
+        if (retryState.previousDisabled === undefined) $("#previousBtn").removeAttr("disabled");
+        else $("#previousBtn").attr("disabled", retryState.previousDisabled);
+    }
 
     /*
      * خیلی مهم:
@@ -11681,6 +11888,7 @@ function loadNextQuestion(
             if (
                 !data?.success
             ) {
+                rollbackSingleChoice();
 
                 showAlert(
 
@@ -11810,7 +12018,9 @@ function loadNextQuestion(
 
                             savedNextQuestionId,
 
-                            savedNextStep
+                            savedNextStep,
+                            false,
+                            rollbackSingleChoice
 
                         );
 
@@ -12002,40 +12212,7 @@ function loadNextQuestion(
             );
 
 
-            $('#votePackageBox')
-                .addClass(
-                    'd-none'
-                );
-
-
-            $('.ConfirmTosentSurveyBox')
-                .removeClass(
-                    'd-none'
-                );
-
-
-            $('.DataBox')
-                .removeClass(
-                    'height85'
-                );
-
-
-            $('.DataBox')
-                .addClass(
-                    'height350'
-                );
-
-
-            $('.dataFirsPage')
-                .removeClass(
-                    'slide-up'
-                );
-
-
-            $('.MobileTopData')
-                .addClass(
-                    'topheight800'
-                );
+            clientShowConfirmation();
 
         },
 
@@ -12046,6 +12223,7 @@ function loadNextQuestion(
             errorThrown
         ) {
 
+            rollbackSingleChoice();
             console.error(
                 'NextQuestion Error:',
                 {
@@ -12077,10 +12255,12 @@ function loadNextQuestion(
                 'عملیات با خطا مواجه شد. لطفا دوباره تلاش کنید.'
             );
 
+        },
+        complete: function () {
+            $singleRadios.prop("disabled", false);
+            clientEndQuestionRequest();
         }
-
     });
-
 }
 
 function normalizeCompositionAnswers(

@@ -9362,3 +9362,64 @@ textarea.inputFildText.composition-short-text {
 .minMaxNumber {
     direction: ltr !important;
 }*/
+
+
+/* Exam-only countdown; independent of the existing question progress bar. */
+.exam-timer[hidden],
+.exam-timer-expired-message[hidden] { display: none !important; }
+.exam-timer {
+    --exam-timer-color: #26565c;
+    --exam-timer-bg: #e8f2f1;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-inline-start: auto;
+    margin-inline-end: 10px;
+    padding: 5px 9px;
+    border-radius: 9px;
+    color: var(--exam-timer-color);
+    background: var(--exam-timer-bg);
+    direction: rtl;
+}
+.exam-timer[data-state="warning"] {
+    --exam-timer-color: #925b0a;
+    --exam-timer-bg: #fff1d9;
+}
+.exam-timer[data-state="critical"],
+.exam-timer[data-state="expired"] {
+    --exam-timer-color: #b42318;
+    --exam-timer-bg: #fce8e8;
+}
+.exam-timer-icon { flex: 0 0 18px; }
+.exam-timer-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+.exam-timer-label { font-size: 10px; }
+.exam-timer-value {
+    min-width: 5ch;
+    font-size: 17px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+.exam-timer-expired-message {
+    color: #b42318;
+    background: #fce8e8;
+    border-radius: 10px;
+    padding: 12px;
+    line-height: 1.8;
+    font-size: 13px;
+    text-align: right;
+}
+@media (max-width: 576px) {
+    .exam-timer { gap: 4px; margin-inline-end: 5px; padding: 4px 6px; }
+    .exam-timer-icon { width: 15px; height: 15px; flex-basis: 15px; }
+    .exam-timer-label { font-size: 9px; }
+    .exam-timer-value { font-size: 15px; }
+}
