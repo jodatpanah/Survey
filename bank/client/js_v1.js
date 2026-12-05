@@ -2768,6 +2768,13 @@ function fillOtpInputs(code, startIndex = 0) {
 }
 
 document.querySelectorAll('.otp-input').forEach((input, index, inputs) => {
+    // Configure native OTP autofill without requiring changes to the Razor view.
+    // Allow Safari to deliver all six digits to whichever box is focused.
+    input.setAttribute('autocomplete', 'one-time-code');
+    input.setAttribute('inputmode', 'numeric');
+    input.maxLength = inputs.length;
+    input.setAttribute('aria-label', `رقم ${toPersianDigits(String(index + 1))} کد تأیید`);
+
     input.addEventListener('focus', () => input.select());
 
     input.addEventListener('paste', event => {
