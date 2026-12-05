@@ -102,7 +102,7 @@ function clientExamLimitText(value, unit) {
 
 function clientRenderExamIntro() {
     if (clientPackageType() !== 2) return;
-    $('[data-exam-total]').text(clientExamCountText(clientExamNumber('ExamQuestionCount')));
+    $('[data-exam-total]').text(clientExamCountText(clientExamNumber('QuestionCount')));
     $('[data-exam-duration]').text(clientExamLimitText(clientExamNumber('TimeLimitInMinutes'), 'دقیقه'));
     $('[data-exam-entries]').text(clientExamLimitText(clientExamNumber('MaxExamViews'), 'مرتبه'));
 }
@@ -143,7 +143,7 @@ function clientRenderExamSummary() {
         if (answered) answeredIds.add(id);
     });
     const answered = answeredIds.size;
-    const reportedTotal = clientExamNumber('ExamQuestionCount');
+    const reportedTotal = clientExamNumber('QuestionCount');
     const total = reportedTotal != null && reportedTotal >= answered ? reportedTotal : null;
     $('.exam-confirm-stats [data-exam-total]').text(clientExamCountText(total));
     $('[data-exam-answered]').text(clientExamCountText(answered));
