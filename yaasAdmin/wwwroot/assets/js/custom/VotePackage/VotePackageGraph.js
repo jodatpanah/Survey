@@ -16,8 +16,6 @@ window.createVotePackageDesigner = function () {
         { input: entries, toggle: entriesLimited },
         { input: duration, toggle: durationLimited }
     ];
-    const examSettingsReadOnly = readOnlyPurpose
-        && document.getElementById('HasPackageBeenUsed')?.value?.toLowerCase() === 'true';
     const createQuestionLink = document.querySelector('[data-vp-create-question]');
     const changePurposeButton = document.getElementById('vp-change-purpose');
     if (!registrations || !entries || !duration || !entriesLimited || !durationLimited || !createQuestionLink
@@ -50,9 +48,9 @@ window.createVotePackageDesigner = function () {
     function syncExamLimits() {
         examLimits.forEach(({ input, toggle }) => {
             const active = isExam() && toggle.checked;
-            toggle.disabled = !isExam() || examSettingsReadOnly;
-            input.disabled = !active || examSettingsReadOnly;
-            input.required = active && !examSettingsReadOnly;
+            toggle.disabled = !isExam();
+            input.disabled = !active;
+            input.required = active;
             input.closest('[data-vp-limit-value]').hidden = !active;
             toggle.closest('.vp-limit-card').querySelector('[data-vp-limit-unlimited]').hidden = active;
         });
@@ -86,7 +84,7 @@ window.createVotePackageDesigner = function () {
         }
         if (!isExam()) return registrations.reportValidity();
         return examLimits.every(({ input, toggle }) => !toggle.checked
-            || (examSettingsReadOnly ? true : input.reportValidity()));
+            || input.reportValidity());
     }
 
     function syncQuestionLink() {

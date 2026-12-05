@@ -21,7 +21,8 @@
     var examEntries = ViewData["MaxExamEntries"] ?? modelType?.GetProperty("MaxExamEntries")?.GetValue(Model) ?? 1;
     var examDuration = ViewData["TimeLimitInMinutes"] ?? modelType?.GetProperty("TimeLimitInMinutes")?.GetValue(Model);
     var hasEntryLimit = int.TryParse(System.Convert.ToString(examEntries), out var entryCount) && entryCount > 0;
-    var hasDurationLimit = int.TryParse(System.Convert.ToString(examDuration), out var durationMinutes) && durationMinutes > 0;
+    var hasDurationValue = int.TryParse(System.Convert.ToString(examDuration), out var durationMinutes) && durationMinutes > 0;
+    var hasDurationLimit = true;
 }
 <div id="vp-purpose-host">
 <section id="vote-package-purpose" class="vp-purpose" dir="rtl"
@@ -293,7 +294,7 @@
                                             <div id="TimeLimitInMinutes-value" data-vp-limit-value hidden="@(!hasDurationLimit)">
                                                 <label for="TimeLimitInMinutes" class="form-label required">مدت مجاز آزمون</label>
                                                 <div class="input-group vp-limit-input-group" dir="rtl">
-                                                    <input type="number" id="TimeLimitInMinutes" name="TimeLimitInMinutes" value="@(hasDurationLimit ? durationMinutes : (int?)null)"
+                                                    <input type="number" id="TimeLimitInMinutes" name="TimeLimitInMinutes" value="@(hasDurationValue ? durationMinutes : (int?)null)"
                                                            class="form-control form-control-solid" min="1" max="2147483647" step="1" required="@hasDurationLimit" disabled="@(!hasDurationLimit)" />
                                                     <span class="input-group-text">دقیقه</span>
                                                 </div>

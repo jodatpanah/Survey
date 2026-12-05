@@ -181,14 +181,31 @@ $(document).ajaxError(function (event, jqxhr, settings, thrownError) {
     }
 });
 
+function hasUsedPackage() {
+    return $('#HasPackageBeenUsed').val()?.toLowerCase() === 'true';
+}
+
+function canSaveEditStep(originalStep) {
+    return !hasUsedPackage() || (originalStep === 1 && votePackageDesigner?.isExam() === true);
+}
+
+function syncEditNextButton(instance, activeSteps) {
+    const locked = !canSaveEditStep(activeSteps[instance.getCurrentStepIndex() - 1]);
+    $('#kt_stepper_example_clickable button[data-kt-stepper-action="next"]')
+        .toggleClass('disabled', locked).prop('disabled', locked);
+}
+
 function attachStepperNextHandler(instance, activeSteps) {
     instance.on('kt.stepper.click', current => handleEditStepClick(current, activeSteps));
     instance.on('kt.stepper.next', current => {
-        if ($('#HasPackageBeenUsed').val()?.toLowerCase() !== 'true') {
-            handleEditStepNext(activeSteps[current.getCurrentStepIndex() - 1]);
+        const originalStep = activeSteps[current.getCurrentStepIndex() - 1];
+        if (canSaveEditStep(originalStep)) {
+            handleEditStepNext(originalStep);
         }
     });
+    instance.on('kt.stepper.changed', current => syncEditNextButton(current, activeSteps));
     instance.on('kt.stepper.previous', current => current.goPrevious());
+    syncEditNextButton(instance, activeSteps);
 }
 
 let SelectedParentId;
@@ -559,7 +576,7 @@ function handleEditStepClick(stepper, activeSteps) {
     var CurrentStepp = stepper.getClickedStepIndex();
     if (CurrentStepp > stepper.getCurrentStepIndex()
         && stepper.getCurrentStepIndex() === 1
-        && $('#HasPackageBeenUsed').val()?.toLowerCase() !== 'true') {
+        && canSaveEditStep(1)) {
         if (votePackageDesigner?.validateSettings() === false) return;
         if (votePackageDesigner?.hasUnsavedSettings()) {
             Swal.fire({ text: 'برای ذخیره تنظیمات فرم، دکمه مرحله بعد را بزنید.', icon: 'info', confirmButtonText: 'متوجه شدم' });
@@ -2036,9 +2053,13 @@ $(document).ready(function () {
         });
 
 
-        $('button[data-kt-stepper-action="next"]').addClass('disabled').on('click', function (event) {
-            event.preventDefault();
-        });
+        // The settings step of an exam remains editable; all other existing locks stay in place.
+        if (stepper) {
+            syncEditNextButton(stepper, getActiveSteps($('#SurveyTypeId').val()));
+        } else {
+            const locked = !canSaveEditStep(1);
+            $('button[data-kt-stepper-action="next"]').toggleClass('disabled', locked).prop('disabled', locked);
+        }
 
 
         $('button[data-kt-stepper-action="submit"]').addClass('disabled').on('click', function (event) {
