@@ -23,6 +23,7 @@
     var hasEntryLimit = int.TryParse(System.Convert.ToString(examEntries), out var entryCount) && entryCount > 0;
     var hasDurationLimit = int.TryParse(System.Convert.ToString(examDuration), out var durationMinutes) && durationMinutes > 0;
 }
+<div id="vp-purpose-host">
 <section id="vote-package-purpose" class="vp-purpose" dir="rtl"
          aria-labelledby="vp-purpose-heading" data-package-type="@packageTypeCode" data-negative-marking="@savedNegativeMarking">
     <div class="vp-purpose-panel">
@@ -58,6 +59,7 @@
         </div>
     </div>
 </section>
+</div>
 
 <div class="mb-5" id="setFormDetails" hidden>
     <div class="stepper stepper-pills" id="kt_stepper_example_clickable">
@@ -74,7 +76,7 @@
                         <span class="text-gray-600">ایجاد <span data-vp-title></span></span>
                         <span class="fw-bolder text-gray-900" id="VotePackageTitleGET"></span>
                     </h3>
-                    <button type="button" class="btn btn-sm" id="vp-change-purpose" hidden disabled>
+                    <button type="button" class="btn btn-sm" id="vp-change-purpose">
                         <i class="fas fa-pen" aria-hidden="true"></i> تغییر نوع فرم
                     </button>
 
@@ -466,7 +468,7 @@
                                             @*   پرسشنامه ورود کابران *@
                                         </span>
                                     </h3>
-                                    <div class="card-toolbar flex-row-fluid justify-content-end gap-3">
+                                    <div class="card-toolbar flex-row-fluid flex-wrap justify-content-end gap-3">
 
                                         <button type="button"
                                                 class="btn btn-light-primary btn-sm"
@@ -478,7 +480,8 @@
                                         </button>
 
                                         <button type="button"
-                                                class="btn btn-sm btn-light-primary"
+                                                id="kt_modal_add_question_section_btn"
+                                                class="btn btn-sm btn-secondary d-inline-flex align-items-center flex-shrink-0"
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#kt_modal_add_question_section">
                                             <i class="la la-layer-group me-1"></i>

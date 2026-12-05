@@ -142,7 +142,7 @@
 #vp-purpose-continue:disabled { background: #dce5e9 !important; color: #526675 !important; opacity: 1; cursor: not-allowed; box-shadow: none; }
 #vp-purpose-cancel[hidden] { display: none !important; }
 #vp-purpose-continue, #kt_modal_add_Condition_submit { background: var(--vp-ink); color: white; }
-#vote-package-purpose[hidden], #setFormDetails[hidden], #setFormDetails [hidden],
+#vp-purpose-host[hidden], #vote-package-purpose[hidden], #setFormDetails[hidden], #setFormDetails [hidden],
 [data-exam-answer-controls][hidden] { display: none !important; }
 .vp-content-title {
     flex-wrap: wrap;
