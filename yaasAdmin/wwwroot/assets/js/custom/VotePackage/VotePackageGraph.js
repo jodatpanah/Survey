@@ -17,10 +17,9 @@ window.createVotePackageDesigner = function () {
     ];
     const examSettingsReadOnly = readOnlyPurpose
         && document.getElementById('HasPackageBeenUsed')?.value?.toLowerCase() === 'true';
-    const route = document.getElementById('vp-question-route');
     const createQuestionLink = document.querySelector('[data-vp-create-question]');
     const changePurposeButton = document.getElementById('vp-change-purpose');
-    if (!registrations || !entries || !duration || !entriesLimited || !durationLimited || !route || !createQuestionLink
+    if (!registrations || !entries || !duration || !entriesLimited || !durationLimited || !createQuestionLink
         || (!readOnlyPurpose && (!continueButton || !cancelButton || !changePurposeButton))) {
         return undefined;
     }
@@ -33,7 +32,6 @@ window.createVotePackageDesigner = function () {
     const options = picker ? Array.from(picker.querySelectorAll('input[name="PackageType"]')) : [];
     const savedCode = Number(source.dataset.packageType);
     let packageType = Object.prototype.hasOwnProperty.call(types, savedCode) ? savedCode : null;
-    let startQuestionId;
     let savedSettings = settings();
     // Existing exams with the legacy flag require a settings save to reset it.
     if (readOnlyPurpose && isExam()) {
@@ -180,31 +178,6 @@ window.createVotePackageDesigner = function () {
         }
     }
 
-    function selectStart() {
-        const options = Array.from(document.querySelectorAll('#drop-items input[name="isStartInPackage"]:enabled'));
-        const selected = options.find(input => input.value === startQuestionId)
-            ?? options.find(input => input.checked)
-            ?? options[0];
-        if (selected) {
-            selected.checked = true;
-            startQuestionId = selected.value;
-        }
-        return selected?.value;
-    }
-
-    function afterQuestionSaved(details, questionId, parentId, configureNow) {
-        selectStart();
-        if (!configureNow || parentId !== null) return;
-
-        const detail = details.find(item => String(item.voteQuestionId ?? item.voteQuestion?.voteQuestionId) === String(questionId)
-            && !getQuestionParentId(item));
-        const button = Array.from(document.querySelectorAll('#drop-items .add-confirm-config'))
-            .find(item => item.dataset.detailId === String(detail?.votePackageDetailId));
-        if (button) {
-            $('#kt_modal_add_question').one('hidden.bs.modal', () => button.click());
-        }
-    }
-
     function validateExamOptions(question, questionTypeId) {
         if (!isExam() || questionTypeId !== 1) return true;
         const weights = (question?.voteQuestionItemsList ?? []).map(item => Number(item.weight));
@@ -216,15 +189,6 @@ window.createVotePackageDesigner = function () {
             icon: 'warning'
         });
         return false;
-    }
-
-    function configureAfterAdd(parentId) {
-        return parentId === null && route.value === 'configure';
-    }
-
-    function updateRouteChoice(parentId) {
-        route.closest('[data-vp-route-control]').hidden = parentId != null;
-        route.value = 'later';
     }
 
     examLimits.forEach(({ toggle }) => toggle.addEventListener('change', syncExamLimits));
@@ -249,113 +213,8 @@ window.createVotePackageDesigner = function () {
         });
         cancelButton.addEventListener('click', closePicker);
     }
-    $(document).on('change', '#drop-items input[name="isStartInPackage"]', function () {
-        startQuestionId = this.value;
-    });
-
-    setupQuestionRouteMap(document.getElementById('kt_modal_condition'));
-
-    return { isExam, settings, updateProgress, hasUnsavedSettings, markSettingsSaved, validateSettings, renderSteps, selectStart, afterQuestionSaved, validateExamOptions, configureAfterAdd, updateRouteChoice };
+    return { isExam, settings, updateProgress, hasUnsavedSettings, markSettingsSaved, validateSettings, renderSteps, validateExamOptions };
 };
-
-function setupQuestionRouteMap(modal) {
-    const map = modal?.querySelector('[data-vp-route-map]');
-    if (!map) return;
-    const branches = map.querySelector('.vp-route-branches');
-    const targets = map.querySelector('.vp-route-targets');
-    const search = map.querySelector('input[type="search"]');
-    const destinationSelector = 'select[id^="getQuestionList"], select[class*="getQuestionList"], #ElseAnswearQuestion';
-    let routes = [];
-    let active;
-    let frame;
-
-    function node(label, pressed) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'vp-route-node';
-        button.textContent = label;
-        button.setAttribute('aria-pressed', String(pressed));
-        return button;
-    }
-
-    function branchLabel(select, index) {
-        if (select.id === 'ElseAnswearQuestion') return 'مسیر پیش‌فرض';
-        const row = select.closest('[data-repeater-item]');
-        const values = Array.from(row?.querySelectorAll('select, input:not([type="hidden"])') || [])
-            .filter(field => field !== select && !field.matches(destinationSelector) && field.value
-                && (!field.matches('select') || !field.selectedOptions[0]?.disabled))
-            .map(field => field.matches('select') ? field.selectedOptions[0]?.text.trim() : field.value);
-        const title = 'شرط ' + (index + 1).toLocaleString('fa-IR');
-        return values.length ? title + ' · ' + values.join('، ') : title;
-    }
-
-    function render() {
-        const focused = map.contains(document.activeElement) ? document.activeElement.dataset : {};
-        routes = Array.from(modal.querySelectorAll(destinationSelector))
-            .filter(select => !select.disabled && select.parentElement.getClientRects().length);
-        if (!routes.includes(active)) active = routes.find(select => select.id === 'ElseAnswearQuestion') || routes[0];
-        const branchNodes = routes.map((select, index) => {
-            const button = node(branchLabel(select, index), select === active);
-            button.dataset.branch = index;
-            const caption = document.createElement('small');
-            const selected = select.selectedOptions[0];
-            caption.textContent = selected && !selected.disabled && selected.value ? selected.text : 'مقصد انتخاب نشده';
-            button.append(caption);
-            return button;
-        });
-        branches.replaceChildren(...branchNodes);
-        const term = search.value.trim();
-        const options = Array.from(active?.options || []).filter(option =>
-            !option.disabled && option.value.trim() && option.value !== 'None' && option.text.includes(term));
-        targets.replaceChildren(...options.map(option => {
-            const button = node(option.text, option.selected);
-            button.dataset.destination = option.value;
-            return button;
-        }));
-        if (!options.length) targets.textContent = term ? 'سؤالی با این عنوان پیدا نشد.' : 'سؤال مقصدی در دسترس نیست.';
-        const nextFocus = focused.branch !== undefined ? branches.children[Number(focused.branch)]
-            : Array.from(targets.children).find(button => button.dataset.destination === focused.destination);
-        nextFocus?.focus({ preventScroll: true });
-    }
-
-    function scheduleRender() {
-        if (frame) return;
-        frame = requestAnimationFrame(() => { frame = null; render(); });
-    }
-
-    branches.addEventListener('click', event => {
-        const button = event.target.closest('[data-branch]');
-        if (!button) return;
-        active = routes[Number(button.dataset.branch)];
-        search.value = '';
-        render();
-    });
-    targets.addEventListener('click', event => {
-        const button = event.target.closest('[data-destination]');
-        if (!button || !active?.isConnected || active.disabled) return;
-        $(active).val(button.dataset.destination).trigger('change');
-        render();
-    });
-    search.addEventListener('input', render);
-    // Repeater rows, option lists and previously saved branches arrive asynchronously.
-    const observer = new MutationObserver(records => {
-        if (records.some(record => !map.contains(record.target))) scheduleRender();
-    });
-    $(modal).on('shown.bs.modal', () => {
-        active = null;
-        search.value = '';
-        observer.observe(modal.querySelector('.modal-body'), {
-            childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'disabled', 'hidden']
-        });
-        $(modal).on('change.vpRoute', 'select, input', scheduleRender);
-        render();
-    }).on('hidden.bs.modal', () => {
-        observer.disconnect();
-        $(modal).off('change.vpRoute');
-        cancelAnimationFrame(frame);
-        frame = null;
-    });
-}
 
 (function (window, $) {
     'use strict';

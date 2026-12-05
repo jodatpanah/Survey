@@ -1238,7 +1238,7 @@ function renderVoteQuestionSection(
 
                         data-bs-toggle="modal"
 
-                        title="مسیر سؤال"
+                        title="پیکربندی"
                     >
 
                         <div class="icon-config">
@@ -1262,7 +1262,7 @@ function renderVoteQuestionSection(
 
                         </div>
 
-                        مسیر سؤال
+                        پیکربندی
 
                     </a>
 
@@ -1445,7 +1445,7 @@ function renderVoteQuestionCard(
 
                     </div>
 
-                    مسیر سؤال
+                    پیکربندی
 
                 </a>
               `
@@ -1598,7 +1598,7 @@ function renderVoteQuestionCard(
 
     `;
 }
-function loadQuestionForVotePackage(afterReload) {
+function loadQuestionForVotePackage() {
 
     $.ajax({
 
@@ -1689,8 +1689,6 @@ function loadQuestionForVotePackage(afterReload) {
 
             }
 
-            votePackageDesigner?.selectStart();
-            afterReload?.(currentVotePackageDetails);
             $('#kt_modal_add_question').modal('hide');
 
         },
@@ -1758,8 +1756,7 @@ function addSelectStartQuestionList() {
     });
 }
 function selectStartQuestion(selectStartQuestion, isLastStep) {
-    var selectStartQuestion = votePackageDesigner?.selectStart()
-        ?? $('input[name="isStartInPackage"]:checked').val();
+    var selectStartQuestion = $('input[name="isStartInPackage"]:checked').val();
 
     if (selectStartQuestion > 0) {
         $.ajax({
@@ -3031,7 +3028,6 @@ function clearModalAddQuestionForGroup() {
 function prepareAddQuestionModal(
     compositionDetailId = null
 ) {
-    votePackageDesigner?.updateRouteChoice(compositionDetailId);
 
     activeCompositionDetailId =
         compositionDetailId
@@ -3610,8 +3606,6 @@ function CreateVotePackageDetailFunction(
     }
 
 
-    const questionId = $("#voteQuestionIdGET").val();
-    const configureNow = votePackageDesigner?.configureAfterAdd(parentId);
 
     const orderIndex =
         getNextOrderIndex();
@@ -3735,10 +3729,36 @@ function CreateVotePackageDetailFunction(
                 response.success
             ) {
 
-                loadQuestionForVotePackage(details => {
-                    votePackageDesigner?.afterQuestionSaved(details, questionId, parentId, configureNow);
-                });
-                addSelectStartQuestionList();
+                Swal.fire({
+
+                    text:
+                        "با موفقیت انجام شد",
+
+                    icon:
+                        "success",
+
+                    buttonsStyling:
+                        false,
+
+                    confirmButtonText:
+                        "بستن",
+
+                    customClass: {
+
+                        confirmButton:
+                            "btn btn-primary"
+
+                    }
+
+                }).then(
+                    function () {
+
+                        loadQuestionForVotePackage();
+
+                        addSelectStartQuestionList();
+
+                    }
+                );
 
             }
             else {

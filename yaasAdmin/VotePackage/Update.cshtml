@@ -344,10 +344,6 @@
                                     </div>
                                 </div>
                                 <div class="card-body pt-0">
-                            <div class="vp-guide">
-                                <p>سؤال شروع را از فهرست مشخص کنید. اولین سؤال به‌طور پیش‌فرض انتخاب می‌شود.</p>
-                                <p>برای تعیین سؤال بعدی یا شرط، «مسیر سؤال» را باز کنید.</p>
-                            </div>
                                     <div class="drop-container" id="drop-items">
                                     </div>
                                 </div>
@@ -684,13 +680,6 @@
                                                                     <div class="fw-bold me-5">
                                                                         <label class="fs-6 mb-2">آیا سوال مورد تایید است؟</label>
                                                                     </div>
-                                                                    <div class="vp-question-route" data-vp-route-control>
-                                                                        <label for="vp-question-route" class="form-label fw-bold">بعد از افزودن سؤال</label>
-                                                                        <select class="form-select form-select-sm" id="vp-question-route">
-                                                                            <option value="later">بازگشت به فهرست سؤال‌ها</option>
-                                                                            <option value="configure">تنظیم سؤال بعدی یا شرط پاسخ</option>
-                                                                        </select>
-                                                                    </div>
                                                                     <div class="d-flex align-items-center px-2">
                                                                         <a id="cancele_Quetion_Btn" data-bs-dismiss="modal" aria-label="Close" class="btn btn-sm btn-danger me-2 mb-2">
                                                                             <i class="la la-close"></i>
@@ -698,7 +687,7 @@
                                                                         </a>
                                                                         <a id="Accept_Quetion_Btn" class="btn btn-sm btn-success me-2 mb-2">
                                                                             <i class="la la-check"></i>
-                                                                            افزودن سؤال
+                                                                            تایید سوال
                                                                         </a>
                                                                     </div>
                                                                 </div>
@@ -1085,12 +1074,12 @@
 <!--end::Modal - Composition - Add-->
 <!--kt_modal_condition -->
 <!--kt_modal_condition -->
-<div class="modal fade " id="kt_modal_condition" aria-labelledby="vp-route-heading" aria-hidden="true">
+<div class="modal fade " id="kt_modal_condition" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered mw-950px">
         <div class="modal-content">
             <div id="kt_modal_ConditionForm_form">
                 <div class="modal-header" id="kt_modal_add_header">
-                    <h2 id="vp-route-heading" class="fw-bold">تنظیم مسیر سؤال</h2>
+                    <h2 class="fw-bold"> افزودن سوال </h2>
                     <div id="kt_modal_add_customer_close" class="btn btn-icon btn-sm btn-active-icon-primary" data-bs-dismiss="modal" aria-label="Close">
                         <!--begin::Svg Icon | path: icons/duotune/arrows/arr061.svg-->
                         <span class="svg-icon svg-icon-1">
@@ -1140,21 +1129,6 @@
                                 </div>
                             </div>
                         </div>
-                        <section class="vp-route-map" data-vp-route-map aria-label="انتخاب تصویری مسیر">
-                            <h3>مسیر پاسخ</h3>
-                            <p>یک مسیر را انتخاب کنید و روی سؤال مقصد بزنید. شرط‌های هر مسیر را می‌توانید پایین همین بخش تغییر دهید.</p>
-                            <div class="vp-route-columns">
-                                <div>
-                                    <h4>مسیر خروجی</h4>
-                                    <div class="vp-route-branches"></div>
-                                </div>
-                                <div>
-                                    <h4>سؤال مقصد</h4>
-                                    <input type="search" class="form-control form-control-sm mb-2" aria-label="جستجوی سؤال مقصد" placeholder="جستجوی سؤال مقصد" />
-                                    <div class="vp-route-targets"></div>
-                                </div>
-                            </div>
-                        </section>
                         <input id="VotePackageDetailGraphIdHidden" type="hidden" value="" />
                         <div class="d-none InCardQTypeClass" id="InCardQType1">
                             <input type="hidden" value="" id="QuestionIdHidden" />
@@ -1591,7 +1565,7 @@
                                 </svg>
                             </span>
                             <div class="d-flex pe-0 pe-sm-10 w-100 ElseOtherState">
-                                <span class="w-100">مسیر پیش‌فرض، وقتی هیچ شرطی برقرار نیست </span>
+                                <span class="w-100">در صورت عدم پاسخ دهی یا سایر حالات برو به </span>
                                 <div class="input-group d-flex w-100">
                                     <div class="input-group flex-nowrap">
                                         <span class="input-group-text"> برو به </span>
@@ -1609,7 +1583,7 @@
                 <div class="modal-footer flex-end">
                     <button type="reset" id="kt_modal_add_customer_cancel" data-bs-dismiss="modal" aria-label="Close" class="btn btn-light me-3">انصراف</button>
                     <button id="kt_modal_add_Condition_submit" class="btn btn-primary">
-                        <span class="indicator-label">ذخیره مسیرها</span>
+                        <span class="indicator-label">تایید</span>
                         <span class="indicator-progress">
                             Please wait...
                             <span class="spinner-border spinner-border-sm align-middle ms-2"></span>

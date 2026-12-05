@@ -2512,7 +2512,7 @@ function renderVoteQuestionSection(
 
                         data-bs-toggle="modal"
 
-                        title="مسیر سؤال"
+                        title="پیکربندی"
                     >
 
                         <div class="icon-config">
@@ -2538,7 +2538,7 @@ function renderVoteQuestionSection(
 
                         </div>
 
-                        مسیر سؤال
+                        پیکربندی
 
                     </a>
 
@@ -2850,7 +2850,7 @@ function renderVoteQuestionCard(
 
                     </div>
 
-                    مسیر سؤال
+                    پیکربندی
 
                 </a>
               `
@@ -3012,8 +3012,7 @@ function addSelectStartQuestionList() {
 function checkedSelectedStartQuestion() {
 }
 function selectStartQuestion(selectStartQuestion, onSaved) {
-    var selectStartQuestion = votePackageDesigner?.selectStart()
-        ?? $('input[name="isStartInPackage"]:checked').val();
+    var selectStartQuestion = $('input[name="isStartInPackage"]:checked').val();
 
 
     if (selectStartQuestion > 0) {
@@ -3065,7 +3064,7 @@ function selectStartQuestion(selectStartQuestion, onSaved) {
     return selectStartQuestion;
 }
 
-function GetAllVotePackageDetailByVotePackageId(afterReload) {
+function GetAllVotePackageDetailByVotePackageId() {
 
     $.ajax({
 
@@ -3131,8 +3130,6 @@ function GetAllVotePackageDetailByVotePackageId(afterReload) {
 
 
 
-            votePackageDesigner?.selectStart();
-            afterReload?.(currentVotePackageDetails);
             $('#kt_modal_add_question').modal('hide');
 
         },
@@ -4515,7 +4512,6 @@ function clearModalAddQuestionForGroup() {
 function prepareAddQuestionModal(
     compositionDetailId = null
 ) {
-    votePackageDesigner?.updateRouteChoice(compositionDetailId);
 
     activeCompositionDetailId =
         compositionDetailId
@@ -5285,8 +5281,6 @@ function CreateVotePackageDetailFunction(
 
 
     // فقط یک بار اجرا شود
-    const questionId = $("#voteQuestionIdGET").val();
-    const configureNow = votePackageDesigner?.configureAfterAdd(parentId);
 
     const orderIndex =
         getNextOrderIndex();
@@ -5394,8 +5388,29 @@ function CreateVotePackageDetailFunction(
 
             if (response.success) {
 
-                GetAllVotePackageDetailByVotePackageId(details => {
-                    votePackageDesigner?.afterQuestionSaved(details, questionId, parentId, configureNow);
+                Swal.fire({
+
+                    text:
+                        "با موفقیت انجام شد",
+
+                    icon:
+                        "success",
+
+                    buttonsStyling:
+                        false,
+
+                    confirmButtonText:
+                        "بستن",
+
+                    customClass: {
+                        confirmButton:
+                            "btn btn-confirmPage"
+                    }
+
+                }).then(function () {
+
+                    GetAllVotePackageDetailByVotePackageId();
+
                 });
 
             }

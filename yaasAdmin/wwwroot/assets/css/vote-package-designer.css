@@ -288,14 +288,6 @@
 #SurveyTypeList input:checked + .survey-card-body .survey-card-check { background: var(--vp-accent); }
 #SurveyTypeList input:checked + .survey-card-body i { opacity: 1; color: white; }
 #SurveyTypeList input:disabled + .survey-card-body { cursor: default; opacity: .65; }
-.vp-guide {
-    padding: .9rem 1rem;
-    margin-block: .75rem;
-    border-inline-start: 3px solid var(--vp-accent);
-    border-radius: .65rem;
-    background: var(--vp-surface);
-}
-.vp-guide p { margin-bottom: .4rem; }
 #setFormDetails .vp-settings-fields {
     row-gap: 1.25rem;
 }
@@ -358,57 +350,11 @@
     color: var(--vp-muted);
     font-size: .9rem;
 }
-#kt_stepper_example_clickable .vp-question-route { min-width: min(100%, 14rem); margin-inline-end: auto; }
 #setFormDetails[data-form-purpose="Exam"] .vp-option-weight { display: none; }
-#kt_modal_condition .modal-content { border-radius: 1rem; }
-.vp-route-map {
-    padding: 1rem;
-    margin-bottom: 1rem;
-    background: var(--vp-surface);
-    border: 1px solid var(--vp-line);
-    border-radius: .85rem;
-    direction: rtl;
-}
-.vp-route-map h3, .vp-route-map h4 { color: var(--vp-ink); }
-.vp-route-map h3 { font-size: 1.15rem; }
-.vp-route-map h4 { font-size: 1rem; }
-.vp-route-map p { color: var(--vp-muted); }
-.vp-route-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 2rem; }
-.vp-route-branches, .vp-route-targets {
-    display: grid;
-    gap: .5rem;
-    max-height: 14rem;
-    overflow: auto;
-    padding: .3rem;
-}
-.vp-route-columns > div { min-width: 0; position: relative; }
-.vp-route-columns > div + div::before {
-    content: "←";
-    position: absolute;
-    inset-inline-start: -1.6rem;
-    top: 2.5rem;
-    color: var(--vp-accent);
-}
-.vp-route-node {
-    width: 100%;
-    padding: .6rem .8rem;
-    text-align: start;
-    overflow-wrap: anywhere;
-    border: 1px solid var(--vp-line);
-    border-radius: .55rem;
-    color: var(--vp-ink);
-    background: white;
-}
-.vp-route-node:hover { border-color: var(--vp-muted); }
-.vp-route-node[aria-pressed="true"] { border-color: var(--vp-accent); background: var(--vp-tint); box-shadow: inset -3px 0 var(--vp-accent); }
-.vp-route-node small { display: block; color: var(--vp-muted); margin-top: .2rem; }
 @media (max-width: 600px) {
     #kt_stepper_example_clickable .vp-step-list { --step-size: 3rem; --step-top: .55rem; }
     #kt_stepper_example_clickable .vp-step-list .vp-step { min-width: 5.75rem; padding-inline: .25rem; }
     .vp-step-index, .vp-step-title { font-size: 1rem; }
     .vp-step-marker { margin-bottom: .65rem; }
     .vp-step-marker svg { width: 1.55rem; height: 1.55rem; }
-    .vp-route-columns { grid-template-columns: 1fr; gap: 1rem; }
-    .vp-route-columns > div + div::before { content: none; }
-    .vp-route-branches, .vp-route-targets { max-height: 10rem; }
 }
