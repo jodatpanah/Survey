@@ -634,19 +634,19 @@
                                                                         <div class="card-title fs-4 p-2 pe-4">
                                                                             <h2 class="text-dark  fs-6 fw-bolder ps-2">تنظیمات عمومی سوال</h2>
                                                                         </div>
-                                                                        <label class="d-flex justify-content-center align-items-center cursor-pointer px-2">
-                                                                            <span class="form-check form-check-custom form-check-solid d-flex flex-column align-items-end">
-                                                                                <div class="d-flex justify-content-between w-100 mb-2">
-                                                                                    <span class="fw-bold">وزن سوال:</span>
-                                                                                    <span id="WeightValueQuestion" class="badge badge-light-primary">0</span>
-                                                                                </div>
-                                                                                <input type="range" value="0" min="-10" max="10" class="form-range mw-200px" id="weightOfQuestion" dir="ltr" name="weightOfQuestion">
-                                                                                <div class="d-flex justify-content-between w-100 mt-1">
-                                                                                    <small class="text-muted">10</small>
-                                                                                    <small class="text-muted">-10</small>
-                                                                                </div>
-                                                                            </span>
-                                                                        </label>
+                                                                        <div class="vp-question-weight px-4 mb-2">
+                                                                            <label class="form-label fw-bold mb-2" for="weightOfQuestion">وزن سوال</label>
+                                                                            <div class="input-group input-group-sm flex-nowrap vp-question-weight-control" dir="ltr">
+                                                                                <button type="button" class="btn btn-light px-2 js-vote-package-weight-step"
+                                                                                        data-weight-step="-1" aria-label="کاهش وزن سوال">−</button>
+                                                                                <input type="number" class="form-control form-control-solid text-center px-1"
+                                                                                       id="weightOfQuestion" name="weightOfQuestion" value="0" min="-10" max="10" step="1"
+                                                                                       aria-describedby="vp-question-weight-help" required />
+                                                                                <button type="button" class="btn btn-light px-2 js-vote-package-weight-step"
+                                                                                        data-weight-step="1" aria-label="افزایش وزن سوال">+</button>
+                                                                            </div>
+                                                                            <div class="form-text text-muted mt-2" id="vp-question-weight-help">عدد صحیح از منفی ۱۰ تا مثبت ۱۰</div>
+                                                                        </div>
                                                                         <div class="separator separator-dashed m-8"></div>
                                                                         <label class="d-flex flex-stack mb-4 cursor-pointer px-2">
                                                                             <span class="d-flex align-items-center me-2">
@@ -685,7 +685,7 @@
                                                                             <i class="la la-close"></i>
                                                                             عدم تایید
                                                                         </a>
-                                                                        <a id="Accept_Quetion_Btn" class="btn btn-sm btn-success me-2 mb-2">
+                                                                        <a id="Accept_Quetion_Btn" class="btn btn-sm yas-btn-success me-2 mb-2">
                                                                             <i class="la la-check"></i>
                                                                             تایید سوال
                                                                         </a>

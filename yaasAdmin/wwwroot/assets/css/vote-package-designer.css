@@ -357,3 +357,51 @@
     .vp-step-marker { margin-bottom: .65rem; }
     .vp-step-marker svg { width: 1.55rem; height: 1.55rem; }
 }
+
+/* Match the option weight control in the question editor. */
+#kt_modal_add_question .vp-question-weight-control {
+    gap: .35rem;
+    max-width: 13rem;
+}
+
+#kt_modal_add_question .vp-question-weight-control > :is(#weightOfQuestion, .js-vote-package-weight-step) {
+    margin-inline: 0 !important;
+    border-radius: .5rem !important;
+    min-height: 2.15rem;
+    border: 1px solid var(--bs-border-color, #dee4ec);
+}
+
+#kt_modal_add_question #weightOfQuestion {
+    min-width: 0;
+    font-weight: 600;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+#kt_modal_add_question #weightOfQuestion::-webkit-inner-spin-button,
+#kt_modal_add_question #weightOfQuestion::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+}
+
+#kt_modal_add_question .vp-question-weight-control .js-vote-package-weight-step {
+    display: grid;
+    flex: 0 0 1.85rem;
+    place-items: center;
+    background-color: var(--bs-gray-100, #f5f7fa);
+    color: var(--bs-primary, #633e83);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+#kt_modal_add_question .vp-question-weight-control .js-vote-package-weight-step:hover {
+    border-color: var(--bs-primary, #633e83);
+    background-color: var(--bs-primary-light, #f5effa);
+    color: var(--bs-primary, #633e83);
+}
+
+#kt_modal_add_question .vp-question-weight-control .js-vote-package-weight-step:focus-visible {
+    outline: 2px solid var(--bs-primary, #633e83);
+    outline-offset: 2px;
+}
