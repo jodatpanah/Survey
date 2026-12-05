@@ -37,9 +37,10 @@ window.vpPackageSchedule = (function () {
             if (!date || !time) return;
             const saved = document.getElementById(prefix + 'DateTime')?.value;
             const embeddedTime = timePart(date.value);
-            // Prefer a typed server-rendered time; otherwise restore the time in the saved strings.
-            if (embeddedTime && !saved) time.value = embeddedTime;
-            if (!time.value) time.value = embeddedTime || timePart(saved);
+            // The Persian date-time is returned in the same format as the submitted value.
+            // Its embedded time takes precedence over default or separately rendered times.
+            if (embeddedTime) time.value = embeddedTime;
+            else if (!time.value) time.value = timePart(saved);
             time.addEventListener('input', () => normalizeTimeInput(time));
             time.addEventListener('blur', () => {
                 const value = ascii(time.value);
