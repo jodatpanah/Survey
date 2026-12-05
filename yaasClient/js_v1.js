@@ -461,7 +461,7 @@ var zoomSvg = `
 
 $(document).ready(function () {
     const otpInputs = document.querySelectorAll('.otp-input'); // کلاس inputهای OTP رو بذار
-    otpInputs[0].addEventListener('paste', function (e) {
+    otpInputs[0]?.addEventListener('paste', function (e) {
         e.preventDefault();
         const pastedData = e.clipboardData.getData('text').trim();
         const digits = pastedData.replace(/\D/g, ''); // فقط عدد
