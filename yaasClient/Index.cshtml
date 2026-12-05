@@ -25,16 +25,11 @@
         ?? Model.GetType().GetProperty("MaxExamViews")?.GetValue(Model)
         ?? ViewData["MaxExamViews"];
     var maxExamViews = System.Convert.ToString(rawMaxExamViews, System.Globalization.CultureInfo.InvariantCulture);
-    // The total must describe answerable questions in the package, not estimated progress.
-    object rawQuestionCount = null;
-    foreach (var countProperty in new[] { "TotalQuestionCount", "QuestionCount", "VoteQuestionCount", "QuestionsCount", "TotalQuestions" })
-    {
-        rawQuestionCount = ViewData[countProperty]
-            ?? packageData?.GetType().GetProperty(countProperty)?.GetValue(packageData)
-            ?? Model.GetType().GetProperty(countProperty)?.GetValue(Model);
-        if (rawQuestionCount != null) { break; }
-    }
-    var examQuestionCount = System.Convert.ToString(rawQuestionCount, System.Globalization.CultureInfo.InvariantCulture);
+    // QuestionCount is provided by the backend.
+    var rawQuestionCount = packageData?.GetType().GetProperty("QuestionCount")?.GetValue(packageData)
+        ?? Model.GetType().GetProperty("QuestionCount")?.GetValue(Model)
+        ?? ViewData["QuestionCount"];
+    var questionCount = System.Convert.ToString(rawQuestionCount, System.Globalization.CultureInfo.InvariantCulture);
     var formName = packageTypeCode == 2 ? "آزمون" : packageTypeCode == 3 ? "فرم" : "نظرسنجی";
     var startText = packageTypeCode == 2 ? "شروع آزمون" : packageTypeCode == 3 ? "تکمیل فرم" : "شروع نظرسنجی";
     var submitText = packageTypeCode == 2 ? "پایان آزمون" : packageTypeCode == 3 ? "ثبت اطلاعات" : "ثبت نظرسنجی";
@@ -48,7 +43,7 @@
 <input type="hidden" id="PackageType" value="@packageTypeCode" />
 <input type="hidden" id="TimeLimitInMinutes" value="@timeLimit" />
 <input type="hidden" id="MaxExamViews" value="@maxExamViews" />
-<input type="hidden" id="ExamQuestionCount" value="@examQuestionCount" />
+<input type="hidden" id="QuestionCount" value="@questionCount" />
 
 
 <div class="DesktopBox">
