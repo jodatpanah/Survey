@@ -405,3 +405,25 @@
     outline: 2px solid var(--bs-primary, #633e83);
     outline-offset: 2px;
 }
+
+/* Jalali date and minute-precision time on the same row. */
+.vp-schedule-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(6.7rem, 0.48fr);
+    gap: .5rem;
+    align-items: stretch;
+}
+.vp-schedule-field > * {
+    min-width: 0;
+}
+.vp-schedule-time {
+    min-width: 0;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    padding-inline: .5rem;
+}
+@media (max-width: 340px) {
+    .vp-schedule-field {
+        grid-template-columns: 1fr;
+    }
+}

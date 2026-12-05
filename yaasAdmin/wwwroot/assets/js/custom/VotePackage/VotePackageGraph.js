@@ -1,3 +1,69 @@
+// Keep the Jalali date picker and the minute-precision time input separate in the UI.
+window.vpPackageSchedule = (function () {
+    const fields = ['Start', 'Expire'];
+    function ascii(value) {
+        return String(value ?? '').replace(/[۰-۹]/g, c => String(c.charCodeAt(0) - 1776))
+            .replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632)).trim();
+    }
+    function datePart(value) {
+        const match = ascii(value).match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})(?=$|[\sT])/);
+        if (!match) return '';
+        const [, year, month, day] = match;
+        if (+month < 1 || +month > 12 || +day < 1 || +day > 31) return '';
+        return year + '/' + month.padStart(2, '0') + '/' + day.padStart(2, '0');
+    }
+    function timePart(value) {
+        const match = ascii(value).match(/(?:^|[\sT])(\d{1,2}):(\d{2})(?::\d{2})?(?:\s*(AM|PM))?/i);
+        if (!match) return '';
+        let hour = Number(match[1]);
+        const minute = Number(match[2]);
+        if (match[3]) {
+            if (hour < 1 || hour > 12) return '';
+            hour = hour % 12 + (match[3].toUpperCase() === 'PM' ? 12 : 0);
+        }
+        return hour <= 23 && minute <= 59 ? String(hour).padStart(2, '0') + ':' + match[2] : '';
+    }
+    function initialize() {
+        fields.forEach(prefix => {
+            const date = document.getElementById(prefix + 'DateTimePersian');
+            const time = document.getElementById(prefix + 'Time');
+            if (!date || !time) return;
+            const saved = document.getElementById(prefix + 'DateTime')?.value;
+            const embeddedTime = timePart(date.value);
+            // Prefer a typed server-rendered time; otherwise restore the time in the saved strings.
+            if (embeddedTime && !saved) time.value = embeddedTime;
+            if (!time.value) time.value = embeddedTime || timePart(saved);
+            const normalizedDate = datePart(date.value);
+            if (normalizedDate) date.value = normalizedDate;
+        });
+    }
+    function combined(prefix) {
+        const date = datePart(document.getElementById(prefix + 'DateTimePersian')?.value);
+        const time = document.getElementById(prefix + 'Time')?.value;
+        return date && /^([01]\d|2[0-3]):[0-5]\d$/.test(time || '') ? date + ' ' + time : '';
+    }
+    function values() {
+        const start = combined('Start');
+        const expire = combined('Expire');
+        return { StartDateTimePersian: start, ExpireDateTimePersian: expire,
+            StartDateTime: start, ExpireDateTime: expire };
+    }
+    function validate() {
+        const start = combined('Start');
+        const expire = combined('Expire');
+        if (!start || !expire || expire <= start) {
+            Swal.fire({
+                text: !start || !expire ? 'تاریخ و ساعت آغاز و پایان فرم را کامل وارد کنید.'
+                    : 'تاریخ و ساعت پایان باید بعد از تاریخ و ساعت آغاز باشد.',
+                icon: 'warning'
+            });
+            return false;
+        }
+        return true;
+    }
+    return { initialize, values, validate };
+})();
+
 window.createVotePackageDesigner = function () {
     const picker = document.getElementById('vote-package-purpose');
     const pickerHost = document.getElementById('vp-purpose-host');
@@ -31,6 +97,7 @@ window.createVotePackageDesigner = function () {
     const options = picker ? Array.from(picker.querySelectorAll('input[name="PackageType"]')) : [];
     const savedCode = Number(source.dataset.packageType);
     let packageType = Object.prototype.hasOwnProperty.call(types, savedCode) ? savedCode : null;
+    window.vpPackageSchedule.initialize();
     let savedSettings = settings();
     // Existing exams with the legacy flag require a settings save to reset it.
     if (readOnlyPurpose && isExam()) {
@@ -63,7 +130,7 @@ window.createVotePackageDesigner = function () {
                 TimeLimitInMinutes: limitValue(duration, durationLimited)
             }
             : { MaxParticipations: registrations.value };
-        return { PackageType: packageType, HasNegativeMarking: false, ...limits };
+        return { PackageType: packageType, HasNegativeMarking: false, ...limits, ...window.vpPackageSchedule.values() };
     }
 
     function hasUnsavedSettings() {
@@ -82,6 +149,7 @@ window.createVotePackageDesigner = function () {
             }
             return false;
         }
+        if (!window.vpPackageSchedule.validate()) return false;
         if (!isExam()) return registrations.reportValidity();
         return examLimits.every(({ input, toggle }) => !toggle.checked
             || input.reportValidity());

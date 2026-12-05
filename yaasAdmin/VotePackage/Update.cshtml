@@ -17,6 +17,11 @@
     var examDuration = ViewData["TimeLimitInMinutes"] ?? modelType?.GetProperty("TimeLimitInMinutes")?.GetValue(Model);
     var hasEntryLimit = int.TryParse(System.Convert.ToString(examEntries), out var entryCount) && entryCount > 0;
     var hasDurationLimit = int.TryParse(System.Convert.ToString(examDuration), out var durationMinutes) && durationMinutes > 0;
+    System.Func<object, string> savedTime = value =>
+        value is System.DateTime date ? date.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture) :
+        value is System.DateTimeOffset offset ? offset.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture) : "";
+    var savedStartTime = savedTime(Model.StartDateTime);
+    var savedExpireTime = savedTime(Model.ExpireDateTime);
 }
 <div class="mb-5" id="setFormDetails" data-vp-purpose-readonly
      data-package-type="@packageTypeCode" data-negative-marking="@savedNegativeMarking" hidden>
@@ -222,12 +227,16 @@
                                                 <span class="px-2"> تاریخ آغاز  </span>
                                                 <i class="fas fa-exclamation-circle ms-1 fs-7" data-bs-toggle="tooltip" title="تاریخ آغاز نمی تواند قبل از امروز باشد  "></i>
                                             </label>
-                                            <div class="position-relative align-items-center">
-                                                <span class="svg-icon svg-icon-2 position-absolute mx-4 my-3 z-index-3">
-                                                    <img src="assets/media/icons/duotune/general/gen014.svg" class="opacity-50 mx-n1 my-n1 m--3" />
-                                                </span>
-                                                <input class="form-control form-control-solid  ps-12 cursor-pointer" type="text" name="StartDateTimePersian" id="StartDateTimePersian" placeholder=" زمان آغاز" value="@Model.StartDateTimePersian" data-jdp-only-date data-jdp readonly required />
-                                                <input class="form-control form-control-solid  ps-12" type="hidden" name="StartDateTime" id="StartDateTime" placeholder="تاریخ آغاز فرم نظرسنجی را انتخاب نمایید" value="@Model.StartDateTime" />
+                                            <div class="vp-schedule-field">
+                                                <div class="position-relative align-items-center">
+                                                    <span class="svg-icon svg-icon-2 position-absolute mx-4 my-3 z-index-3">
+                                                        <img src="assets/media/icons/duotune/general/gen014.svg" class="opacity-50 mx-n1 my-n1 m--3" />
+                                                    </span>
+                                                    <input class="form-control form-control-solid  ps-12 cursor-pointer" type="text" name="StartDateTimePersian" id="StartDateTimePersian" placeholder=" زمان آغاز" value="@Model.StartDateTimePersian" data-jdp-only-date data-jdp readonly required />
+                                                    <input class="form-control form-control-solid  ps-12" type="hidden" name="StartDateTime" id="StartDateTime" placeholder="تاریخ آغاز فرم نظرسنجی را انتخاب نمایید" value="@Model.StartDateTime" />
+                                                </div>
+                                                <input type="time" class="form-control form-control-solid vp-schedule-time" id="StartTime"
+                                                       name="StartTime" value="@savedStartTime" step="60" dir="ltr" aria-label="ساعت آغاز" required />
                                             </div>
                                         </div>
                                         <div class="col-md-6 mb-8  fv-row">
@@ -235,12 +244,16 @@
                                                 <span class="px-2"> زمان پایان  </span>
                                                 <i class="fas fa-exclamation-circle ms-1 fs-7" data-bs-toggle="tooltip" title="تاریخ پایان نمی تواند قبل آغاز باشد"></i>
                                             </label>
-                                            <div class="position-relative align-items-center">
-                                                <span class="svg-icon svg-icon-2 position-absolute mx-4 my-3 z-index-3">
-                                                    <img src="assets/media/icons/duotune/general/gen014.svg" class="opacity-50 mx-n1 my-n1 m--3" />
-                                                </span>
-                                                <input class="form-control form-control-solid ps-12 cursor-pointer" type="text" name="ExpireDateTimePersian" id="ExpireDateTimePersian" placeholder="زمان پایان" value="@Model.ExpireDateTimePersian" data-jdp-only-date data-jdp readonly required />
-                                                <input class="form-control form-control-solid ps-12" type="hidden" name="ExpireDateTime" id="ExpireDateTime" placeholder="زمان پایان" value="@Model.ExpireDateTime" />
+                                            <div class="vp-schedule-field">
+                                                <div class="position-relative align-items-center">
+                                                    <span class="svg-icon svg-icon-2 position-absolute mx-4 my-3 z-index-3">
+                                                        <img src="assets/media/icons/duotune/general/gen014.svg" class="opacity-50 mx-n1 my-n1 m--3" />
+                                                    </span>
+                                                    <input class="form-control form-control-solid ps-12 cursor-pointer" type="text" name="ExpireDateTimePersian" id="ExpireDateTimePersian" placeholder="زمان پایان" value="@Model.ExpireDateTimePersian" data-jdp-only-date data-jdp readonly required />
+                                                    <input class="form-control form-control-solid ps-12" type="hidden" name="ExpireDateTime" id="ExpireDateTime" placeholder="زمان پایان" value="@Model.ExpireDateTime" />
+                                                </div>
+                                                <input type="time" class="form-control form-control-solid vp-schedule-time" id="ExpireTime"
+                                                       name="ExpireTime" value="@savedExpireTime" step="60" dir="ltr" aria-label="ساعت پایان" required />
                                             </div>
                                         </div>
                                     </div>
@@ -640,12 +653,12 @@
                                                                                 <button type="button" class="btn btn-light px-2 js-vote-package-weight-step"
                                                                                         data-weight-step="-1" aria-label="کاهش وزن سوال">−</button>
                                                                                 <input type="number" class="form-control form-control-solid text-center px-1"
-                                                                                       id="weightOfQuestion" name="weightOfQuestion" value="0" min="-10" max="10" step="1"
+                                                                                       id="weightOfQuestion" name="weightOfQuestion" value="0" min="-10" max="10" step="0.5" inputmode="decimal"
                                                                                        aria-describedby="vp-question-weight-help" required />
                                                                                 <button type="button" class="btn btn-light px-2 js-vote-package-weight-step"
                                                                                         data-weight-step="1" aria-label="افزایش وزن سوال">+</button>
                                                                             </div>
-                                                                            <div class="form-text text-muted mt-2" id="vp-question-weight-help">عدد صحیح از منفی ۱۰ تا مثبت ۱۰</div>
+                                                                            <div class="form-text text-muted mt-2" id="vp-question-weight-help">از منفی ۱۰ تا مثبت ۱۰، با گام نیم‌واحدی</div>
                                                                         </div>
                                                                         <div class="separator separator-dashed m-8"></div>
                                                                         <label class="d-flex flex-stack mb-4 cursor-pointer px-2">

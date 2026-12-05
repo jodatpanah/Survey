@@ -229,30 +229,24 @@ $(document).ready(function () {
         } else {
             input.stepDown();
         }
-        input.dataset.lastIntegerWeight = input.value;
         updateVotePackageQuestionWeightValidity(input);
     });
 
     $(document).on('beforeinput', '#weightOfQuestion', function (event) {
         const data = event.originalEvent?.data;
-        if (data && !/^-?[\d۰-۹٠-٩]*$/.test(data)) {
+        if (data && !/^[\d۰-۹٠-٩.\-]+$/.test(data)) {
             event.preventDefault();
         }
     });
 
     $(document).on('paste', '#weightOfQuestion', function (event) {
         const value = event.originalEvent?.clipboardData?.getData('text');
-        if (value && !/^-?[\d۰-۹٠-٩]+$/.test(value.trim())) {
+        if (value && !/^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(value.trim())) {
             event.preventDefault();
         }
     });
 
     $(document).on('input', '#weightOfQuestion', function () {
-        if (this.value && !/^-?\d+$/.test(this.value)) {
-            this.value = this.dataset.lastIntegerWeight ?? '';
-        } else if (!this.validity.badInput) {
-            this.dataset.lastIntegerWeight = this.value;
-        }
         updateVotePackageQuestionWeightValidity(this);
     });
     function appendOptions(data, searchTerm, pageNumber) {
@@ -1843,10 +1837,7 @@ function updateVotePackage() {
             'Title': $("#Title").val(),
             'WelcomePackageTitleId': $("#WelcomePackageTitleId").select2('data')[0].id,
             'GoodbyePackageTitleId': $("#GoodbyePackageTitleId").select2('data')[0].id,
-            'StartDateTimePersian': $("#StartDateTimePersian").val(),
-            'StartDateTime': $("#StartDateTimePersian").val(),
-            'ExpireDateTimePersian': $("#ExpireDateTimePersian").val(),
-            'ExpireDateTime': $("#ExpireDateTimePersian").val(),
+            ...window.vpPackageSchedule.values(),
             'IsActive': $("#IsActive").val(),
             'IsDefault': $("#IsDefault").val(),
             'IsLoginMandatory': $("#IsLoginMandatory").val(),
@@ -2986,7 +2977,8 @@ function updateVotePackageQuestionWeightValidity(input) {
 function getVotePackageQuestionWeight() {
     const input = document.getElementById('weightOfQuestion');
     updateVotePackageQuestionWeightValidity(input);
-    return /^-?\d+$/.test(input.value) && input.validity.valid
+    return /^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(input.value)
+        && Number.isInteger(input.valueAsNumber * 2) && input.validity.valid
         ? input.valueAsNumber
         : null;
 }
@@ -2995,7 +2987,6 @@ function resetVotePackageQuestionWeight() {
     selectedVotePackageQuestion = null;
     const input = document.getElementById('weightOfQuestion');
     input.value = input.defaultValue;
-    input.dataset.lastIntegerWeight = input.value;
     input.setCustomValidity('');
 }
 
@@ -4112,7 +4103,7 @@ AcceptQuetionToPackage.addEventListener(
                         text:
                             document.getElementById('weightOfQuestion').validity.customError
                                 ? document.getElementById('weightOfQuestion').validationMessage
-                                : "وزن سوال باید یک عدد صحیح از منفی ۱۰ تا مثبت ۱۰ باشد.",
+                                : "وزن سوال باید بین منفی ۱۰ و مثبت ۱۰ و مضربی از ۰٫۵ باشد.",
 
                         icon:
                             "warning",
