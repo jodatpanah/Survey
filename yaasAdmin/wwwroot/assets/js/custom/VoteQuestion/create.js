@@ -8,7 +8,7 @@ function hasChoiceContent(row) {
 function getChoiceWeight(row) {
     if (!examScoring) return row.querySelector('.Weight').valueAsNumber;
     if (row.querySelector('.js-exam-correct-option').checked) return 1;
-    return examScoring === 'negative' ? -1 : 0;
+    return 0;
 }
 
 function fillOptionPriorities() {

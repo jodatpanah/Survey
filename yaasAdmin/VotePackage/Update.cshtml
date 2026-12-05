@@ -15,6 +15,8 @@
     var savedNegativeMarking = ViewData["HasNegativeMarking"] ?? modelType?.GetProperty("HasNegativeMarking")?.GetValue(Model);
     var examEntries = ViewData["MaxExamEntries"] ?? modelType?.GetProperty("MaxExamEntries")?.GetValue(Model) ?? 1;
     var examDuration = ViewData["TimeLimitInMinutes"] ?? modelType?.GetProperty("TimeLimitInMinutes")?.GetValue(Model);
+    var hasEntryLimit = int.TryParse(System.Convert.ToString(examEntries), out var entryCount) && entryCount > 0;
+    var hasDurationLimit = int.TryParse(System.Convert.ToString(examDuration), out var durationMinutes) && durationMinutes > 0;
 }
 <div class="mb-5" id="setFormDetails" data-vp-purpose-readonly
      data-package-type="@packageTypeCode" data-negative-marking="@savedNegativeMarking" hidden>
@@ -143,21 +145,46 @@
                                                min="0" max="100" step="1" />
                                     </div>
                                     <div class="col-md-6 fv-row" data-vp-exam-only hidden>
-                                        <label for="MaxExamEntries" class="form-label required fw-bold">تعداد دفعات مجاز ورود به آزمون</label>
-                                        <input type="number" id="MaxExamEntries" name="MaxExamEntries" value="@examEntries"
-                                               class="form-control form-control-solid" min="1" max="100" step="1" required />
+                                        <div class="vp-limit-card">
+                                            <div class="vp-limit-heading">
+                                                <label class="form-label fw-bold mb-0" for="MaxExamEntries-limited">تعداد دفعات ورود به آزمون</label>
+                                                <div class="form-check form-switch mb-0">
+                                                    <input class="form-check-input" type="checkbox" id="MaxExamEntries-limited" checked="@hasEntryLimit"
+                                                           aria-controls="MaxExamEntries-value" />
+                                                    <label class="form-check-label" for="MaxExamEntries-limited">محدودیت دارد</label>
+                                                </div>
+                                            </div>
+                                            <div id="MaxExamEntries-value" data-vp-limit-value hidden="@(!hasEntryLimit)">
+                                                <label for="MaxExamEntries" class="form-label required">تعداد دفعات مجاز ورود</label>
+                                                <div class="input-group">
+                                                    <input type="number" id="MaxExamEntries" name="MaxExamEntries" value="@(hasEntryLimit ? entryCount : (int?)null)"
+                                                           class="form-control form-control-solid" min="1" max="100" step="1" required="@hasEntryLimit" disabled="@(!hasEntryLimit)" />
+                                                    <span class="input-group-text">مرتبه</span>
+                                                </div>
+                                            </div>
+                                            <span class="vp-limit-unlimited" data-vp-limit-unlimited hidden="@hasEntryLimit">بدون محدودیت</span>
+                                        </div>
                                     </div>
                                     <div class="col-md-6 fv-row" data-vp-exam-only hidden>
-                                        <label for="TimeLimitInMinutes" class="form-label required fw-bold">مدت آزمون (دقیقه)</label>
-                                        <input type="number" id="TimeLimitInMinutes" name="TimeLimitInMinutes" value="@examDuration"
-                                               class="form-control form-control-solid" min="1" step="1" required />
-                                    </div>
-                                    <div class="col-md-6 vp-exam-settings" data-vp-exam-only hidden>
-                                        <div class="form-check">
-                                            <input type="checkbox" class="form-check-input" id="vp-negative-marking" aria-describedby="vp-scoring-hint" />
-                                            <label class="form-check-label fw-bold" for="vp-negative-marking">آزمون نمره منفی دارد</label>
+                                        <div class="vp-limit-card">
+                                            <div class="vp-limit-heading">
+                                                <label class="form-label fw-bold mb-0" for="TimeLimitInMinutes-limited">مدت آزمون</label>
+                                                <div class="form-check form-switch mb-0">
+                                                    <input class="form-check-input" type="checkbox" id="TimeLimitInMinutes-limited" checked="@hasDurationLimit"
+                                                           aria-controls="TimeLimitInMinutes-value" />
+                                                    <label class="form-check-label" for="TimeLimitInMinutes-limited">محدودیت دارد</label>
+                                                </div>
+                                            </div>
+                                            <div id="TimeLimitInMinutes-value" data-vp-limit-value hidden="@(!hasDurationLimit)">
+                                                <label for="TimeLimitInMinutes" class="form-label required">مدت مجاز آزمون</label>
+                                                <div class="input-group">
+                                                    <input type="number" id="TimeLimitInMinutes" name="TimeLimitInMinutes" value="@(hasDurationLimit ? durationMinutes : (int?)null)"
+                                                           class="form-control form-control-solid" min="1" max="2147483647" step="1" required="@hasDurationLimit" disabled="@(!hasDurationLimit)" />
+                                                    <span class="input-group-text">دقیقه</span>
+                                                </div>
+                                            </div>
+                                            <span class="vp-limit-unlimited" data-vp-limit-unlimited hidden="@hasDurationLimit">بدون محدودیت</span>
                                         </div>
-                                        <p id="vp-scoring-hint" class="form-text">در ساخت سؤال آزمون، پاسخ درست ۱ امتیاز دارد. پاسخ غلط ۰ امتیاز دارد و با نمره منفی ۱ امتیاز کم می‌کند.</p>
                                     </div>
                                     @*  <div class="col-xs-12 col-md-6 fv-row fv-plugins-icon-container">
                                         <label for="WeightOfForm" class="fs-6 fw-bold mb-1">

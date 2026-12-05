@@ -1,7 +1,7 @@
 @model Survey.FrameWork.common.VoteQuestion.CreateVoteQuestionCommand
 @{
     var scoringMode = Context.Request.Query["examScoring"].ToString();
-    var isExamQuestion = scoringMode == "standard" || scoringMode == "negative";
+    var isExamQuestion = scoringMode == "standard" || scoringMode == "negative"; // Legacy links also use standard scoring.
 }
 
 <link rel="stylesheet" href="~/assets/css/question-editor.css" asp-append-version="true" />
@@ -11,7 +11,7 @@
         <h1 id="question-editor-title">ایجاد سوال</h1>
     </header>
 
-    <form asp-action="Create" asp-controller="VoteQuestion" id="kt_add_Question_form" class="form question-editor-form" data-exam-scoring="@(isExamQuestion ? scoringMode : null)">
+    <form asp-action="Create" asp-controller="VoteQuestion" id="kt_add_Question_form" class="form question-editor-form" data-exam-scoring="@(isExamQuestion ? "standard" : null)">
         @Html.AntiForgeryToken()
 
         <div class="question-editor-overview">

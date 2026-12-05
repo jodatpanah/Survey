@@ -9,11 +9,18 @@ window.createVotePackageDesigner = function () {
     const registrations = document.getElementById('MaxParticipations');
     const entries = document.getElementById('MaxExamEntries');
     const duration = document.getElementById('TimeLimitInMinutes');
-    const negative = document.getElementById('vp-negative-marking');
+    const entriesLimited = document.getElementById('MaxExamEntries-limited');
+    const durationLimited = document.getElementById('TimeLimitInMinutes-limited');
+    const examLimits = [
+        { input: entries, toggle: entriesLimited },
+        { input: duration, toggle: durationLimited }
+    ];
+    const examSettingsReadOnly = readOnlyPurpose
+        && document.getElementById('HasPackageBeenUsed')?.value?.toLowerCase() === 'true';
     const route = document.getElementById('vp-question-route');
     const createQuestionLink = document.querySelector('[data-vp-create-question]');
     const changePurposeButton = document.getElementById('vp-change-purpose');
-    if (!registrations || !entries || !duration || !negative || !route || !createQuestionLink
+    if (!registrations || !entries || !duration || !entriesLimited || !durationLimited || !route || !createQuestionLink
         || (!readOnlyPurpose && (!continueButton || !cancelButton || !changePurposeButton))) {
         return undefined;
     }
@@ -27,18 +34,39 @@ window.createVotePackageDesigner = function () {
     const savedCode = Number(source.dataset.packageType);
     let packageType = Object.prototype.hasOwnProperty.call(types, savedCode) ? savedCode : null;
     let startQuestionId;
-    negative.checked = (source.dataset.negativeMarking || '').toLowerCase() === 'true';
     let savedSettings = settings();
+    // Existing exams with the legacy flag require a settings save to reset it.
+    if (readOnlyPurpose && isExam()) {
+        savedSettings.HasNegativeMarking = (source.dataset.negativeMarking || '').toLowerCase() === 'true';
+    }
 
     function isExam() {
         return packageType === 2;
     }
 
+    function limitValue(input, toggle) {
+        return toggle.checked ? input.valueAsNumber : 0;
+    }
+
+    function syncExamLimits() {
+        examLimits.forEach(({ input, toggle }) => {
+            const active = isExam() && toggle.checked;
+            toggle.disabled = !isExam() || examSettingsReadOnly;
+            input.disabled = !active || examSettingsReadOnly;
+            input.required = active && !examSettingsReadOnly;
+            input.closest('[data-vp-limit-value]').hidden = !active;
+            toggle.closest('.vp-limit-card').querySelector('[data-vp-limit-unlimited]').hidden = active;
+        });
+    }
+
     function settings() {
         const limits = isExam()
-            ? { MaxExamEntries: entries.value, TimeLimitInMinutes: duration.valueAsNumber || null }
+            ? {
+                MaxExamEntries: limitValue(entries, entriesLimited),
+                TimeLimitInMinutes: limitValue(duration, durationLimited)
+            }
             : { MaxParticipations: registrations.value };
-        return { PackageType: packageType, HasNegativeMarking: isExam() && negative.checked, ...limits };
+        return { PackageType: packageType, HasNegativeMarking: false, ...limits };
     }
 
     function hasUnsavedSettings() {
@@ -57,12 +85,14 @@ window.createVotePackageDesigner = function () {
             }
             return false;
         }
-        return isExam() ? entries.reportValidity() && duration.reportValidity() : registrations.reportValidity();
+        if (!isExam()) return registrations.reportValidity();
+        return examLimits.every(({ input, toggle }) => !toggle.checked
+            || (examSettingsReadOnly ? true : input.reportValidity()));
     }
 
     function syncQuestionLink() {
         const url = new URL(createQuestionLink.href, document.baseURI);
-        if (isExam()) url.searchParams.set('examScoring', negative.checked ? 'negative' : 'standard');
+        if (isExam()) url.searchParams.set('examScoring', 'standard');
         else url.searchParams.delete('examScoring');
         createQuestionLink.href = url.href;
     }
@@ -93,7 +123,7 @@ window.createVotePackageDesigner = function () {
         });
         registrations.closest('[data-vp-registration-only]').hidden = exam;
         registrations.disabled = exam;
-        entries.disabled = duration.disabled = !exam;
+        syncExamLimits();
         const purposeError = wizard.querySelector('[data-vp-purpose-error]');
         if (purposeError) purposeError.hidden = !!type;
         document.querySelector('[data-vp-title]').textContent = type?.title ?? (readOnlyPurpose ? 'فرم (نوع نامشخص)' : 'فرم');
@@ -178,8 +208,7 @@ window.createVotePackageDesigner = function () {
     function validateExamOptions(question, questionTypeId) {
         if (!isExam() || questionTypeId !== 1) return true;
         const weights = (question?.voteQuestionItemsList ?? []).map(item => Number(item.weight));
-        const wrongAnswerWeight = negative.checked ? -1 : 0;
-        if (weights.includes(1) && weights.every(weight => weight === 1 || weight === wrongAnswerWeight)) {
+        if (weights.includes(1) && weights.every(weight => weight === 1 || weight === 0)) {
             return true;
         }
         Swal.fire({
@@ -198,7 +227,8 @@ window.createVotePackageDesigner = function () {
         route.value = 'later';
     }
 
-    negative.addEventListener('change', syncQuestionLink);
+    examLimits.forEach(({ toggle }) => toggle.addEventListener('change', syncExamLimits));
+    syncExamLimits();
     if (readOnlyPurpose) {
         applyPurpose();
         wizard.hidden = false;

@@ -288,14 +288,51 @@
 #SurveyTypeList input:checked + .survey-card-body .survey-card-check { background: var(--vp-accent); }
 #SurveyTypeList input:checked + .survey-card-body i { opacity: 1; color: white; }
 #SurveyTypeList input:disabled + .survey-card-body { cursor: default; opacity: .65; }
-.vp-guide, .vp-exam-settings {
+.vp-guide {
     padding: .9rem 1rem;
     margin-block: .75rem;
     border-inline-start: 3px solid var(--vp-accent);
     border-radius: .65rem;
     background: var(--vp-surface);
 }
-.vp-guide p, .vp-exam-settings p { margin-bottom: .4rem; }
+.vp-guide p { margin-bottom: .4rem; }
+#setFormDetails .vp-limit-card {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    height: 100%;
+    padding: .85rem 1rem;
+    border: 1px solid var(--vp-line);
+    border-radius: .75rem;
+    background: var(--vp-surface);
+}
+#setFormDetails .vp-limit-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .5rem .85rem;
+}
+#setFormDetails .vp-limit-heading .form-switch {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: 0;
+    white-space: nowrap;
+}
+#setFormDetails .vp-limit-heading .form-check-input {
+    float: none;
+    margin: 0;
+    flex: 0 0 auto;
+}
+#setFormDetails .vp-limit-heading .form-check-input:checked {
+    background-color: var(--vp-accent);
+    border-color: var(--vp-accent);
+}
+#setFormDetails .vp-limit-unlimited {
+    color: var(--vp-muted);
+    font-size: .9rem;
+}
 #kt_stepper_example_clickable .vp-question-route { min-width: min(100%, 14rem); margin-inline-end: auto; }
 #setFormDetails[data-form-purpose="Exam"] .vp-option-weight { display: none; }
 #kt_modal_condition .modal-content { border-radius: 1rem; }

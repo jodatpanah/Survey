@@ -144,8 +144,11 @@ const clientExamTimer = (function () {
 
     function start() {
         if (clientPackageType() !== 2 || deadline !== null) return;
-        const duration = Number(document.getElementById('TimeLimitInMinutes')?.value);
-        if (!Number.isFinite(duration) || duration <= 0) {
+        const rawDuration = document.getElementById('TimeLimitInMinutes')?.value;
+        const duration = Number(rawDuration);
+        // The API uses an explicit zero for unlimited exam duration.
+        if (rawDuration?.trim() !== '' && rawDuration != null && duration === 0) return;
+        if (rawDuration == null || rawDuration.trim() === '' || !Number.isFinite(duration) || duration < 0) {
             showAlert('مدت زمان آزمون معتبر نیست.');
             return;
         }
