@@ -244,8 +244,8 @@
                                     </div>
 
                                 </div>
-                                <div class="mb-6 mt-2 row">
-                                    <div class="col-md-6 col-md-6 fv-row fv-plugins-icon-container">
+                                <div class="mb-6 mt-2 row vp-settings-fields">
+                                    <div class="col-12 fv-row fv-plugins-icon-container">
                                         <label for="Title" class="required fs-6 fw-bold mb-1">
                                             <span class="px-2"> عنوان  </span>
                                             <i class="fas fa-exclamation-circle ms-1 fs-7" data-bs-toggle="tooltip" title="حداکثر 200 کاراکتر می توانید وارد کنید"></i>
@@ -269,7 +269,7 @@
                                             </div>
                                             <div id="MaxExamEntries-value" data-vp-limit-value hidden="@(!hasEntryLimit)">
                                                 <label for="MaxExamEntries" class="form-label required">تعداد دفعات مجاز ورود</label>
-                                                <div class="input-group">
+                                                <div class="input-group vp-limit-input-group" dir="rtl">
                                                     <input type="number" id="MaxExamEntries" name="MaxExamEntries" value="@(hasEntryLimit ? entryCount : (int?)null)"
                                                            class="form-control form-control-solid" min="1" max="100" step="1" required="@hasEntryLimit" disabled="@(!hasEntryLimit)" />
                                                     <span class="input-group-text">مرتبه</span>
@@ -290,7 +290,7 @@
                                             </div>
                                             <div id="TimeLimitInMinutes-value" data-vp-limit-value hidden="@(!hasDurationLimit)">
                                                 <label for="TimeLimitInMinutes" class="form-label required">مدت مجاز آزمون</label>
-                                                <div class="input-group">
+                                                <div class="input-group vp-limit-input-group" dir="rtl">
                                                     <input type="number" id="TimeLimitInMinutes" name="TimeLimitInMinutes" value="@(hasDurationLimit ? durationMinutes : (int?)null)"
                                                            class="form-control form-control-solid" min="1" max="2147483647" step="1" required="@hasDurationLimit" disabled="@(!hasDurationLimit)" />
                                                     <span class="input-group-text">دقیقه</span>
