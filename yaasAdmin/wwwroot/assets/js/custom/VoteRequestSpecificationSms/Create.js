@@ -202,6 +202,7 @@ var validator = FormValidation.formValidation(
             Title: { validators: { notEmpty: { message: "لطفا  عنوان را وارد نمایید." } } },
             Content: { validators: { notEmpty: { message: 'لطفا  متن پیامک را وارد نمایید.' } } },
             PersianDateTime: { validators: { notEmpty: { message: "لطفا تاریخ را وارد نمایید." } } },
+            SmsSendTime: { validators: { notEmpty: { message: "لطفا ساعت و دقیقه ارسال را وارد نمایید." } } },
             VotePackageId: { validators: { notEmpty: { message: "لطفا یک فرم نظرسنجی انتخاب  نمایید." } } },
 
         },
@@ -249,6 +250,8 @@ submitButton?.addEventListener('click', function (e) {
         validator.validate().then(function (status) {
 
             if (status == 'Valid') {
+                const timeInput = form.querySelector("#SmsSendTime");
+                if (!timeInput || !timeInput.reportValidity()) return;
 
                 submitButton.setAttribute('data-kt-indicator', 'on');
                 submitButton.disabled = true;
@@ -259,6 +262,11 @@ submitButton?.addEventListener('click', function (e) {
 
                     a = document.querySelector("#kt_modal_add_form");
                     const dataForm = new FormData(document.getElementById("kt_modal_add_form"));
+                    const sendDate = String(dataForm.get("PersianDateTime") || "").trim();
+                    const sendTime = String(dataForm.get("SmsSendTime") || "").trim();
+                    if (!sendDate || !/^([01]\d|2[0-3]):[0-5]\d$/.test(sendTime)) return;
+                    dataForm.set("PersianDateTime", `${sendDate} ${sendTime}`);
+                    dataForm.delete("SmsSendTime");
                     var input = document.getElementById("formFile");
                     const file = input.files[0];
                     dataForm.append('formFile', file);

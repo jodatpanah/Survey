@@ -726,6 +726,7 @@ function LoadModal(clickedId) {
                         Title: { validators: { notEmpty: { message: "لطفا  عنوان را وارد نمایید." } } },
                         Content: { validators: { notEmpty: { message: 'لطفا  متن پیامک را وارد نمایید.' } } },
                         PersianDateTime: { validators: { notEmpty: { message: "لطفا تاریخ را وارد نمایید." } } },
+                        SmsSendTime: { validators: { notEmpty: { message: "لطفا ساعت و دقیقه ارسال را وارد نمایید." } } },
                         VotePackageId: { validators: { notEmpty: { message: "لطفا یک فرم نظرسنجی انتخاب  نمایید." } } },
 
                     },

@@ -81,11 +81,18 @@ function Edit(e) {
 
     e.preventDefault();
     a = document.querySelector("#kt_modal_add_form");
-    const dataForm = $("#kt_modal_add_form").serializeArray();
-    var sDate = document.getElementById('PersianDateTime1').value;
-    var nowDate = document.getElementById('NowPersianDateTime').value;
+    const timeInput = document.querySelector("#kt_modal_add_form #SmsSendTime");
+    if (!timeInput || !timeInput.reportValidity()) return;
+    const dataForm = $("#kt_modal_add_form").serializeArray().filter(item => item.name !== "SmsSendTime");
+    var sDate = document.getElementById('PersianDateTime1').value.split(/[ T]/)[0];
+    var nowDate = document.getElementById('NowPersianDateTime').value.split(/[ T]/)[0];
     var persianDateTimeObj = dataForm.find(obj => obj.name === 'PersianDateTime');
-    var persianDateTime = persianDateTimeObj ? persianDateTimeObj.value : undefined;
+    var persianDateTime = persianDateTimeObj ? persianDateTimeObj.value.trim() : '';
+    if (persianDateTime && /^([01]\d|2[0-3]):[0-5]\d$/.test(timeInput.value)) {
+        persianDateTimeObj.value = `${persianDateTime} ${timeInput.value}`;
+    } else if (persianDateTime) {
+        return;
+    }
     var eTitle = $('#Title').val();
     if (eTitle === '') {
         $('#TitleHintText').remove();
