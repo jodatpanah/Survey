@@ -85,7 +85,73 @@ function clientEndQuestionRequest() {
     if (!clientQuestionRequests && clientExamTimer.isExpired()) clientFinishExpiredExam();
 }
 
+function clientExamNumber(id) {
+    const raw = document.getElementById(id)?.value;
+    if (raw == null || raw.trim() === '') return null;
+    const value = Number(raw);
+    return Number.isSafeInteger(value) && value >= 0 ? value : null;
+}
+
+function clientExamCountText(value) {
+    return value == null ? 'نامشخص' : toFarsiNumber(value);
+}
+
+function clientExamLimitText(value, unit) {
+    return value == null ? 'نامشخص' : value === 0 ? 'نامحدود' : toFarsiNumber(value) + ' ' + unit;
+}
+
+function clientRenderExamIntro() {
+    if (clientPackageType() !== 2) return;
+    $('[data-exam-total]').text(clientExamCountText(clientExamNumber('ExamQuestionCount')));
+    $('[data-exam-duration]').text(clientExamLimitText(clientExamNumber('TimeLimitInMinutes'), 'دقیقه'));
+    $('[data-exam-entries]').text(clientExamLimitText(clientExamNumber('MaxExamEntries'), 'مرتبه'));
+}
+
+function clientHasAnswerValue(value) {
+    return value != null && (typeof value !== 'string' || value.trim() !== '');
+}
+
+function clientHasRecordedAnswer(answer) {
+    return !!answer && (
+        clientHasAnswerValue(answer.ValueString) ||
+        clientHasAnswerValue(answer.ValueNumeric) ||
+        clientHasAnswerValue(answer.ValueDateTime) ||
+        clientHasAnswerValue(answer.ValueDateTimePersian) ||
+        clientHasAnswerValue(answer.DataSourceItemId) ||
+        (Array.isArray(answer.VoteAnswerDetailQuestionItem) &&
+            answer.VoteAnswerDetailQuestionItem.some(item => clientHasAnswerValue(item?.VoteQuestionItemId)))
+    );
+}
+
+// Count distinct main questions, not visits or repeated composition instances.
+// A composition is answered when at least one of its children has an answer.
+function clientRenderExamSummary() {
+    if (clientPackageType() !== 2) return;
+    const answeredIds = new Set();
+    allAnswerList.forEach(step => {
+        if (!step || step.isDisplayContent || Number(step.QuestionTypeId) === DISPLAY_CONTENT_TYPE_ID) return;
+        const id = getStepQuestionId(step);
+        if (!Number.isFinite(id) || id <= 0) return;
+        const answers = Array.isArray(step.VoteAnswerDetailDtos) ? step.VoteAnswerDetailDtos : [];
+        let answered = answers.some(clientHasRecordedAnswer);
+        if (Number(step.QuestionTypeId) === 13) {
+            answered = answered || answers.some(answer =>
+                (compositionQuestionFiles.get(getCompositionFileKey(id, answer.VotePackageDetailId, answer.RepeatIndex)) || []).length > 0);
+        } else if (step.IsFileQuestion || Number(step.QuestionTypeId) === FILE_UPLOAD_TYPE_ID) {
+            answered = (getFileQuestionFiles(id) || []).length > 0;
+        }
+        if (answered) answeredIds.add(id);
+    });
+    const answered = answeredIds.size;
+    const reportedTotal = clientExamNumber('ExamQuestionCount');
+    const total = reportedTotal != null && reportedTotal >= answered ? reportedTotal : null;
+    $('.exam-confirm-stats [data-exam-total]').text(clientExamCountText(total));
+    $('[data-exam-answered]').text(clientExamCountText(answered));
+    $('[data-exam-unanswered]').text(clientExamCountText(total == null ? null : total - answered));
+}
+
 function clientShowConfirmation() {
+    clientRenderExamSummary();
     $('#votePackageBox').addClass('d-none');
     $('.ConfirmTosentSurveyBox').removeClass('d-none');
     $('.DataBox').removeClass('height85').addClass('height350');
@@ -1825,6 +1891,7 @@ function editNumber() {
 }
 
 function forstarterVotepackage(statusMandatory) {
+    clientRenderExamIntro();
     if (statusMandatory == 'NoMandatory') {
         setTimeout(function () {
 

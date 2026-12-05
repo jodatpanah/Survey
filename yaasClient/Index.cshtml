@@ -21,6 +21,20 @@
         ?? Model.GetType().GetProperty("TimeLimitInMinutes")?.GetValue(Model)
         ?? ViewData["TimeLimitInMinutes"];
     var timeLimit = System.Convert.ToString(rawTimeLimit, System.Globalization.CultureInfo.InvariantCulture);
+    var rawMaxExamEntries = packageData?.GetType().GetProperty("MaxExamEntries")?.GetValue(packageData)
+        ?? Model.GetType().GetProperty("MaxExamEntries")?.GetValue(Model)
+        ?? ViewData["MaxExamEntries"];
+    var maxExamEntries = System.Convert.ToString(rawMaxExamEntries, System.Globalization.CultureInfo.InvariantCulture);
+    // The total must describe answerable questions in the package, not estimated progress.
+    object rawQuestionCount = null;
+    foreach (var countProperty in new[] { "TotalQuestionCount", "QuestionCount", "VoteQuestionCount", "QuestionsCount", "TotalQuestions" })
+    {
+        rawQuestionCount = ViewData[countProperty]
+            ?? packageData?.GetType().GetProperty(countProperty)?.GetValue(packageData)
+            ?? Model.GetType().GetProperty(countProperty)?.GetValue(Model);
+        if (rawQuestionCount != null) { break; }
+    }
+    var examQuestionCount = System.Convert.ToString(rawQuestionCount, System.Globalization.CultureInfo.InvariantCulture);
     var formName = packageTypeCode == 2 ? "آزمون" : packageTypeCode == 3 ? "فرم" : "نظرسنجی";
     var startText = packageTypeCode == 2 ? "شروع آزمون" : packageTypeCode == 3 ? "تکمیل فرم" : "شروع نظرسنجی";
     var submitText = packageTypeCode == 2 ? "پایان آزمون" : packageTypeCode == 3 ? "ثبت اطلاعات" : "ثبت نظرسنجی";
@@ -33,6 +47,8 @@
 <input type="hidden" id="vote-package-data" data-vote-package="@Html.Raw(escapedJson)" />
 <input type="hidden" id="PackageType" value="@packageTypeCode" />
 <input type="hidden" id="TimeLimitInMinutes" value="@timeLimit" />
+<input type="hidden" id="MaxExamEntries" value="@maxExamEntries" />
+<input type="hidden" id="ExamQuestionCount" value="@examQuestionCount" />
 
 
 <div class="DesktopBox">
@@ -554,7 +570,7 @@
 
                     @* starterVotepackage *@
                     @* starterVotepackage *@
-                    <div id="surveyWelcome" class="starterVotepackage HaveAnimation d-none">
+                    <div id="surveyWelcome" class="starterVotepackage HaveAnimation d-none @(packageTypeCode == 2 ? "exam-welcome" : "")">
 
                         <div class="survey-welcome-screen">
 
@@ -580,6 +596,27 @@
 
                                         <div class="wellcomeMsg lblText survey-welcome-message"></div>
                                     </div>
+
+                                    @if (packageTypeCode == 2)
+                                    {
+                                        <div class="exam-stat-grid exam-welcome-stats" aria-label="مشخصات آزمون">
+                                            <div class="exam-stat">
+                                                <svg class="exam-stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+                                                <span class="exam-stat-value" data-exam-total>—</span>
+                                                <span class="exam-stat-label">تعداد سوالات</span>
+                                            </div>
+                                            <div class="exam-stat">
+                                                <svg class="exam-stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                                                <span class="exam-stat-value" data-exam-duration>—</span>
+                                                <span class="exam-stat-label">مدت زمان آزمون</span>
+                                            </div>
+                                            <div class="exam-stat">
+                                                <svg class="exam-stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4h6v16h-6M3 12h12m-4-4 4 4-4 4"/></svg>
+                                                <span class="exam-stat-value" data-exam-entries>—</span>
+                                                <span class="exam-stat-label">دفعات مجاز ورود</span>
+                                            </div>
+                                        </div>
+                                    }
 
                                     <button type="button"
                                             class="survey-welcome-start-btn"
@@ -628,7 +665,6 @@
                                             <circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l3 2M9 2h6m4 3 2 2"></path>
                                         </svg>
                                         <div class="exam-timer-text">
-                                            <span class="exam-timer-label">زمان باقی‌مانده</span>
                                             <span class="exam-timer-value" dir="ltr">۰۰:۰۰</span>
                                         </div>
                                     </div>
@@ -785,7 +821,7 @@
 
                     @* ConfirmSurvey *@
                     @* ConfirmSurvey *@
-                    <div class="ConfirmTosentSurveyBox d-none">
+                    <div class="ConfirmTosentSurveyBox d-none @(packageTypeCode == 2 ? "exam-confirmation" : "")">
 
                         <div class="confirm-survey-screen">
 
@@ -809,7 +845,6 @@
                                             <circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l3 2M9 2h6m4 3 2 2"></path>
                                         </svg>
                                         <div class="exam-timer-text">
-                                            <span class="exam-timer-label">زمان باقی‌مانده</span>
                                             <span class="exam-timer-value" dir="ltr">۰۰:۰۰</span>
                                         </div>
                                     </div>
@@ -932,6 +967,24 @@
 
                                     </div>
 
+
+                                    @if (packageTypeCode == 2)
+                                    {
+                                        <div class="exam-stat-grid exam-confirm-stats" aria-label="وضعیت پاسخ‌های آزمون">
+                                            <div class="exam-stat">
+                                                <span class="exam-stat-value" data-exam-total>—</span>
+                                                <span class="exam-stat-label">تعداد سوالات</span>
+                                            </div>
+                                            <div class="exam-stat exam-stat-answered">
+                                                <span class="exam-stat-value" data-exam-answered>—</span>
+                                                <span class="exam-stat-label">پاسخ داده‌شده</span>
+                                            </div>
+                                            <div class="exam-stat exam-stat-unanswered">
+                                                <span class="exam-stat-value" data-exam-unanswered>—</span>
+                                                <span class="exam-stat-label">بدون پاسخ</span>
+                                            </div>
+                                        </div>
+                                    }
 
                                     <!-- Note -->
                                     <div class="exam-timer-expired-message" data-exam-expired-message hidden role="alert">زمان آزمون به پایان رسیده است. برای ثبت پاسخ‌هایی که تا این لحظه تکمیل کرده‌اید، دکمه پایان آزمون را انتخاب کنید.</div>
