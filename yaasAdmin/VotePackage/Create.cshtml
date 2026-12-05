@@ -373,8 +373,8 @@
                                                     </span>
                                                     <input class="form-control form-control-solid ps-12 cursor-pointer" type="text" asp-for="StartDateTimePersian" placeholder="تاریخ آغاز فرم نظرسنجی را انتخاب نمایید" data-jdp data-jdp-min-date="today" readonly required data-jdp-only-date />
                                                 </div>
-                                                <input type="time" class="form-control form-control-solid vp-schedule-time" id="StartTime"
-                                                       name="StartTime" value="00:00" step="60" dir="ltr" aria-label="ساعت آغاز" required />
+                                                <input type="text" class="form-control form-control-solid vp-schedule-time text-center" id="StartTime"
+                                                       name="StartTime" value="00:00" inputmode="numeric" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" placeholder="HH:mm" autocomplete="off" dir="ltr" aria-label="ساعت آغاز (۲۴ ساعته)" required />
                                             </div>
                                         </div>
 
@@ -397,8 +397,8 @@
                                                     </span>
                                                     <input class="form-control form-control-solid ps-12 cursor-pointer" type="text" asp-for="ExpireDateTimePersian" placeholder="تاریخ پایان فرم نظرسجی را وارد نمایید" value="" readonly required data-jdp-only-date data-jdp />
                                                 </div>
-                                                <input type="time" class="form-control form-control-solid vp-schedule-time" id="ExpireTime"
-                                                       name="ExpireTime" value="23:59" step="60" dir="ltr" aria-label="ساعت پایان" required />
+                                                <input type="text" class="form-control form-control-solid vp-schedule-time text-center" id="ExpireTime"
+                                                       name="ExpireTime" value="23:59" inputmode="numeric" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" placeholder="HH:mm" autocomplete="off" dir="ltr" aria-label="ساعت پایان (۲۴ ساعته)" required />
                                             </div>
                                         </div>
                                     </div>

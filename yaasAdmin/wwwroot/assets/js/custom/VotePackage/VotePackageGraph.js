@@ -23,6 +23,13 @@ window.vpPackageSchedule = (function () {
         }
         return hour <= 23 && minute <= 59 ? String(hour).padStart(2, '0') + ':' + match[2] : '';
     }
+    // A native time control can display AM/PM according to the browser locale.
+    // Use a locale-independent HH:mm text control instead.
+    function normalizeTimeInput(input) {
+        const digits = ascii(input.value).replace(/[^0-9]/g, '').slice(0, 4);
+        const formatted = digits.length > 2 ? digits.slice(0, 2) + ':' + digits.slice(2) : digits;
+        if (input.value !== formatted) input.value = formatted;
+    }
     function initialize() {
         fields.forEach(prefix => {
             const date = document.getElementById(prefix + 'DateTimePersian');
@@ -33,13 +40,21 @@ window.vpPackageSchedule = (function () {
             // Prefer a typed server-rendered time; otherwise restore the time in the saved strings.
             if (embeddedTime && !saved) time.value = embeddedTime;
             if (!time.value) time.value = embeddedTime || timePart(saved);
+            time.addEventListener('input', () => normalizeTimeInput(time));
+            time.addEventListener('blur', () => {
+                const value = ascii(time.value);
+                if (/^\d{1,2}:\d{2}$/.test(value)) {
+                    const normalized = timePart(value);
+                    if (normalized) time.value = normalized;
+                }
+            });
             const normalizedDate = datePart(date.value);
             if (normalizedDate) date.value = normalizedDate;
         });
     }
     function combined(prefix) {
         const date = datePart(document.getElementById(prefix + 'DateTimePersian')?.value);
-        const time = document.getElementById(prefix + 'Time')?.value;
+        const time = ascii(document.getElementById(prefix + 'Time')?.value);
         return date && /^([01]\d|2[0-3]):[0-5]\d$/.test(time || '') ? date + ' ' + time : '';
     }
     function values() {

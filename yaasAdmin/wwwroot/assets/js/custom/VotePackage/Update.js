@@ -224,6 +224,7 @@ $(document).ready(function () {
     //});
     $(document).on('click', '.js-vote-package-weight-step', function () {
         const input = document.getElementById('weightOfQuestion');
+        input.step = '0.5';
         if (this.dataset.weightStep === '1') {
             input.stepUp();
         } else {
@@ -2960,8 +2961,13 @@ function UpdateOwnerAll() {
 let selectedVotePackageQuestion = null;
 
 function updateVotePackageQuestionWeightValidity(input) {
+    // Keep the input constraints in sync even when an older Razor view is deployed.
+    input.step = '0.5';
+    const value = input.valueAsNumber;
     let error = '';
-    if (input.valueAsNumber < 0) {
+    if (input.value !== '' && (!Number.isFinite(value) || value < -10 || value > 10 || !Number.isInteger(value * 2))) {
+        error = 'وزن سوال باید بین منفی ۱۰ و مثبت ۱۰ و مضربی از ۰٫۵ باشد.';
+    } else if (value < 0) {
         const optionItems = selectedVotePackageQuestion?.voteQuestionItemsList;
         const isChoice = Number(selectedVotePackageQuestion?.voteQuestionTypeList?.voteQuestionTypeId) === 1;
 
@@ -2977,8 +2983,7 @@ function updateVotePackageQuestionWeightValidity(input) {
 function getVotePackageQuestionWeight() {
     const input = document.getElementById('weightOfQuestion');
     updateVotePackageQuestionWeightValidity(input);
-    return /^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(input.value)
-        && Number.isInteger(input.valueAsNumber * 2) && input.validity.valid
+    return Number.isFinite(input.valueAsNumber) && Number.isInteger(input.valueAsNumber * 2) && input.validity.valid
         ? input.valueAsNumber
         : null;
 }

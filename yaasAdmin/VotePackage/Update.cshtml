@@ -235,8 +235,8 @@
                                                     <input class="form-control form-control-solid  ps-12 cursor-pointer" type="text" name="StartDateTimePersian" id="StartDateTimePersian" placeholder=" زمان آغاز" value="@Model.StartDateTimePersian" data-jdp-only-date data-jdp readonly required />
                                                     <input class="form-control form-control-solid  ps-12" type="hidden" name="StartDateTime" id="StartDateTime" placeholder="تاریخ آغاز فرم نظرسنجی را انتخاب نمایید" value="@Model.StartDateTime" />
                                                 </div>
-                                                <input type="time" class="form-control form-control-solid vp-schedule-time" id="StartTime"
-                                                       name="StartTime" value="@savedStartTime" step="60" dir="ltr" aria-label="ساعت آغاز" required />
+                                                <input type="text" class="form-control form-control-solid vp-schedule-time text-center" id="StartTime"
+                                                       name="StartTime" value="@savedStartTime" inputmode="numeric" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" placeholder="HH:mm" autocomplete="off" dir="ltr" aria-label="ساعت آغاز (۲۴ ساعته)" required />
                                             </div>
                                         </div>
                                         <div class="col-md-6 mb-8  fv-row">
@@ -252,8 +252,8 @@
                                                     <input class="form-control form-control-solid ps-12 cursor-pointer" type="text" name="ExpireDateTimePersian" id="ExpireDateTimePersian" placeholder="زمان پایان" value="@Model.ExpireDateTimePersian" data-jdp-only-date data-jdp readonly required />
                                                     <input class="form-control form-control-solid ps-12" type="hidden" name="ExpireDateTime" id="ExpireDateTime" placeholder="زمان پایان" value="@Model.ExpireDateTime" />
                                                 </div>
-                                                <input type="time" class="form-control form-control-solid vp-schedule-time" id="ExpireTime"
-                                                       name="ExpireTime" value="@savedExpireTime" step="60" dir="ltr" aria-label="ساعت پایان" required />
+                                                <input type="text" class="form-control form-control-solid vp-schedule-time text-center" id="ExpireTime"
+                                                       name="ExpireTime" value="@savedExpireTime" inputmode="numeric" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" placeholder="HH:mm" autocomplete="off" dir="ltr" aria-label="ساعت پایان (۲۴ ساعته)" required />
                                             </div>
                                         </div>
                                     </div>
