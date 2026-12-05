@@ -89,9 +89,9 @@ window.createVotePackageDesigner = function () {
     const continueButton = document.getElementById('vp-purpose-continue');
     const cancelButton = document.getElementById('vp-purpose-cancel');
     const registrations = document.getElementById('MaxParticipations');
-    const entries = document.getElementById('MaxExamEntries');
+    const entries = document.getElementById('MaxExamViews');
     const duration = document.getElementById('TimeLimitInMinutes');
-    const entriesLimited = document.getElementById('MaxExamEntries-limited');
+    const entriesLimited = document.getElementById('MaxExamViews-limited');
     const durationLimited = document.getElementById('TimeLimitInMinutes-limited');
     const examLimits = [
         { input: entries, toggle: entriesLimited },
@@ -141,7 +141,7 @@ window.createVotePackageDesigner = function () {
     function settings() {
         const limits = isExam()
             ? {
-                MaxExamEntries: limitValue(entries, entriesLimited),
+                MaxExamViews: limitValue(entries, entriesLimited),
                 TimeLimitInMinutes: limitValue(duration, durationLimited)
             }
             : { MaxParticipations: registrations.value };

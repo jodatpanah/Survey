@@ -104,7 +104,7 @@ function clientRenderExamIntro() {
     if (clientPackageType() !== 2) return;
     $('[data-exam-total]').text(clientExamCountText(clientExamNumber('ExamQuestionCount')));
     $('[data-exam-duration]').text(clientExamLimitText(clientExamNumber('TimeLimitInMinutes'), 'دقیقه'));
-    $('[data-exam-entries]').text(clientExamLimitText(clientExamNumber('MaxExamEntries'), 'مرتبه'));
+    $('[data-exam-entries]').text(clientExamLimitText(clientExamNumber('MaxExamViews'), 'مرتبه'));
 }
 
 function clientHasAnswerValue(value) {

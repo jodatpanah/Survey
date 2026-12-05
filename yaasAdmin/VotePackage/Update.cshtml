@@ -13,9 +13,9 @@
     var savedType = ViewData["PackageType"] ?? modelType?.GetProperty("PackageType")?.GetValue(Model);
     var packageTypeCode = savedType is System.Enum enumValue ? System.Convert.ToInt32(enumValue).ToString() : savedType?.ToString();
     var savedNegativeMarking = ViewData["HasNegativeMarking"] ?? modelType?.GetProperty("HasNegativeMarking")?.GetValue(Model);
-    var examEntries = ViewData["MaxExamEntries"] ?? modelType?.GetProperty("MaxExamEntries")?.GetValue(Model) ?? 1;
+    var examViews = ViewData["MaxExamViews"] ?? modelType?.GetProperty("MaxExamViews")?.GetValue(Model) ?? 1;
     var examDuration = ViewData["TimeLimitInMinutes"] ?? modelType?.GetProperty("TimeLimitInMinutes")?.GetValue(Model);
-    var hasEntryLimit = int.TryParse(System.Convert.ToString(examEntries), out var entryCount) && entryCount > 0;
+    var hasEntryLimit = int.TryParse(System.Convert.ToString(examViews), out var entryCount) && entryCount > 0;
     var hasDurationLimit = int.TryParse(System.Convert.ToString(examDuration), out var durationMinutes) && durationMinutes > 0;
     System.Func<object, string> savedTime = value =>
         value is System.DateTime date ? date.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture) :
@@ -152,17 +152,17 @@
                                     <div class="col-md-6 fv-row" data-vp-exam-only hidden>
                                         <div class="vp-limit-card">
                                             <div class="vp-limit-heading">
-                                                <label class="form-label fw-bold mb-0" for="MaxExamEntries-limited">تعداد دفعات ورود به آزمون</label>
+                                                <label class="form-label fw-bold mb-0" for="MaxExamViews-limited">تعداد دفعات ورود به آزمون</label>
                                                 <div class="form-check form-switch mb-0">
-                                                    <input class="form-check-input" type="checkbox" id="MaxExamEntries-limited" checked="@hasEntryLimit"
-                                                           aria-controls="MaxExamEntries-value" />
-                                                    <label class="form-check-label" for="MaxExamEntries-limited">محدودیت دارد</label>
+                                                    <input class="form-check-input" type="checkbox" id="MaxExamViews-limited" checked="@hasEntryLimit"
+                                                           aria-controls="MaxExamViews-value" />
+                                                    <label class="form-check-label" for="MaxExamViews-limited">محدودیت دارد</label>
                                                 </div>
                                             </div>
-                                            <div id="MaxExamEntries-value" data-vp-limit-value hidden="@(!hasEntryLimit)">
-                                                <label for="MaxExamEntries" class="form-label required">تعداد دفعات مجاز ورود</label>
+                                            <div id="MaxExamViews-value" data-vp-limit-value hidden="@(!hasEntryLimit)">
+                                                <label for="MaxExamViews" class="form-label required">تعداد دفعات مجاز ورود</label>
                                                 <div class="input-group vp-limit-input-group" dir="rtl">
-                                                    <input type="number" id="MaxExamEntries" name="MaxExamEntries" value="@(hasEntryLimit ? entryCount : (int?)null)"
+                                                    <input type="number" id="MaxExamViews" name="MaxExamViews" value="@(hasEntryLimit ? entryCount : (int?)null)"
                                                            class="form-control form-control-solid" min="1" max="100" step="1" required="@hasEntryLimit" disabled="@(!hasEntryLimit)" />
                                                     <span class="input-group-text">مرتبه</span>
                                                 </div>

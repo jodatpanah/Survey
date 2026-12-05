@@ -21,10 +21,10 @@
         ?? Model.GetType().GetProperty("TimeLimitInMinutes")?.GetValue(Model)
         ?? ViewData["TimeLimitInMinutes"];
     var timeLimit = System.Convert.ToString(rawTimeLimit, System.Globalization.CultureInfo.InvariantCulture);
-    var rawMaxExamEntries = packageData?.GetType().GetProperty("MaxExamEntries")?.GetValue(packageData)
-        ?? Model.GetType().GetProperty("MaxExamEntries")?.GetValue(Model)
-        ?? ViewData["MaxExamEntries"];
-    var maxExamEntries = System.Convert.ToString(rawMaxExamEntries, System.Globalization.CultureInfo.InvariantCulture);
+    var rawMaxExamViews = packageData?.GetType().GetProperty("MaxExamViews")?.GetValue(packageData)
+        ?? Model.GetType().GetProperty("MaxExamViews")?.GetValue(Model)
+        ?? ViewData["MaxExamViews"];
+    var maxExamViews = System.Convert.ToString(rawMaxExamViews, System.Globalization.CultureInfo.InvariantCulture);
     // The total must describe answerable questions in the package, not estimated progress.
     object rawQuestionCount = null;
     foreach (var countProperty in new[] { "TotalQuestionCount", "QuestionCount", "VoteQuestionCount", "QuestionsCount", "TotalQuestions" })
@@ -47,7 +47,7 @@
 <input type="hidden" id="vote-package-data" data-vote-package="@Html.Raw(escapedJson)" />
 <input type="hidden" id="PackageType" value="@packageTypeCode" />
 <input type="hidden" id="TimeLimitInMinutes" value="@timeLimit" />
-<input type="hidden" id="MaxExamEntries" value="@maxExamEntries" />
+<input type="hidden" id="MaxExamViews" value="@maxExamViews" />
 <input type="hidden" id="ExamQuestionCount" value="@examQuestionCount" />
 
 
