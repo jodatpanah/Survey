@@ -11,7 +11,6 @@ var VotePackageId;
 var surveyLoginIdentifier;
 var lastEditedIdentifier;
 let isSendingSurveyOtp = false;
-let otpAutofillController;
 var QuestionTypeId;
 var VotePackageTitle;
 var VotePackagegoodByeMessage;
@@ -54,8 +53,6 @@ $(document).ready(function () {
     }
     configureSurveyLogin();
     initializeBankOtpInputs();
-    window.addEventListener('pagehide', cancelOtpAutofill);
-    window.addEventListener('pagehide', stopBankOtpWatch);
 
     // Get token from meta tag (or localStorage/sessionStorage)
     const token = $('#JWT').val();
@@ -437,9 +434,7 @@ const countdownTimer = new Timer(
         }
     },
     function () {
-        cancelOtpAutofill();
         clearOtpInputs();
-        stopBankOtpWatch();
 
         $("#textotpCodeBox").removeClass("hidden");
 
@@ -523,45 +518,10 @@ function sendOtpCode() {
     closeNumberPad();
 }
 
-function cancelOtpAutofill() {
-    otpAutofillController?.abort();
-    otpAutofillController = undefined;
-}
-
-async function readSmsOtp(controller) {
-    const timeout = setTimeout(() => controller.abort(), TIMER_DURATION * 1000);
-    try {
-        const credential = await navigator.credentials.get({
-            otp: { transport: ['sms'] },
-            signal: controller.signal
-        });
-        return credential?.code;
-    } catch {
-        // If autofill is unavailable or declined, the code can still be entered manually.
-        return undefined;
-    } finally {
-        clearTimeout(timeout);
-    }
-}
-
-function startOtpAutofill() {
-    cancelOtpAutofill();
-    if (typeLoad === '5' || !window.isSecureContext || !('OTPCredential' in window)
-        || !navigator.credentials?.get || !document.querySelector('.LoginStep2 [autocomplete="one-time-code"]')) {
-        return undefined;
-    }
-
-    const controller = new AbortController();
-    otpAutofillController = controller;
-    return { signal: controller.signal, code: readSmsOtp(controller) };
-}
-
 function sendOtpCodeSms(VoterLoginMethodType) {
     if (isSendingSurveyOtp) return;
     isSendingSurveyOtp = true;
 
-    // Begin listening before the server sends the SMS.
-    const autofill = startOtpAutofill();
     $.ajax({
         type: 'POST',
         dataType: 'JSON',
@@ -585,29 +545,21 @@ function sendOtpCodeSms(VoterLoginMethodType) {
             if (data.success) {
                 $('.LoginStep1').addClass('d-none');
                 $('.LoginStep2').removeClass('d-none');
-                startBankOtpWatch();
                 $('.base-timer').removeClass('hidden');
                 $('#textotpCodeBox').addClass('hidden');
                 $('.alertFild').text('');
                 $('#MobileNumberEnterByUser').text(toPersianDigits(surveyLoginIdentifier));
                 countdownTimer.reset();
                 countdownTimer.start();
-                autofill?.code.then(code => {
-                    if (!autofill.signal.aborted && /^[0-9]{6}$/.test(code || '') && !getOtpValue()) {
-                        fillOtpInputs(code);
-                    }
-                });
                 return;
             }
 
-            cancelOtpAutofill();
             const error = data.operationErrors?.[0];
             const message = error?.description || 'ارسال پیامک تایید انجام نشد.';
             $('.alertFild').text(message).show();
             if (error?.code === 7 || error?.code === 19) showAlert(message);
         },
         error: function () {
-            cancelOtpAutofill();
             showAlert('خطا ! لطفا با ادمین سیستم تماس بگیرید');
         },
         complete: function () {
@@ -656,7 +608,6 @@ function VerifiedOtp() {
     }
 
     else {
-        cancelOtpAutofill();
         $.ajax({
             type: "POST",
             dataType: 'JSOn',
@@ -669,7 +620,6 @@ function VerifiedOtp() {
             success: function (data) {
                 if (data.success) {
 
-                    stopBankOtpWatch();
                     forstarterVotepackage();
                     voterReferenceId = data.data;
                 }
@@ -716,8 +666,6 @@ $('.close-btn').click(function () {
 
 });
 function editNumber() {
-    cancelOtpAutofill();
-    stopBankOtpWatch();
     countdownTimer.stop();
     $('.LoginStep2').addClass('d-none');
     $('.LoginStep1').removeClass('d-none');
@@ -2748,9 +2696,7 @@ $(function () {
 
 
 
-// Keep the OTP implementation independent of layout digit-conversion helpers.
-let bankOtpWatchTimer = null;
-let bankOtpWatchUntil = 0;
+// Manual entry and clipboard paste only; no WebOTP or autofill polling.
 const bankOtpBoundInputs = new WeakSet();
 
 function normalizeOtpDigits(value) {
@@ -2764,110 +2710,57 @@ function bankOtpPersianDigits(value) {
     return String(value).replace(/[0-9]/g, digit => String.fromCharCode(1776 + Number(digit)));
 }
 
-function fillOtpInputs(code, startIndex = 0, focus = true) {
-    const digits = normalizeOtpDigits(code);
-    const inputs = document.querySelectorAll('.otp-input');
-    if (!inputs.length) {
-        const input = document.getElementById('CodeOtp');
-        if (input) input.value = digits.slice(0, 6);
-        return;
-    }
-
-    const from = digits.length >= inputs.length ? 0 : startIndex;
-    if (from === 0) {
-        inputs.forEach(input => { input.value = ''; });
-    }
-    const available = digits.slice(0, inputs.length - from);
-    for (let i = 0; i < available.length; i++) {
-        inputs[from + i].value = bankOtpPersianDigits(available[i]);
-    }
-    if (focus) inputs[Math.min(from + available.length, inputs.length - 1)]?.focus();
-}
-
-// Native autofill may set the value without a usable input event, or after it.
-// Read the actual DOM value rather than relying solely on event.data.
-function distributeBankOtpValue(focus = true) {
-    const inputs = Array.from(document.querySelectorAll('.otp-input'));
-    if (inputs.length !== 6) return false;
-    const source = inputs.find(input => normalizeOtpDigits(input.value).length >= inputs.length);
-    if (!source) return false;
-    fillOtpInputs(normalizeOtpDigits(source.value), 0, focus);
-    return true;
-}
-
-function stopBankOtpWatch() {
-    if (bankOtpWatchTimer !== null) window.clearTimeout(bankOtpWatchTimer);
-    bankOtpWatchTimer = null;
-    bankOtpWatchUntil = 0;
-}
-
-function startBankOtpWatch() {
-    stopBankOtpWatch();
-    initializeBankOtpInputs();
-    const first = document.querySelector('.otp-input');
-    if (!first) return; // Single-input SMS and terminal modes are unchanged.
-    bankOtpWatchUntil = Date.now() + TIMER_DURATION * 1000;
-    function check() {
-        bankOtpWatchTimer = null;
-        const login = document.querySelector('.otp-input')?.closest('.LoginStep2');
-        if (!login || login.classList.contains('d-none') || Date.now() >= bankOtpWatchUntil) {
-            stopBankOtpWatch();
-            return;
-        }
-        distributeBankOtpValue(false);
-        bankOtpWatchTimer = window.setTimeout(check, 120);
-    }
-    check();
-}
-
 function initializeBankOtpInputs() {
+    // Override the existing Razor autocomplete hints without changing the view.
+    document.querySelectorAll('.otp-input, #CodeOtp, #otpHidden').forEach(input => {
+        input.setAttribute('autocomplete', 'off');
+    });
+
     document.querySelectorAll('.otp-input').forEach((input, index, inputs) => {
         if (bankOtpBoundInputs.has(input)) return;
         bankOtpBoundInputs.add(input);
-
-        input.setAttribute('autocomplete', 'one-time-code');
         input.setAttribute('inputmode', 'numeric');
-        input.maxLength = inputs.length;
+        input.maxLength = 1;
         input.setAttribute('aria-label', 'رقم ' + bankOtpPersianDigits(index + 1) + ' کد تأیید');
 
+        // Accept Persian, Arabic and Latin digits through the input handler.
+        input.removeAttribute('onkeypress');
         input.addEventListener('focus', () => input.select());
-        input.addEventListener('paste', event => {
-            const digits = normalizeOtpDigits(event.clipboardData?.getData('text'));
-            if (!digits) return;
-            event.preventDefault();
-            fillOtpInputs(digits, index);
-        });
-
-        input.addEventListener('beforeinput', event => {
-            const digits = normalizeOtpDigits(event.data);
-            if (digits.length >= inputs.length && event.cancelable) {
-                event.preventDefault();
-                fillOtpInputs(digits);
-            }
-        });
-
-        input.addEventListener('input', event => {
-            const inserted = normalizeOtpDigits(event.data);
-            const digits = normalizeOtpDigits(input.value);
-            if (inserted.length >= inputs.length || digits.length >= inputs.length) {
-                fillOtpInputs(inserted.length >= inputs.length ? inserted : digits);
-                return;
-            }
-            if (inserted.length > 1 || (digits.length > 1 && event.data == null)) {
-                fillOtpInputs(inserted.length > 1 ? inserted : digits, index);
-                return;
-            }
-            input.value = bankOtpPersianDigits(digits ? (inserted.slice(-1) || digits.slice(-1)) : '');
+        input.addEventListener('input', () => {
+            input.value = bankOtpPersianDigits(normalizeOtpDigits(input.value).slice(0, 1));
             if (input.value && index < inputs.length - 1) {
                 inputs[index + 1].focus();
             }
         });
-        input.addEventListener('change', () => distributeBankOtpValue(false));
-        input.addEventListener('blur', () => distributeBankOtpValue(false));
+        input.addEventListener('paste', event => {
+            event.preventDefault();
+            const digits = normalizeOtpDigits(event.clipboardData?.getData('text'));
+            if (!digits) return;
+            const start = digits.length >= inputs.length ? 0 : index;
+            const pasted = digits.slice(0, inputs.length - start);
+            if (start === 0 && pasted.length === inputs.length) {
+                inputs.forEach(box => { box.value = ''; });
+            }
+            for (let j = 0; j < pasted.length; j++) {
+                inputs[start + j].value = bankOtpPersianDigits(pasted[j]);
+            }
+            inputs[Math.min(start + pasted.length, inputs.length - 1)]?.focus();
+        });
         input.addEventListener('keydown', event => {
             if (event.key === 'Backspace' && input.value === '' && index > 0) {
                 inputs[index - 1].focus();
             }
+        });
+    });
+
+    // Keep the existing single-input SMS and terminal entry flows.
+    document.querySelectorAll('#CodeOtp').forEach(input => {
+        if (bankOtpBoundInputs.has(input)) return;
+        bankOtpBoundInputs.add(input);
+        input.addEventListener('paste', event => {
+            event.preventDefault();
+            const digits = normalizeOtpDigits(event.clipboardData?.getData('text'));
+            if (digits) input.value = digits.slice(0, 6);
         });
     });
 }
@@ -2875,10 +2768,7 @@ function initializeBankOtpInputs() {
 function getOtpValue() {
     const inputs = document.querySelectorAll('.otp-input');
     if (!inputs.length) return document.getElementById('CodeOtp')?.value.trim() || '';
-
-    // Also reconcile a pending native fill immediately before verification.
-    distributeBankOtpValue(false);
-    return Array.from(inputs, input => normalizeOtpDigits(input.value)).join('');
+    return Array.from(inputs, input => normalizeOtpDigits(input.value).slice(0, 1)).join('');
 }
 
 function clearOtpInputs(focus = true) {
