@@ -477,6 +477,14 @@
                                             نمایش گراف سوالات
                                         </button>
 
+                                        <button type="button"
+                                                class="btn btn-sm btn-light-primary"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#kt_modal_add_question_section">
+                                            <i class="la la-layer-group me-1"></i>
+                                            افزودن دسته سوالات
+                                        </button>
+
                                         <a href="#" class="btn btn-prevForm btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#kt_modal_add_question" id="kt_modal_add_question_btn">
                                             <span class="svg-icon svg-icon-muted icon-size-3">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -1239,6 +1247,119 @@
 
 
 
+<!--begin::Modal - Composition - Add-->
+<div class="modal fade"
+     id="kt_modal_add_question_section"
+     tabindex="-1"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered mw-700px">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h2 class="fw-bold mb-1">
+                        افزودن دسته سوالات
+                    </h2>
+                    <div class="text-muted fs-7">
+                        یک دسته موجود را انتخاب کنید یا دسته جدید بسازید.
+                    </div>
+                </div>
+                <button type="button"
+                        class="btn btn-icon btn-sm btn-active-icon-primary"
+                        data-bs-dismiss="modal">
+                    <i class="la la-close fs-2"></i>
+                </button>
+            </div>
+            <div class="modal-body py-8">
+                <div class="mb-7">
+                    <label class="form-label fw-bold">
+                        دسته‌بندی
+                    </label>
+                    <div class="d-flex gap-2">
+                        <div class="flex-grow-1">
+                            <select id="CompositionQuestionSelect"
+                                    class="form-select form-select-solid"
+                                    data-control="select2"
+                                    data-placeholder="دسته‌بندی را انتخاب نمایید">
+                                <option></option>
+                            </select>
+                        </div>
+                        <button type="button"
+                                id="RefreshCompositionQuestionsBtn"
+                                class="btn btn-icon btn-light-primary"
+                                title="بروزرسانی لیست">
+                            <i class="la la-refresh fs-2"></i>
+                        </button>
+                    </div>
+                    <div class="text-muted fs-8 mt-2">
+                        دسته‌بندی‌های ساخته‌شده قبلی را می‌توانید مجدداً در فرم استفاده کنید.
+                    </div>
+                </div>
+                <div id="isInLoopContainer"
+                     class="form-check form-switch form-check-custom form-check-solid mt-5">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           id="IsInLoop" />
+                    <label class="form-check-label"
+                           for="IsInLoop">
+                        امکان ثبت چندباره این مجموعه سوال
+                    </label>
+                </div>
+                <div class="separator separator-dashed my-7"></div>
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="fw-bold fs-6">
+                            دسته موردنظر وجود ندارد؟
+                        </div>
+                        <div class="text-muted fs-8 mt-1">
+                            یک دسته جدید به بانک سوالات اضافه کنید.
+                        </div>
+                    </div>
+                    <button type="button"
+                            id="ShowCreateCompositionBtn"
+                            class="btn btn-sm btn-light-success">
+                        <i class="la la-plus"></i>
+                        ایجاد دسته جدید
+                    </button>
+                </div>
+                <div id="CreateCompositionBox"
+                     class="d-none mt-6 p-5 border border-dashed rounded">
+                    <label class="required form-label fw-bold">
+                        عنوان دسته
+                    </label>
+                    <div class="d-flex gap-2">
+                        <input type="text"
+                               id="NewCompositionTitle"
+                               class="form-control form-control-solid"
+                               maxlength="150"
+                               placeholder="مثلاً اطلاعات فردی" />
+                        <button type="button"
+                                id="CreateCompositionQuestionBtn"
+                                class="btn btn-success flex-shrink-0">
+                            ایجاد
+                        </button>
+                    </div>
+                    <div id="NewCompositionTitleError"
+                         class="text-danger fs-7 mt-2 d-none">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-light"
+                        data-bs-dismiss="modal">
+                    انصراف
+                </button>
+                <button type="button"
+                        id="AddCompositionToPackageBtn"
+                        class="btn btn-confirmPage">
+                    <i class="la la-check text-white"></i>
+                    افزودن به پرسشنامه
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<!--end::Modal - Composition - Add-->
 <!--kt_modal_condition -->
 <div class="modal fade " id="kt_modal_condition" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered mw-950px">
