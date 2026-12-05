@@ -6883,6 +6883,7 @@ input.inputFild[pattern] {
 .starterVotepackage .survey-welcome-title {
     width: 100%;
     margin: 0;
+    padding-block: 10px;
     overflow-wrap: anywhere;
     color: #191b1a;
     font-size: 24px;
@@ -9521,8 +9522,14 @@ textarea.inputFildText.composition-short-text {
 }
 .starterVotepackage.exam-welcome .survey-welcome-copy {
     flex: 0 1 auto;
-    min-height: 0;
-    overflow-y: auto;
+    min-height: min-content;
+    overflow-y: visible;
+}
+.starterVotepackage.exam-welcome .survey-welcome-title {
+    padding-block: 12px;
+}
+.starterVotepackage.exam-welcome .survey-welcome-panel-content {
+    overscroll-behavior-y: contain;
 }
 .starterVotepackage.exam-welcome .survey-welcome-divider { margin: 6px auto; }
 .starterVotepackage.exam-welcome .survey-welcome-start-btn {
@@ -9531,18 +9538,18 @@ textarea.inputFildText.composition-short-text {
 }
 @media (max-width: 576px) and (min-height: 26rem), (hover: none) and (pointer: coarse) and (min-height: 26rem) {
     .starterVotepackage.exam-welcome .survey-welcome-hero {
-        flex-basis: 27%;
-        max-height: 11rem;
-        padding: max(8px, env(safe-area-inset-top)) 16px 20px;
+        flex-basis: 32%;
+        max-height: 13rem;
+        padding: max(12px, env(safe-area-inset-top)) 16px 30px;
     }
     .starterVotepackage.exam-welcome .survey-welcome-logo {
         width: min(112px, 33vw);
         max-height: 100%;
     }
     .starterVotepackage.exam-welcome .survey-welcome-panel {
-        margin-top: -14px;
+        margin-top: 0;
     }
-    .starterVotepackage.exam-welcome .survey-welcome-panel-content { padding-top: 12px; }
+    .starterVotepackage.exam-welcome .survey-welcome-panel-content { padding-top: 18px; }
     .starterVotepackage.exam-welcome .survey-welcome-title { font-size: 19px; line-height: 1.5; }
 }
 .starterVotepackage.exam-welcome.survey-welcome-compact .survey-welcome-panel {
@@ -9550,7 +9557,7 @@ textarea.inputFildText.composition-short-text {
 }
 @media (max-height: 26rem) {
     .starterVotepackage.exam-welcome .survey-welcome-panel-content { gap: 7px; }
-    .starterVotepackage.exam-welcome .survey-welcome-title { font-size: 16px; }
+    .starterVotepackage.exam-welcome .survey-welcome-title { font-size: 16px; padding-block: 6px; }
     .starterVotepackage.exam-welcome .survey-welcome-divider { margin: 2px auto; }
     .starterVotepackage.exam-welcome .exam-welcome-stats { margin-block: 7px; }
     .starterVotepackage.exam-welcome .exam-stat { padding-block: 6px; gap: 2px; }
@@ -9588,4 +9595,15 @@ textarea.inputFildText.composition-short-text {
 @media (max-height: 20rem) {
     .starterVotepackage.exam-welcome .survey-welcome-copy { flex-shrink: 0; overflow-y: visible; }
     .starterVotepackage.exam-welcome .survey-welcome-start-btn { position: sticky; bottom: 0; z-index: 1; }
+}
+
+/* Keep the larger logo area proportional on short portrait screens. */
+@media (min-height: 26rem) and (max-height: 36rem) {
+    .starterVotepackage.exam-welcome .survey-welcome-hero {
+        flex-basis: 29%;
+        max-height: 10rem;
+        padding-bottom: 24px;
+    }
+    .starterVotepackage.exam-welcome .survey-welcome-title { padding-block: 8px; }
+    .starterVotepackage.exam-welcome .survey-welcome-panel-content { padding-top: 12px; }
 }
