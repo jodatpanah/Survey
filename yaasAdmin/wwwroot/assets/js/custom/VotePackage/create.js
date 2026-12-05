@@ -4461,9 +4461,6 @@ function updateVotePackageQuestionWeightValidity(input) {
 }
 
 function getVotePackageQuestionWeight() {
-    if (votePackageDesigner?.isExam()) {
-        return Number($('#QuestionTypeIdToAdd').val()) === 1 ? 1 : 0;
-    }
     const input = document.getElementById('weightOfQuestion');
     updateVotePackageQuestionWeightValidity(input);
     return /^-?\d+$/.test(input.value) && input.validity.valid
@@ -4846,7 +4843,7 @@ $('#AllQuestionByVoteQuestionGroupId').on('select2:select', function (e) {
                         $("#voteQuestionItemsListGET").append(
                             '<div class="d-flex align-items-center mb-2 gap-4"><span class="svg-icon svg-icon-1 svg-icon-success"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><rect opacity="0.3" x="2" y="2" width="20" height="20" rx="10" fill="black"></rect><path d="M10.4343 12.4343L8.75 10.75C8.33579 10.3358 7.66421 10.3358 7.25 10.75C6.83579 11.1642 6.83579 11.8358 7.25 12.25L10.2929 15.2929C10.6834 15.6834 11.3166 15.6834 11.7071 15.2929L17.25 9.75C17.6642 9.33579 17.6642 8.66421 17.25 8.25C16.8358 7.83579 16.1642 7.83579 15.75 8.25L11.5657 12.4343C11.2533 12.7467 10.7467 12.7467 10.4343 12.4343Z" fill="black"></path></svg></span><span class="fw-bold fs-5 text-gray-700 flex-grow-1 '
                             + ((lengthTitle) > 60 ? 'textScroll' : '') + '"><span>'
-                            + itemsListChoose[i].title + '</span></span><span class="badge badge-square badge-secondary ls-2 px-3 me-2 mb-0 vp-option-weight"> <span class="svg-icon svg-icon-1x svg-icon-warning"><svg xmlns = "http://www.w3.org/2000/svg" width = "24" height = "24" viewBox = "0 0 24 24" fill = "none" ><path opacity="0.3" d="M21.25 18.525L13.05 21.825C12.35 22.125 11.65 22.125 10.95 21.825L2.75 18.525C1.75 18.125 1.75 16.725 2.75 16.325L4.04999 15.825L10.25 18.325C10.85 18.525 11.45 18.625 12.05 18.625C12.65 18.625 13.25 18.525 13.85 18.325L20.05 15.825L21.35 16.325C22.35 16.725 22.35 18.125 21.25 18.525ZM13.05 16.425L21.25 13.125C22.25 12.725 22.25 11.325 21.25 10.925L13.05 7.62502C12.35 7.32502 11.65 7.32502 10.95 7.62502L2.75 10.925C1.75 11.325 1.75 12.725 2.75 13.125L10.95 16.425C11.65 16.725 12.45 16.725 13.05 16.425Z" fill="black"></path><path d="M11.05 11.025L2.84998 7.725C1.84998 7.325 1.84998 5.925 2.84998 5.525L11.05 2.225C11.75 1.925 12.45 1.925 13.15 2.225L21.35 5.525C22.35 5.925 22.35 7.325 21.35 7.725L13.05 11.025C12.45 11.325 11.65 11.325 11.05 11.025Z" fill="black"></path></svg ></span > وزن'
+                            + itemsListChoose[i].title + '</span></span><span class="badge badge-square badge-secondary ls-2 px-3 me-2 mb-0"> <span class="svg-icon svg-icon-1x svg-icon-warning"><svg xmlns = "http://www.w3.org/2000/svg" width = "24" height = "24" viewBox = "0 0 24 24" fill = "none" ><path opacity="0.3" d="M21.25 18.525L13.05 21.825C12.35 22.125 11.65 22.125 10.95 21.825L2.75 18.525C1.75 18.125 1.75 16.725 2.75 16.325L4.04999 15.825L10.25 18.325C10.85 18.525 11.45 18.625 12.05 18.625C12.65 18.625 13.25 18.525 13.85 18.325L20.05 15.825L21.35 16.325C22.35 16.725 22.35 18.125 21.25 18.525ZM13.05 16.425L21.25 13.125C22.25 12.725 22.25 11.325 21.25 10.925L13.05 7.62502C12.35 7.32502 11.65 7.32502 10.95 7.62502L2.75 10.925C1.75 11.325 1.75 12.725 2.75 13.125L10.95 16.425C11.65 16.725 12.45 16.725 13.05 16.425Z" fill="black"></path><path d="M11.05 11.025L2.84998 7.725C1.84998 7.325 1.84998 5.925 2.84998 5.525L11.05 2.225C11.75 1.925 12.45 1.925 13.15 2.225L21.35 5.525C22.35 5.925 22.35 7.325 21.35 7.725L13.05 11.025C12.45 11.325 11.65 11.325 11.05 11.025Z" fill="black"></path></svg ></span > وزن'
                             + data.data.voteQuestionItemsList[i].weight + '</span></div>')
                     }
                     break;
@@ -4923,7 +4920,7 @@ $('#AllQuestionByVoteQuestionGroupId').on('select2:select', function (e) {
                             '</span>' +
                             // اضافه شدن کامپوننت تصویر در این بخش
                             imageHtml +
-                            '<span class="badge badge-square badge-secondary ls-2 px-3 me-2 mb-0 vp-option-weight">' +
+                            '<span class="badge badge-square badge-secondary ls-2 px-3 me-2 mb-0">' +
                             '<span class="svg-icon svg-icon-1x svg-icon-warning">' +
                             '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">' +
                             '<path opacity="0.3" d="M21.25 18.525L13.05 21.825C12.35 22.125 11.65 22.125 10.95 21.825L2.75 18.525C1.75 18.125 1.75 16.725 2.75 16.325L4.04999 15.825L10.25 18.325C10.85 18.525 11.45 18.625 12.05 18.625C12.65 18.625 13.25 18.525 13.85 18.325L20.05 15.825L21.35 16.325C22.35 16.725 22.35 18.125 21.25 18.525ZM13.05 16.425L21.25 13.125C22.25 12.725 22.25 11.325 21.25 10.925L13.05 7.62502C12.35 7.32502 11.65 7.32502 10.95 7.62502L2.75 10.925C1.75 11.325 1.75 12.725 2.75 13.125L10.95 16.425C11.65 16.725 12.45 16.725 13.05 16.425Z" fill="black"></path>' +
@@ -5233,8 +5230,6 @@ function CreateVotePackageDetailFunction(
             $("#QuestionTypeIdToAdd").val()
         );
 
-
-    if (votePackageDesigner?.validateExamOptions(selectedVotePackageQuestion, questionTypeId) === false) return;
 
     const weight = questionTypeId === 14 ? 0 : getVotePackageQuestionWeight();
     if (weight === null) {

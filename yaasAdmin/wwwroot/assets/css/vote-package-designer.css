@@ -350,7 +350,6 @@
     color: var(--vp-muted);
     font-size: .9rem;
 }
-#setFormDetails[data-form-purpose="Exam"] .vp-option-weight { display: none; }
 @media (max-width: 600px) {
     #kt_stepper_example_clickable .vp-step-list { --step-size: 3rem; --step-top: .55rem; }
     #kt_stepper_example_clickable .vp-step-list .vp-step { min-width: 5.75rem; padding-inline: .25rem; }

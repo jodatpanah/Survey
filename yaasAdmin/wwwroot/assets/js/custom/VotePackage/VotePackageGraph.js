@@ -91,8 +91,8 @@ window.createVotePackageDesigner = function () {
 
     function syncQuestionLink() {
         const url = new URL(createQuestionLink.href, document.baseURI);
-        if (isExam()) url.searchParams.set('examScoring', 'standard');
-        else url.searchParams.delete('examScoring');
+        // All form types use the original manual question scoring.
+        url.searchParams.delete('examScoring');
         createQuestionLink.href = url.href;
     }
 
@@ -116,9 +116,6 @@ window.createVotePackageDesigner = function () {
         wizard.dataset.formPurpose = type?.purpose ?? '';
         document.querySelectorAll('[data-vp-exam-only]').forEach(element => {
             element.hidden = !exam;
-        });
-        document.querySelectorAll('[data-vp-manual-weight]').forEach(element => {
-            element.hidden = exam;
         });
         registrations.closest('[data-vp-registration-only]').hidden = exam;
         registrations.disabled = exam;
@@ -196,19 +193,6 @@ window.createVotePackageDesigner = function () {
         }
     }
 
-    function validateExamOptions(question, questionTypeId) {
-        if (!isExam() || questionTypeId !== 1) return true;
-        const weights = (question?.voteQuestionItemsList ?? []).map(item => Number(item.weight));
-        if (weights.includes(1) && weights.every(weight => weight === 1 || weight === 0)) {
-            return true;
-        }
-        Swal.fire({
-            text: 'امتیاز گزینه‌های این سؤال با تنظیمات آزمون هم‌خوان نیست. برای ساخت سؤال با امتیازدهی خودکار، «افزودن سؤال جدید» را بزنید.',
-            icon: 'warning'
-        });
-        return false;
-    }
-
     examLimits.forEach(({ toggle }) => toggle.addEventListener('change', syncExamLimits));
     syncExamLimits();
     if (readOnlyPurpose) {
@@ -229,7 +213,7 @@ window.createVotePackageDesigner = function () {
         });
         cancelButton.addEventListener('click', closePicker);
     }
-    return { isExam, settings, updateProgress, hasUnsavedSettings, markSettingsSaved, validateSettings, renderSteps, validateExamOptions };
+    return { isExam, settings, updateProgress, hasUnsavedSettings, markSettingsSaved, validateSettings, renderSteps };
 };
 
 (function (window, $) {

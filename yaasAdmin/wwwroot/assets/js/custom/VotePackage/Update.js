@@ -2963,9 +2963,6 @@ function updateVotePackageQuestionWeightValidity(input) {
 }
 
 function getVotePackageQuestionWeight() {
-    if (votePackageDesigner?.isExam()) {
-        return Number($('#QuestionTypeIdToAdd').val()) === 1 ? 1 : 0;
-    }
     const input = document.getElementById('weightOfQuestion');
     updateVotePackageQuestionWeightValidity(input);
     return /^-?\d+$/.test(input.value) && input.validity.valid
@@ -3552,8 +3549,6 @@ function CreateVotePackageDetailFunction(
             $("#QuestionTypeIdToAdd").val()
         );
 
-
-    if (votePackageDesigner?.validateExamOptions(selectedVotePackageQuestion, questionTypeId) === false) return;
 
     const weight = questionTypeId === 14 ? 0 : getVotePackageQuestionWeight();
     if (weight === null) {

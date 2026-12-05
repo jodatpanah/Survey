@@ -1,8 +1,4 @@
 @model Survey.FrameWork.common.VoteQuestion.CreateVoteQuestionCommand
-@{
-    var scoringMode = Context.Request.Query["examScoring"].ToString();
-    var isExamQuestion = scoringMode == "standard" || scoringMode == "negative"; // Legacy links also use standard scoring.
-}
 
 <link rel="stylesheet" href="~/assets/css/question-editor.css" asp-append-version="true" />
 
@@ -11,7 +7,7 @@
         <h1 id="question-editor-title">ایجاد سوال</h1>
     </header>
 
-    <form asp-action="Create" asp-controller="VoteQuestion" id="kt_add_Question_form" class="form question-editor-form" data-exam-scoring="@(isExamQuestion ? "standard" : null)">
+    <form asp-action="Create" asp-controller="VoteQuestion" id="kt_add_Question_form" class="form question-editor-form">
         @Html.AntiForgeryToken()
 
         <div class="question-editor-overview">
@@ -72,22 +68,14 @@
                             <h3 class="question-editor-section-title">گزینه‌های سوال</h3>
                             <div class="question-editor-option-guide">
                                 <p id="vote-option-priority-help">اولویت، ترتیب نمایش گزینه‌ها را مشخص می‌کند.</p>
-                                @if (isExamQuestion)
-                                {
-                                    <p>پاسخ درست را علامت بزنید. امتیاز گزینه‌ها خودکار تعیین می‌شود.</p>
-                                    <p class="text-danger" id="exam-answer-error" role="alert"></p>
-                                }
-                                else
-                                {
-                                    <p id="vote-option-weight-help">وزن گزینه را با عدد صحیح از منفی ۱۰ تا ۱۰ وارد کنید.</p>
-                                    <details class="question-editor-weight-guide">
-                                        <summary>راهنمای وزن‌گذاری</summary>
-                                        <ul>
-                                            <li>اگر وزن سوال در پرسشنامه منفی باشد، وزن هر گزینه باید صفر یا مثبت باشد.</li>
-                                            <li>برای سوال‌های با بار معنایی مثبت، وزن گزینه‌های مثبت و منفی را قرینه تعیین کنید.</li>
-                                        </ul>
-                                    </details>
-                                }
+                                <p id="vote-option-weight-help">وزن گزینه را با عدد صحیح از منفی ۱۰ تا ۱۰ وارد کنید.</p>
+                                <details class="question-editor-weight-guide">
+                                    <summary>راهنمای وزن‌گذاری</summary>
+                                    <ul>
+                                        <li>اگر وزن سوال در پرسشنامه منفی باشد، وزن هر گزینه باید صفر یا مثبت باشد.</li>
+                                        <li>برای سوال‌های با بار معنایی مثبت، وزن گزینه‌های مثبت و منفی را قرینه تعیین کنید.</li>
+                                    </ul>
+                                </details>
                             </div>
                             <div class="question-editor-options-table">
                                 <div class="d-flex flex-column">
@@ -98,7 +86,7 @@
                                                     <div class="header-cell">متن گزینه</div>
                                                     <div class="header-cell text-center">انتخاب عکس</div>
                                                     <div class="header-cell text-center">اولویت</div>
-                                                    <div class="header-cell text-center">@(isExamQuestion ? "پاسخ درست" : "وزن")</div>
+                                                    <div class="header-cell text-center">وزن</div>
                                                     <div class="header-cell text-center">عملیات</div>
                                                 </div>
 
@@ -157,30 +145,20 @@
                                                         </div>
 
                                                         <div class="grid-cell d-flex justify-content-center">
-                                                            @if (isExamQuestion)
-                                                            {
-                                                                <label class="d-inline-flex align-items-center gap-2">
-                                                                    <input type="checkbox" class="form-check-input js-exam-correct-option" />
-                                                                    <span>پاسخ درست</span>
-                                                                </label>
-                                                            }
-                                                            else
-                                                            {
-                                                                <span class="question-editor-mobile-label" aria-hidden="true">وزن</span>
-                                                                <div class="input-group input-group-sm flex-nowrap" dir="ltr">
-                                                                    <button type="button" class="btn btn-light px-2 js-option-weight-step"
-                                                                            data-weight-step="-1" aria-label="کاهش وزن گزینه">
-                                                                        −
-                                                                    </button>
-                                                                    <input type="number" class="form-control form-control-solid text-center px-1 Weight"
-                                                                           name="Weight" value="@Convert.ToString(optionWeight, System.Globalization.CultureInfo.InvariantCulture)" min="-10" max="10" step="1"
-                                                                           aria-label="وزن گزینه" aria-describedby="vote-option-weight-help" required />
-                                                                    <button type="button" class="btn btn-light px-2 js-option-weight-step"
-                                                                            data-weight-step="1" aria-label="افزایش وزن گزینه">
-                                                                        +
-                                                                    </button>
-                                                                </div>
-                                                            }
+                                                            <span class="question-editor-mobile-label" aria-hidden="true">وزن</span>
+                                                            <div class="input-group input-group-sm flex-nowrap" dir="ltr">
+                                                                <button type="button" class="btn btn-light px-2 js-option-weight-step"
+                                                                        data-weight-step="-1" aria-label="کاهش وزن گزینه">
+                                                                    −
+                                                                </button>
+                                                                <input type="number" class="form-control form-control-solid text-center px-1 Weight"
+                                                                       name="Weight" value="@Convert.ToString(optionWeight, System.Globalization.CultureInfo.InvariantCulture)" min="-10" max="10" step="1"
+                                                                       aria-label="وزن گزینه" aria-describedby="vote-option-weight-help" required />
+                                                                <button type="button" class="btn btn-light px-2 js-option-weight-step"
+                                                                        data-weight-step="1" aria-label="افزایش وزن گزینه">
+                                                                    +
+                                                                </button>
+                                                            </div>
                                                         </div>
 
                                                         <div class="grid-cell text-center">
