@@ -2742,46 +2742,71 @@ $(function () {
 
 
 
-function fillOtpInputs(code) {
+function normalizeOtpDigits(value) {
+    return toLatinDigits(String(value ?? '')).replace(/[^0-9]/g, '');
+}
+
+function fillOtpInputs(code, startIndex = 0) {
+    const digits = normalizeOtpDigits(code);
     const inputs = document.querySelectorAll('.otp-input');
     if (!inputs.length) {
         const input = document.getElementById('CodeOtp');
-        if (input) input.value = code;
+        if (input) input.value = digits.slice(0, 6);
         return;
     }
 
-    inputs.forEach((input, index) => {
-        input.value = toPersianDigits(code[index] || '');
-    });
-    inputs[Math.min(code.length, inputs.length - 1)].focus();
+    // A complete SMS code always starts at the first box, regardless of focus.
+    const from = digits.length >= inputs.length ? 0 : startIndex;
+    if (from === 0) {
+        inputs.forEach(input => { input.value = ''; });
+    }
+    const available = digits.slice(0, inputs.length - from);
+    for (let i = 0; i < available.length; i++) {
+        inputs[from + i].value = toPersianDigits(available[i]);
+    }
+    inputs[Math.min(from + available.length, inputs.length - 1)]?.focus();
 }
 
 document.querySelectorAll('.otp-input').forEach((input, index, inputs) => {
-    if (index === 0) {
-        input.addEventListener('paste', event => {
-            const digits = toLatinDigits(event.clipboardData.getData('text')).replace(/[^0-9]/g, '');
-            if (!digits) return;
-            event.preventDefault();
-            fillOtpInputs(digits.slice(0, inputs.length));
-        });
-    }
+    input.addEventListener('focus', () => input.select());
 
-    input.addEventListener('input', () => {
-        const digits = toLatinDigits(input.value).replace(/[^0-9]/g, '');
-        if (index === 0 && digits.length > 1) {
-            fillOtpInputs(digits.slice(0, inputs.length));
+    input.addEventListener('paste', event => {
+        const digits = normalizeOtpDigits(event.clipboardData?.getData('text'));
+        if (!digits) return;
+        event.preventDefault();
+        fillOtpInputs(digits, index);
+    });
+
+    input.addEventListener('beforeinput', event => {
+        // iOS may deliver the complete OTP to whichever box is focused.
+        const digits = normalizeOtpDigits(event.data);
+        if (digits.length >= inputs.length && event.cancelable) {
+            event.preventDefault();
+            fillOtpInputs(digits);
+        }
+    });
+
+    input.addEventListener('input', event => {
+        const inserted = normalizeOtpDigits(event.data);
+        const digits = normalizeOtpDigits(input.value);
+        if (inserted.length >= inputs.length || digits.length >= inputs.length) {
+            fillOtpInputs(inserted.length >= inputs.length ? inserted : digits);
             return;
         }
-
-        input.value = toPersianDigits(digits.slice(0, 1));
+        // Some autofill implementations insert several digits without beforeinput.
+        if (inserted.length > 1 || (digits.length > 1 && event.data == null)) {
+            fillOtpInputs(inserted.length > 1 ? inserted : digits, index);
+            return;
+        }
+        // Keep one digit per visual box during normal typing or replacement.
+        input.value = toPersianDigits(digits ? (inserted.slice(-1) || digits.slice(-1)) : '');
         if (input.value && index < inputs.length - 1) {
             inputs[index + 1].focus();
         }
     });
 
-    input.addEventListener('keydown', (e) => {
-        // با backspace برگرد به قبلی
-        if (e.key === 'Backspace' && input.value === '' && index > 0) {
+    input.addEventListener('keydown', event => {
+        if (event.key === 'Backspace' && input.value === '' && index > 0) {
             inputs[index - 1].focus();
         }
     });
