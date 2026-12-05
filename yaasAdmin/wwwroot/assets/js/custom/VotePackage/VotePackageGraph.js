@@ -133,7 +133,7 @@ window.createVotePackageDesigner = function () {
     function closePicker() {
         picker.remove();
         wizard.hidden = false;
-        changePurposeButton.focus();
+        if (!changePurposeButton.hidden && !changePurposeButton.disabled) changePurposeButton.focus();
     }
 
     function renderSteps(nav, steps, descriptions) {
@@ -157,6 +157,12 @@ window.createVotePackageDesigner = function () {
 
     function updateProgress(position) {
         const steps = wizard.querySelectorAll('.vp-step');
+        // Use the original step ID: exam and data forms omit some steps.
+        if (changePurposeButton) {
+            const isSettingsStep = steps[position - 1]?.dataset.originalStep === '1';
+            changePurposeButton.hidden = !isSettingsStep;
+            changePurposeButton.disabled = !isSettingsStep;
+        }
         steps.forEach((step, index) => {
             if (index + 1 === position) step.setAttribute('aria-current', 'step');
             else step.removeAttribute('aria-current');
@@ -204,6 +210,7 @@ window.createVotePackageDesigner = function () {
         continueButton.disabled = !picker.querySelector('input:checked');
         continueButton.addEventListener('click', openWizard);
         changePurposeButton.addEventListener('click', () => {
+            if (changePurposeButton.hidden || changePurposeButton.disabled) return;
             options.forEach(input => { input.checked = Number(input.value) === packageType; });
             continueButton.textContent = 'تأیید نوع فرم';
             cancelButton.hidden = false;
