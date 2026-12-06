@@ -77,7 +77,7 @@
                             <h3 class="question-editor-section-title">گزینه‌های سوال</h3>
                             <div class="question-editor-option-guide">
                                 <p id="vote-option-priority-help">اولویت، ترتیب نمایش گزینه‌ها را مشخص می‌کند.</p>
-                                <p id="vote-option-weight-help">وزن گزینه را با عدد صحیح از منفی ۱۰ تا ۱۰ وارد کنید.</p>
+                                <p id="vote-option-weight-help">وزن گزینه را از منفی ۱۰ تا ۱۰ با گام ۰٫۵ وارد کنید.</p>
                                 <details class="question-editor-weight-guide">
                                     <summary>راهنمای وزن‌گذاری</summary>
                                     <ul>
@@ -173,7 +173,7 @@
                                                                             −
                                                                         </button>
                                                                         <input type="number" class="form-control form-control-solid text-center px-1 Weight"
-                                                                               name="Weight" value="@savedWeight" min="-10" max="10" step="1"
+                                                                               name="Weight" value="@savedWeight" min="-10" max="10" step="0.5"
                                                                                aria-label="وزن گزینه" aria-describedby="vote-option-weight-help" required="@(!string.IsNullOrEmpty(savedWeight))" />
                                                                         <button type="button" class="btn btn-light px-2 js-option-weight-step"
                                                                                 data-weight-step="1" aria-label="افزایش وزن گزینه">
@@ -254,7 +254,7 @@
                                                                         −
                                                                     </button>
                                                                     <input type="number" class="form-control form-control-solid text-center px-1 Weight"
-                                                                           name="Weight" value="1" min="-10" max="10" step="1"
+                                                                           name="Weight" value="1" min="-10" max="10" step="0.5"
                                                                            aria-label="وزن گزینه" aria-describedby="vote-option-weight-help" required />
                                                                     <button type="button" class="btn btn-light px-2 js-option-weight-step"
                                                                             data-weight-step="1" aria-label="افزایش وزن گزینه">
