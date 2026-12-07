@@ -1,16 +1,24 @@
 
 
 
+@{
+    var systemTitle = System.Convert.ToString(ViewData["Title"]);
+    if (string.IsNullOrWhiteSpace(systemTitle))
+    {
+        systemTitle = "سامانه یاس ارغوانی";
+    }
+}
+
 <!DOCTYPE html>
 <html lang="en-US">
 <head>
-    <title> سیستم جامع نظرسنجی یاس ارغوانی</title>
+    <title>@systemTitle</title>
 
     <meta charset="UTF-8">
     @* <meta name="viewport" content="width=device-width, initial-scale=1"> *@
     <meta charset="utf-8">
-    <meta name="title" content=" سامانه نظرسنجی یاس ارغوانی">
-    <meta name="description" content="  سامانه نظرسنجی یاس ارغوانی">
+    <meta name="title" content="@systemTitle">
+    <meta name="description" content="@systemTitle">
 
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
 
@@ -18,7 +26,7 @@
     @* <link rel="icon" type="image/svg+xml" href="~/images/favicon.svg" /> *@
     <link rel="shortcut icon" href="~/yaasLogo.png" />
     @* <link rel="apple-touch-icon" sizes="180x180" href="~/images/apple-touch-icon.png" /> *@
-    <meta name="سامانه نظرسنجی یاس ارغوانی" content="Survey.bankMellat" />
+    <meta name="@systemTitle" content="Survey.bankMellat" />
      
     <link href="../css/style.css" rel="stylesheet" />
     @* <link href="../css/style.css?V=@DateTime.Now.Ticks" rel="stylesheet" /> *@
