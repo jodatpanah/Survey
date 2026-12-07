@@ -1,5 +1,19 @@
 @{
     Layout = "_Layout";
+    // Error/status views may receive a message-only model.
+    object pageModel = Model;
+    var packageData = pageModel?.GetType().GetProperty("VotePackageData")?.GetValue(pageModel);
+    var rawPackageType = ViewData["PackageType"]
+        ?? packageData?.GetType().GetProperty("PackageType")?.GetValue(packageData)
+        ?? pageModel?.GetType().GetProperty("PackageType")?.GetValue(pageModel);
+    var packageTypeCode = rawPackageType is System.Enum packageTypeEnum
+        ? System.Convert.ToInt32(packageTypeEnum)
+        : (int.TryParse(System.Convert.ToString(rawPackageType), out var parsedPackageType) ? parsedPackageType : 0);
+    var systemTitle = packageTypeCode == 1 ? "سامانه نظرسنجی یاس ارغوانی"
+        : packageTypeCode == 2 ? "سامانه آزمون یاس ارغوانی"
+        : packageTypeCode == 3 ? "سامانه ثبت اطلاعات یاس ارغوانی"
+        : "سامانه یاس ارغوانی";
+    ViewData["Title"] = systemTitle;
 }
 
 
@@ -30,7 +44,7 @@
                 <img class="mellat192" src="~/images/Logo/logo-yaas.png" />
                 <span></span>
             </h2>
-            <h1 class="text3 animatTop2"> سامانه نظرسنجی یاس ارغوانی</h1>
+            <h1 class="text3 animatTop2">@systemTitle</h1>
         </div>
     </div>
 </div>
@@ -58,7 +72,7 @@
                         @* <img class="mellat192" src="~/images/Logo/logo-yaas.png" /> *@
                         <span></span>
                     </h2>
-                    <h1 class="text3 animatTop2"> سامانه نظرسنجی یاس ارغوانی</h1>
+                    <h1 class="text3 animatTop2">@systemTitle</h1>
                 </div>
             </div>
             <div class="DataBox notFound" style="bottom: -100px;">
