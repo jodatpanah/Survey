@@ -16,83 +16,34 @@
     ViewData["Title"] = systemTitle;
 }
 
-
-
-
-
-
-
-<div class="DesktopBox">
-    <div class="background background-desktop">
-        @* <span></span>
-        <span></span>
-        <span></span>
-        <span></span>
-        <span></span>
-        <span></span>
-        <span></span> *@
-
-    </div>
-    <div class="overlay">
-    </div>
-    <div class="DeskTopData HaveAnimation">
-        <figure class="ServicesImage">
-            <img class="mellat192" src="~/images/logo/logo png-10.png" />
-        </figure>
-        <div class="form-title StartPage" id="signup">
-            <h2 class="text1 animatTop">
-                <img class="mellat192" src="~/images/Logo/logo-yaas.png" />
-                <span></span>
-            </h2>
-            <h1 class="text3 animatTop2">@systemTitle</h1>
+<div class="starterVotepackage survey-error-page" dir="rtl">
+    <div class="survey-welcome-screen">
+        <div class="survey-welcome-hero">
+            <img src="~/images/Logo/logo-yaas.png"
+                 alt="یاس ارغوانی"
+                 class="survey-welcome-logo" />
         </div>
-    </div>
-</div>
-<div class="form-structor ">
-    <div class="background background-mobile">
-        @* <span></span>
-        <span></span>
-        <span></span>
-        <span></span>
-        <span></span>
-        <span></span>
-        <span></span> *@
 
-    </div>
-    <div class="overlay"></div>
-    <div class="HaveAnimation start-animation">
-        <div class="dataFirsPage slide-up">
-            <div class="MobileTopData">
-                <figure class="ServicesImage">
-                    <img class="mellat192" src="~/images/logo/logo png-10.png" />
-                </figure>
-                <div class="form-title StartPage" id="signup">
+        <div class="survey-welcome-panel">
+            <div class="survey-welcome-panel-content">
+                <div class="survey-error-icon" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" width="56" height="56" fill="none" focusable="false">
+                        <circle cx="32" cy="32" r="29" fill="#FDEBEC" />
+                        <path d="M28.5 15.5a4 4 0 0 1 7 0l17 30a4 4 0 0 1-3.5 6H15a4 4 0 0 1-3.5-6l17-30Z"
+                              fill="#FFFFFF" stroke="#BC4350" stroke-width="2.5" stroke-linejoin="round" />
+                        <path d="M32 26v10" stroke="#BC4350" stroke-width="3.5" stroke-linecap="round" />
+                        <circle cx="32" cy="43" r="2" fill="#BC4350" />
+                    </svg>
+                </div>
 
-                    <h2 class="text1 animatTop">
-                        @* <img class="mellat192" src="~/images/Logo/logo-yaas.png" /> *@
+                <div class="survey-welcome-copy" role="alert" aria-labelledby="surveyStatusTitle" tabindex="0">
+                    <h1 id="surveyStatusTitle" class="survey-welcome-title">@systemTitle</h1>
+                    <div class="survey-welcome-divider" aria-hidden="true">
                         <span></span>
-                    </h2>
-                    <h1 class="text3 animatTop2">@systemTitle</h1>
-                </div>
-            </div>
-            <div class="DataBox notFound" style="bottom: -100px;">
-                <div id="box">
-                    <div class="notFoundPage">
-                        <div style="display:block; padding-top:108px;">
-                            <div class="p404">
-                                <div class="face"><span class="eyes">:</span><span class="mouth">(</span></div>
-                                <p class="message">
-                                    <img style="width: 40px;" src="~/images/eblue-and-gold-th.png" />@Model.Message
-                                </p>
-
-                            </div>
-
-                        </div>
                     </div>
+                    <div class="survey-welcome-message survey-error-message">@Model.Message</div>
                 </div>
-
             </div>
         </div>
     </div>
 </div>
-
