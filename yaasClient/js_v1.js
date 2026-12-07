@@ -44,6 +44,54 @@ function clientPackageType() {
     return Number(document.getElementById('PackageType')?.value) || 1;
 }
 
+// Keep the shuffled display order for each question for this exam attempt only.
+const examOptionOrderCache = new Map();
+
+function clientOrderedChoiceItems(question) {
+    const items = Array.isArray(question?.voteQuestionItemDtoList)
+        ? question.voteQuestionItemDtoList : [];
+    if (clientPackageType() !== 2 || Number(question?.voteQuestionTypeId) !== 1 || items.length < 2) {
+        return items;
+    }
+
+    const detailId = question.votePackageDetailId;
+    if (detailId == null || String(detailId).trim() === '') return items;
+
+    // Cache IDs only, never modify the original API objects or their weights.
+    const byId = new Map();
+    for (const item of items) {
+        const id = item?.voteQuestionItemId;
+        if (id == null || String(id).trim() === '' || byId.has(String(id))) return items;
+        byId.set(String(id), item);
+    }
+
+    const key = String(detailId);
+    const cached = examOptionOrderCache.get(key) || [];
+    const order = cached.filter(id => byId.has(id));
+    const known = new Set(order);
+    const newIds = Array.from(byId.keys()).filter(id => !known.has(id));
+
+    // Fisher-Yates: the first render shuffles all IDs. Later renders preserve
+    // the existing order even if the API returns options in a different order.
+    for (let i = newIds.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newIds[i], newIds[j]] = [newIds[j], newIds[i]];
+    }
+
+    order.push(...newIds);
+    examOptionOrderCache.set(key, order);
+    return order.map(id => byId.get(id));
+}
+
+function clientSavedChoiceIds(answer) {
+    const items = answer?.VoteAnswerDetailQuestionItem;
+    if (!Array.isArray(items)) return [];
+    return Array.from(new Set(items
+        .map(item => item?.VoteQuestionItemId ?? item?.voteQuestionItemId)
+        .filter(id => id != null && String(id).trim() !== '')
+        .map(String)));
+}
+
 function clientCancelAutoAdvance() {
     window.clearTimeout(clientAutoAdvanceTimeout);
     clientAutoAdvanceTimeout = null;
@@ -2010,6 +2058,7 @@ function StartVotePackage() {
             updateEstimatedProgress(
                 data?.data?.estimatedProgress
             );
+            examOptionOrderCache.clear();
             GetTypeQuestionAndLoadDetails(data)
             setTextareaRowsByMaxLength();
 
@@ -2276,8 +2325,8 @@ function GetTypeQuestionAndLoadDetails(data) {
 
         //انتخابی
         case 1:
+            var items = clientOrderedChoiceItems(data.data);
             if (data.data.displayType == 2) {
-                var items = data.data.voteQuestionItemDtoList || [];
                 var questionTitle = data.data.title || "انتخاب کنید";
                 var uniqueId = data.data.voteQuestionId || Math.floor(Math.random() * 10000);
                 var selectionMode = data.data.upperLimitChosenCount > 1 ? "multiple" : "single";
@@ -2366,8 +2415,8 @@ function GetTypeQuestionAndLoadDetails(data) {
                 $('.LimitDataDetails').empty();
 
                 if (data.data.upperLimitChosenCount > 1) {
-                    for (var option = 0; option < data.data.voteQuestionItemDtoList.length; option++) {
-                        var item = data.data.voteQuestionItemDtoList[option];
+                    for (var option = 0; option < items.length; option++) {
+                        var item = items[option];
                         var imgSrc = item.imageUrl;
                         var titleHtml = item.title ? item.title : '';
 
@@ -2386,8 +2435,8 @@ function GetTypeQuestionAndLoadDetails(data) {
                         );
                     }
                 } else {
-                    for (var option = 0; option < data.data.voteQuestionItemDtoList.length; option++) {
-                        var item = data.data.voteQuestionItemDtoList[option];
+                    for (var option = 0; option < items.length; option++) {
+                        var item = items[option];
                         var imgSrc = item.imageUrl;
                         var titleHtml = item.title ? item.title : '';
 
@@ -7228,9 +7277,10 @@ function GetIdQuestionAndLoadAnswear(
 
         //انتخابی
         case 1:
+            var items = clientOrderedChoiceItems(data.data);
+            var savedChoiceIds = clientSavedChoiceIds(CurrentQuestion);
             if (data.data.displayType == 2) {
                 $('#DetailsQuestion').empty();
-                var items = data.data.voteQuestionItemDtoList || [];
                 var questionTitle = data.data.title || "انتخاب کنید";
                 var uniqueId = data.data.voteQuestionId || Math.floor(Math.random() * 10000);
 
@@ -7238,24 +7288,17 @@ function GetIdQuestionAndLoadAnswear(
                 var selectionMode = data.data.upperLimitChosenCount > 1 ? "multiple" : "single";
                 var isMultiple = selectionMode === "multiple";
                 var maxSelection = data.data.upperLimitChosenCount || "";
+                var minSelection = data.data.lowerLimitChosenCount || "";
                 var closeOnSelect = !isMultiple;
                 var searchable = true;
 
                 // استخراج پاسخ‌های قبلی
-                var preSelectedItems = [];
-                var preSelectedIds = [];
-                if (CurrentQuestion && CurrentQuestion.VoteAnswerDetailQuestionItem.length) {
-                    for (var j = 0; j < CurrentQuestion.VoteAnswerDetailQuestionItem.length; j++) {
-                        var sId = CurrentQuestion.VoteAnswerDetailQuestionItem[j].VoteQuestionItemId;
-                        preSelectedIds.push(String(sId));
-
-                        // پیدا کردن متن گزینه برای نمایش در تگ‌ها
-                        var foundItem = items.find(function (i) { return i.voteQuestionItemId == sId; });
-                        if (foundItem) {
-                            preSelectedItems.push({ val: sId, label: foundItem.title });
-                        }
-                    }
-                }
+                var preSelectedItems = savedChoiceIds.map(function (id) {
+                    var item = items.find(function (option) { return String(option.voteQuestionItemId) === id; });
+                    return item ? { val: id, label: item.title } : null;
+                }).filter(Boolean);
+                if (!isMultiple) preSelectedItems = preSelectedItems.slice(0, 1);
+                var preSelectedIds = preSelectedItems.map(function (item) { return item.val; });
 
                 var placeholderText = isMultiple ? "جستجو و انتخاب گزینه‌ها..." : "جستجو و انتخاب گزینه...";
 
@@ -7265,6 +7308,7 @@ function GetIdQuestionAndLoadAnswear(
                      id="container-${uniqueId}" 
                      data-selection-mode="${selectionMode}" 
                      data-max-selection="${maxSelection}"
+                     data-min-selection="${minSelection}"
                      data-close-on-select="${closeOnSelect}"
                      data-searchable="${searchable}">
          
@@ -7317,78 +7361,31 @@ function GetIdQuestionAndLoadAnswear(
                 initMobileCombobox(uniqueId, preSelectedItems);
             } else {
                 $('#DetailsQuestion').empty();
+                $('.LimitDataDetails').empty();
 
-                if (data.data.upperLimitChosenCount > 1) {
-                    for (var option = 0; option < data.data.voteQuestionItemDtoList.length; option++) {
-                        $('#DetailsQuestion').append(' <div class="inputGroup checkbox"><input class="multiType" id="voteQuestionItem' + option + '" name="voteQuestionItem" value="'
-                            + data.data.voteQuestionItemDtoList[option].voteQuestionItemId + '" type="checkbox" /><label for="voteQuestionItem' + option + '"> '
-                            + data.data.voteQuestionItemDtoList[option].title + (data.data.voteQuestionItemDtoList[option].imageUrl ?
-                                '<div class="vote-option-image-wrapper">' +
-                                '<img class="vote-option-image" src="' + data.data.voteQuestionItemDtoList[option].imageUrl + '" alt="" />' +
-                                '<span class="zoom-icon">' + zoomSvg + '</span>' +
-                                '</div>' : '') + '  </label></div > ');
+                var multipleChoices = data.data.upperLimitChosenCount > 1;
+                var selectedIds = new Set(multipleChoices ? savedChoiceIds : savedChoiceIds.slice(0, 1));
 
-                        for (var ItemSelected = 0; ItemSelected < CurrentQuestion.VoteAnswerDetailQuestionItem.length; ItemSelected++) {
+                for (var option = 0; option < items.length; option++) {
+                    var item = items[option];
+                    var imgSrc = item.imageUrl;
+                    var titleHtml = item.title ? item.title : '';
+                    var checked = selectedIds.has(String(item.voteQuestionItemId)) ? ' checked="checked"' : '';
 
-                            var ThisChecked = CurrentQuestion.VoteAnswerDetailQuestionItem[ItemSelected].VoteQuestionItemId;
-
-                            if (ThisChecked == data.data.voteQuestionItemDtoList[option].voteQuestionItemId) {
-                                $('input#voteQuestionItem' + option + '').prop('checked', true);
-                            }
-                        }
-                    }
-                }
-                else {
-
-                    for (var option = 0; option < data.data.voteQuestionItemDtoList.length; option++) {
-                        if (CurrentQuestion.VoteAnswerDetailQuestionItem.length !== 0) {
-                            if (CurrentQuestion.VoteAnswerDetailQuestionItem[0].VoteQuestionItemId == data.data.voteQuestionItemDtoList[option].voteQuestionItemId) {
-                                $('#DetailsQuestion').append(' <div class="inputGroup"><input id="voteQuestionItem' + option + '" name="voteQuestionItem" value="'
-                                    + data.data.voteQuestionItemDtoList[option].voteQuestionItemId + '" type="radio" checked="checked" /><label for="voteQuestionItem' + option + '"> '
-                                    + data.data.voteQuestionItemDtoList[option].title + (data.data.voteQuestionItemDtoList[option].imageUrl ?
-                                        '<div class="vote-option-image-wrapper">' +
-                                        '<img class="vote-option-image" src="' + data.data.voteQuestionItemDtoList[option].imageUrl + '" alt="" />' +
-                                        '<span class="zoom-icon">' + zoomSvg + '</span>' +
-                                        '</div>' : '') + '  </label></div > ');
-                            }
-                            else {
-                                $('#DetailsQuestion').append(' <div class="inputGroup"><input id="voteQuestionItem' + option + '" name="voteQuestionItem" value="'
-                                    + data.data.voteQuestionItemDtoList[option].voteQuestionItemId + '" type="radio" /><label for="voteQuestionItem' + option + '"> '
-                                    + data.data.voteQuestionItemDtoList[option].title + (data.data.voteQuestionItemDtoList[option].imageUrl ?
-                                        '<div class="vote-option-image-wrapper">' +
-                                        '<img class="vote-option-image" src="' + data.data.voteQuestionItemDtoList[option].imageUrl + '" alt="" />' +
-                                        '<span class="zoom-icon">' + zoomSvg + '</span>' +
-                                        '</div>' : '') + '  </label></div > ');
-                            }
-                        } else {
-
-
-                            if (data.data.upperLimitChosenCount > 1) {
-                                for (var option = 0; option < data.data.voteQuestionItemDtoList.length; option++) {
-                                    $('#DetailsQuestion').append(' <div class="inputGroup checkbox"><input class="multiType" id="voteQuestionItem' + option + '" name="voteQuestionItem" value="'
-                                        + data.data.voteQuestionItemDtoList[option].voteQuestionItemId + '" type="checkbox" /><label for="voteQuestionItem' + option + '"> '
-                                        + data.data.voteQuestionItemDtoList[option].title + (data.data.voteQuestionItemDtoList[option].imageUrl ?
-                                            '<div class="vote-option-image-wrapper">' +
-                                            '<img class="vote-option-image" src="' + data.data.voteQuestionItemDtoList[option].imageUrl + '" alt="" />' +
-                                            '<span class="zoom-icon">' + zoomSvg + '</span>' +
-                                            '</div>' : '') + '  </label></div > ');
-
-                                }
-                            } else {
-                                for (var option = 0; option < data.data.voteQuestionItemDtoList.length; option++) {
-                                    $('#DetailsQuestion').append(' <div class="inputGroup"><input id="voteQuestionItem' + option + '" name="voteQuestionItem" value="'
-                                        + data.data.voteQuestionItemDtoList[option].voteQuestionItemId + '" type="radio" /><label for="voteQuestionItem' + option + '"> '
-                                        + data.data.voteQuestionItemDtoList[option].title + (data.data.voteQuestionItemDtoList[option].imageUrl ?
-                                            '<div class="vote-option-image-wrapper">' +
-                                            '<img class="vote-option-image" src="' + data.data.voteQuestionItemDtoList[option].imageUrl + '" alt="" />' +
-                                            '<span class="zoom-icon">' + zoomSvg + '</span>' +
-                                            '</div>' : '') + '  </label></div > ');
-                                }
-                            }
-
-                        }
-
-                    }
+                    $('#DetailsQuestion').append(
+                        '<div class="inputGroup' + (multipleChoices ? ' checkbox' : '') + '">' +
+                        '<input' + (multipleChoices ? ' class="multiType"' : '') +
+                        ' id="voteQuestionItem' + option + '" name="voteQuestionItem" value="' + item.voteQuestionItemId +
+                        '" type="' + (multipleChoices ? 'checkbox' : 'radio') + '"' + checked + ' />' +
+                        '<label for="voteQuestionItem' + option + '">' + titleHtml +
+                        (imgSrc ?
+                            '<div class="vote-option-image-wrapper">' +
+                            '<img class="vote-option-image" src="' + imgSrc + '" alt="" />' +
+                            '<span class="zoom-icon">' + zoomSvg + '</span>' +
+                            '</div>' : '') +
+                        '</label>' +
+                        '</div>'
+                    );
                 }
                 $('.LimitDataDetails').append('<input id="voteQuestionItemMin" value="' + data.data.lowerLimitChosenCount + '" type="hidden" /> <input id="voteQuestionItemMax" value="' + data.data.upperLimitChosenCount + '" type="hidden" />')
             }
@@ -10289,7 +10286,7 @@ function checkAnswearCondition(
                             ) {
 
                                 return {
-                                    voteQuestionItemId:
+                                    VoteQuestionItemId:
                                         id
                                 };
 
