@@ -9607,3 +9607,59 @@ textarea.inputFildText.composition-short-text {
     .starterVotepackage.exam-welcome .survey-welcome-title { padding-block: 8px; }
     .starterVotepackage.exam-welcome .survey-welcome-panel-content { padding-top: 12px; }
 }
+
+
+/* Error view: reuse the welcome layout without its start action. */
+.starterVotepackage.survey-error-page .survey-welcome-panel-content {
+    justify-content: center;
+    gap: 16px;
+    padding-block: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-bottom));
+}
+
+.starterVotepackage.survey-error-page .survey-error-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 76px;
+    height: 76px;
+    border-radius: 24px;
+    background: #fff3f4;
+}
+
+.starterVotepackage.survey-error-page .survey-welcome-copy {
+    max-height: 100%;
+}
+
+.starterVotepackage.survey-error-page .survey-welcome-title {
+    padding-block: 4px;
+}
+
+.starterVotepackage.survey-error-page .survey-welcome-divider span {
+    background: #bc4350;
+}
+
+.starterVotepackage.survey-error-page .survey-error-message {
+    text-align: center !important;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    font-size: 15px !important;
+    color: #41474a !important;
+}
+
+@media (max-height: 26rem) {
+    .starterVotepackage.survey-error-page .survey-welcome-panel-content {
+        gap: 8px;
+        padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom));
+    }
+
+    .starterVotepackage.survey-error-page .survey-error-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+    }
+
+    .starterVotepackage.survey-error-page .survey-error-icon svg {
+        width: 44px;
+        height: 44px;
+    }
+}
