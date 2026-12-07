@@ -9609,143 +9609,119 @@ textarea.inputFildText.composition-short-text {
 }
 
 
-/* Error and Survey status views: one continuous background, balanced content. */
-.starterVotepackage.survey-error-page {
-    background: linear-gradient(180deg, rgba(247, 246, 249, .08) 0%, rgba(247, 246, 249, .32) 48%, rgba(247, 246, 249, .58) 100%), url('/images/survey-welcome-bg-optimized.webp') center / cover no-repeat !important;
-    overflow-y: auto !important;
-    overscroll-behavior-y: contain;
-    display: block;
+/* Standalone status screen: no dependency on welcome or login layout. */
+.yaas-status-page {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: #f3f1f5 url('/images/survey-welcome-bg-optimized.webp') center / cover no-repeat;
+    font-family: iransansweb_medium, Tahoma, sans-serif;
+    color: #24232a;
+    direction: rtl;
 }
+.yaas-status-page *,
+.yaas-status-page *::before,
+.yaas-status-page *::after { box-sizing: border-box; }
 
-.starterVotepackage.survey-error-page .survey-welcome-screen {
-    box-sizing: border-box;
-    height: auto;
-    min-height: 100%;
-    overflow: visible;
-    align-items: center;
-    justify-content: center;
-    gap: clamp(36px, 6vh, 60px);
-    padding: max(48px, calc(env(safe-area-inset-top) + 32px)) 20px max(56px, calc(env(safe-area-inset-bottom) + 32px));
-}
-
-.starterVotepackage.survey-error-page .survey-welcome-hero {
+.yaas-status-page .yaas-status-shell {
     box-sizing: border-box;
     display: flex;
-    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(36px, 7vh, 68px);
     width: 100%;
-    max-height: none;
+    min-height: 100%;
+    padding: max(48px, env(safe-area-inset-top)) 24px max(48px, env(safe-area-inset-bottom));
+}
+.yaas-status-page .yaas-status-brand {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: none;
+    width: 100%;
+    margin: 0;
     padding: 0;
     background: none;
-    overflow: visible;
 }
-
-.starterVotepackage.survey-error-page .survey-welcome-hero::before,
-.starterVotepackage.survey-error-page .survey-welcome-hero::after {
-    display: none;
-}
-
-.starterVotepackage.survey-error-page .survey-welcome-logo {
+.yaas-status-page .yaas-status-logo {
     display: block;
-    width: min(250px, 65vw);
+    width: min(290px, 76vw);
+    max-width: 100%;
     height: auto;
     max-height: none;
     object-fit: contain;
-    position: relative;
-    z-index: 1;
-    filter: drop-shadow(0 10px 24px rgba(35, 30, 38, .12));
-}
-
-.starterVotepackage.survey-error-page .survey-welcome-panel {
-    box-sizing: border-box;
-    flex: 0 0 auto;
-    width: 100%;
-    max-width: 520px;
-    min-height: 0;
     margin: 0 auto;
+}
+.yaas-status-page .yaas-status-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: none;
+    width: 100%;
+    max-width: 500px;
+    margin: 0;
+    padding: 30px 24px 34px;
     border-radius: 26px;
-    border: 1px solid rgba(255, 255, 255, .85);
-    background: rgba(255, 255, 255, .97);
-    box-shadow: 0 18px 54px rgba(35, 30, 38, .13);
-    overflow: visible;
+    border: 1px solid rgba(255,255,255,.9);
+    background: #fff;
+    box-shadow: 0 16px 48px rgba(40,28,48,.12);
+    text-align: center;
 }
-
-.starterVotepackage.survey-error-page .survey-welcome-panel-content {
-    justify-content: flex-start;
-    gap: 14px;
-    padding: 28px 24px 32px;
-}
-
-.starterVotepackage.survey-error-page .survey-error-icon {
+.yaas-status-page .yaas-status-icon {
     display: grid;
     place-items: center;
-    flex: 0 0 auto;
-    width: 72px;
-    height: 72px;
+    flex: none;
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 20px;
     border-radius: 22px;
     background: #fff3f4;
 }
-
-.starterVotepackage.survey-error-page .survey-welcome-copy {
-    flex: 0 0 auto;
-    overflow: visible;
-    max-height: none;
+.yaas-status-page .yaas-status-icon svg {
+    display: block;
+    width: 56px;
+    height: 56px;
 }
-
-.starterVotepackage.survey-error-page .survey-welcome-title {
-    padding-block: 0;
-    font-size: clamp(18px, 4.2vw, 22px);
+.yaas-status-page .yaas-status-copy { width: 100%; }
+.yaas-status-page .yaas-status-title {
+    margin: 0;
+    padding: 0;
+    color: #24232a;
+    font-size: clamp(18px, 4.5vw, 22px);
+    font-weight: 700;
     line-height: 1.65;
+    overflow-wrap: anywhere;
 }
-
-.starterVotepackage.survey-error-page .survey-welcome-divider {
-    margin: 10px auto 14px;
+.yaas-status-page .yaas-status-divider {
+    display: block;
+    width: 36px;
+    height: 3px;
+    border-radius: 3px;
+    margin: 16px auto;
+    background: #dcb0b5;
 }
-
-.starterVotepackage.survey-error-page .survey-welcome-divider span {
-    background: #bc4350;
-}
-
-.starterVotepackage.survey-error-page .survey-error-message {
-    text-align: center !important;
+.yaas-status-page .yaas-status-message {
+    margin: 0;
+    padding: 0;
+    font-size: 15px;
+    line-height: 2;
+    font-weight: 400;
+    color: #52515a;
+    text-align: center;
     white-space: pre-line;
     overflow-wrap: anywhere;
-    font-size: 15px !important;
-    color: #41474a !important;
 }
-
-@media (min-width: 768px) and (min-height: 27rem) {
-    .starterVotepackage.survey-error-page .survey-welcome-logo {
-        width: 280px;
-    }
-
-    .starterVotepackage.survey-error-page .survey-welcome-panel-content {
-        padding: 34px 32px 38px;
-    }
+@media (min-width: 768px) {
+    .yaas-status-page .yaas-status-logo { width: 320px; }
+    .yaas-status-page .yaas-status-card { padding: 34px 32px 38px; }
 }
-
-@media (max-height: 26rem) {
-    .starterVotepackage.survey-error-page .survey-welcome-screen {
-        gap: 24px;
-        padding-block: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-bottom));
-    }
-
-    .starterVotepackage.survey-error-page .survey-welcome-logo {
-        width: 160px;
-    }
-
-    .starterVotepackage.survey-error-page .survey-welcome-panel-content {
-        gap: 8px;
-        padding: 18px 20px 20px;
-    }
-
-    .starterVotepackage.survey-error-page .survey-error-icon {
-        width: 52px;
-        height: 52px;
-        border-radius: 16px;
-    }
-
-    .starterVotepackage.survey-error-page .survey-error-icon svg {
-        width: 44px;
-        height: 44px;
-    }
+@media (max-height: 420px) {
+    .yaas-status-page .yaas-status-shell { gap: 24px; padding-block: 24px; }
+    .yaas-status-page .yaas-status-logo { width: min(190px, 65vw); }
+    .yaas-status-page .yaas-status-card { padding: 20px; }
+    .yaas-status-page .yaas-status-icon { width: 56px; height: 56px; margin-bottom: 12px; }
+    .yaas-status-page .yaas-status-icon svg { width: 44px; height: 44px; }
 }
