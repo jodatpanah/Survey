@@ -545,6 +545,7 @@ function sendOtpCodeSms(VoterLoginMethodType) {
             if (data.success) {
                 $('.LoginStep1').addClass('d-none');
                 $('.LoginStep2').removeClass('d-none');
+                initializeBankOtpInputs();
                 $('.base-timer').removeClass('hidden');
                 $('#textotpCodeBox').addClass('hidden');
                 $('.alertFild').text('');
@@ -2696,7 +2697,7 @@ $(function () {
 
 
 
-// Manual entry and clipboard paste only; no WebOTP or autofill polling.
+// Manual entry and clipboard paste; no WebOTP API or polling.
 const bankOtpBoundInputs = new WeakSet();
 
 function normalizeOtpDigits(value) {
@@ -2710,8 +2711,30 @@ function bankOtpPersianDigits(value) {
     return String(value).replace(/[0-9]/g, digit => String.fromCharCode(1776 + Number(digit)));
 }
 
+function readBankOtpTransfer(transfer) {
+    if (!transfer || typeof transfer.getData !== 'function') return '';
+    try {
+        return transfer.getData('text/plain') || transfer.getData('text') || '';
+    } catch {
+        return '';
+    }
+}
+
+function distributeBankOtpDigits(inputs, index, value, focus = true) {
+    const digits = normalizeOtpDigits(value);
+    if (!digits || !inputs.length) return;
+    const start = digits.length >= inputs.length ? 0 : index;
+    const available = digits.slice(0, inputs.length - start);
+    if (available.length === inputs.length) {
+        inputs.forEach(box => { box.value = ''; });
+    }
+    for (let j = 0; j < available.length; j++) {
+        inputs[start + j].value = bankOtpPersianDigits(available[j]);
+    }
+    if (focus) inputs[Math.min(start + available.length, inputs.length - 1)]?.focus();
+}
+
 function initializeBankOtpInputs() {
-    // Override the existing Razor autocomplete hints without changing the view.
     document.querySelectorAll('.otp-input, #CodeOtp, #otpHidden').forEach(input => {
         input.setAttribute('autocomplete', 'off');
     });
@@ -2720,32 +2743,53 @@ function initializeBankOtpInputs() {
         if (bankOtpBoundInputs.has(input)) return;
         bankOtpBoundInputs.add(input);
         input.setAttribute('inputmode', 'numeric');
-        input.maxLength = 1;
+        // Mobile keyboards can insert clipboard text as ordinary input.
+        // Do not truncate it to one digit before JS has a chance to distribute it.
+        input.removeAttribute('maxlength');
+        input.removeAttribute('onkeypress');
         input.setAttribute('aria-label', 'رقم ' + bankOtpPersianDigits(index + 1) + ' کد تأیید');
 
-        // Accept Persian, Arabic and Latin digits through the input handler.
-        input.removeAttribute('onkeypress');
-        input.addEventListener('focus', () => input.select());
-        input.addEventListener('input', () => {
-            input.value = bankOtpPersianDigits(normalizeOtpDigits(input.value).slice(0, 1));
+        input.addEventListener('focus', () => {
+            if (input.value) input.select();
+        });
+
+        input.addEventListener('paste', event => {
+            const text = readBankOtpTransfer(event.clipboardData);
+            // Without accessible clipboard text, allow the browser's native insertion.
+            if (!text || !event.cancelable) return;
+            event.preventDefault();
+            distributeBankOtpDigits(inputs, index, text);
+        });
+
+        input.addEventListener('beforeinput', event => {
+            if (event.inputType !== 'insertFromPaste' || !event.cancelable) return;
+            const text = readBankOtpTransfer(event.dataTransfer) || event.data;
+            if (!text) return;
+            event.preventDefault();
+            distributeBankOtpDigits(inputs, index, text);
+        });
+
+        input.addEventListener('input', event => {
+            if (event.isComposing) return;
+            const inserted = normalizeOtpDigits(event.data || readBankOtpTransfer(event.dataTransfer));
+            const value = normalizeOtpDigits(input.value);
+            // Covers keyboard clipboard suggestions and native paste without ClipboardEvent data.
+            if (inserted.length > 1 || (value.length > 1 && inserted.length !== 1)) {
+                distributeBankOtpDigits(inputs, index, inserted.length > 1 ? inserted : value);
+                return;
+            }
+            // One digit per box for normal typing, including edits to existing values.
+            input.value = bankOtpPersianDigits(value ? (inserted || value.slice(-1)) : '');
             if (input.value && index < inputs.length - 1) {
                 inputs[index + 1].focus();
             }
         });
-        input.addEventListener('paste', event => {
-            event.preventDefault();
-            const digits = normalizeOtpDigits(event.clipboardData?.getData('text'));
-            if (!digits) return;
-            const start = digits.length >= inputs.length ? 0 : index;
-            const pasted = digits.slice(0, inputs.length - start);
-            if (start === 0 && pasted.length === inputs.length) {
-                inputs.forEach(box => { box.value = ''; });
-            }
-            for (let j = 0; j < pasted.length; j++) {
-                inputs[start + j].value = bankOtpPersianDigits(pasted[j]);
-            }
-            inputs[Math.min(start + pasted.length, inputs.length - 1)]?.focus();
+
+        input.addEventListener('change', () => {
+            const digits = normalizeOtpDigits(input.value);
+            if (digits.length > 1) distributeBankOtpDigits(inputs, index, digits, false);
         });
+
         input.addEventListener('keydown', event => {
             if (event.key === 'Backspace' && input.value === '' && index > 0) {
                 inputs[index - 1].focus();
@@ -2753,13 +2797,16 @@ function initializeBankOtpInputs() {
         });
     });
 
-    // Keep the existing single-input SMS and terminal entry flows.
+    // Keep single-input SMS and terminal flows; do not cancel native paste if its data is unavailable.
     document.querySelectorAll('#CodeOtp').forEach(input => {
         if (bankOtpBoundInputs.has(input)) return;
         bankOtpBoundInputs.add(input);
+        if (input.readOnly) return;
         input.addEventListener('paste', event => {
+            const text = readBankOtpTransfer(event.clipboardData);
+            if (!text || !event.cancelable) return;
+            const digits = normalizeOtpDigits(text);
             event.preventDefault();
-            const digits = normalizeOtpDigits(event.clipboardData?.getData('text'));
             if (digits) input.value = digits.slice(0, 6);
         });
     });
@@ -2768,6 +2815,9 @@ function initializeBankOtpInputs() {
 function getOtpValue() {
     const inputs = document.querySelectorAll('.otp-input');
     if (!inputs.length) return document.getElementById('CodeOtp')?.value.trim() || '';
+    // Reconcile any native multi-digit insertion still present when Verify is clicked.
+    const source = Array.from(inputs).findIndex(input => normalizeOtpDigits(input.value).length >= inputs.length);
+    if (source >= 0) distributeBankOtpDigits(inputs, source, inputs[source].value, false);
     return Array.from(inputs, input => normalizeOtpDigits(input.value).slice(0, 1)).join('');
 }
 
