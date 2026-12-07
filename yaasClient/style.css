@@ -9648,7 +9648,7 @@ textarea.inputFildText.composition-short-text {
 }
 .yaas-status-page .yaas-status-logo {
     display: block;
-    width: min(290px, 76vw);
+    width: min(290px, 60vw);
     max-width: 100%;
     height: auto;
     max-height: none;
