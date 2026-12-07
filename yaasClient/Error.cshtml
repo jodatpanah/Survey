@@ -1,0 +1,97 @@
+@{
+    Layout = "_Layout";
+}
+
+
+
+
+
+<div class="DesktopBox">
+
+    <div class="background background-desktop">
+        @* <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span> *@
+
+    </div>
+    <div class="overlay">
+    </div>
+    <div class="DeskTopData HaveAnimation">
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+            <filter id="glass-distortion" x="0%" y="0%" width="100%" height="100%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.008 0.008"
+                              numOctaves="2" seed="92" result="noise" />
+                <feGaussianBlur in="noise" stdDeviation="2" result="blurred" />
+                <feDisplacementMap in="SourceGraphic" in2="blurred"
+                                   scale="70" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+        </svg>
+
+        <div class="glass-card">
+            <div class="glass-shine"></div>
+            <figure class="ServicesImage">
+                <img class="mellat192" src="~/images/Logo/logo-yaas.png" />
+            </figure>
+        </div>
+        <div class="form-title StartPage" id="signup">
+          @*   <h2 class="text1 animatTop">
+                <img class="logoYas" src="~/images/Logo/logo-yaas.png" />
+                <span></span>
+            </h2> *@
+            <h1 class="text3 animatTop2"> سامانه نظرسنجی یاس ارغوانی</h1>
+        </div>
+    </div>
+</div>
+<div class="form-structor ">
+
+    <div class="background background-mobile">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+
+    </div>
+    <div class="overlay"></div>
+    <div class="HaveAnimation start-animation">
+        <div class="dataFirsPage slide-up">
+            <div class="MobileTopData">
+                <figure class="ServicesImage">
+                    <img class="mellat192" src="~/images/Logo/logo-yaas.png" />
+                </figure>
+                <div class="form-title StartPage" id="signup">
+
+               @*      <h2 class="text1 animatTop">
+                        <img class="logoYas" src="~/images/Logo/logo-yaas.png" />
+                        <span></span>
+                    </h2> *@
+                    <h1 class="text3 animatTop2"> سامانه نظرسنجی یاس ارغوانی</h1>
+                </div>
+            </div>
+            <div class="DataBox notFound" style="bottom: -100px;">
+                <div id="box">
+                    <div class="notFoundPage">
+                        <div style="display:block; padding-top:108px;">
+                            <div class="p404">
+                                <div class="face"><span class="eyes">:</span><span class="mouth">(</span></div>
+                                <p class="message">
+                                    <img style="width: 40px;" src="~/images/eblue-and-gold-th.png" />@Model.Message
+                                </p>
+                             
+                            </div>
+                           
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
