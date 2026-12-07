@@ -36,11 +36,12 @@
     var confirmTitle = packageTypeCode == 2 ? "آماده پایان آزمون هستید؟" : packageTypeCode == 3 ? "آماده ثبت اطلاعات هستید؟" : "آماده ثبت نظرسنجی هستید؟";
     var formEndTitle = packageTypeCode == 3 ? "پایان تکمیل فرم" : "پایان " + formName;
     var systemTitle = packageTypeCode == 2 ? "سامانه آزمون یاس ارغوانی" : packageTypeCode == 3 ? "سامانه فرم‌های یاس ارغوانی" : "سامانه نظرسنجی یاس ارغوانی";
+    ViewData["Title"] = systemTitle;
 }
 
 <!-- Use data attribute instead of value attribute - more CSP friendly -->
 <input type="hidden" id="vote-package-data" data-vote-package="@Html.Raw(escapedJson)" />
-<input type="hidden" id="PackageType" value="@packageTypeCode" />
+<input type="hidden" id="PackageType" value="@packageTypeCode" data-system-title="@systemTitle" />
 <input type="hidden" id="TimeLimitInMinutes" value="@timeLimit" />
 <input type="hidden" id="MaxExamViews" value="@maxExamViews" />
 <input type="hidden" id="QuestionCount" value="@questionCount" />
