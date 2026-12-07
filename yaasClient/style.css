@@ -7149,6 +7149,28 @@ input.inputFild[pattern] {
         display: none !important;
     }
 
+    /* Start the entrance on the first visible frame, not during the
+       legacy DataBox transition while the login is display:none. */
+    .LoginStep1:not(.d-none) {
+        animation: yaasLoginSlideIn 480ms cubic-bezier(.22, .75, .25, 1) both;
+    }
+
+@keyframes yaasLoginSlideIn {
+    from {
+        transform: translate3d(0, 100%, 0);
+    }
+    to {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .LoginStep1:not(.d-none) {
+        animation: none;
+    }
+}
+
+
     .LoginStep1 .survey-mobile-login {
         width: 100%;
         min-height: 100dvh;
