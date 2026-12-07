@@ -120,7 +120,7 @@ function clientScheduleAutoAdvance() {
             $('#votePackageDetailId').val() === detailId) {
             $('#nextBtn').click();
         }
-    }, 300);
+    }, 100);
 }
 
 function clientBeginQuestionRequest() {
