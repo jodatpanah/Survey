@@ -14,7 +14,7 @@ var MobileNumber;
 var QuestionTypeId;
 var VotePackageTitle;
 var VotePackagegoodByeMessage;
-var VotePackageTitleMain = ' سامانه نظرسنجی شرکت یاس ارغوانی';
+var VotePackageTitleMain = '';
 var votePackageDetailId;
 var TopInformation;
 var RequestQRType;
@@ -42,6 +42,14 @@ let clientFirstQuestionLoaded = false;
 
 function clientPackageType() {
     return Number(document.getElementById('PackageType')?.value) || 1;
+}
+
+function clientApplyFormTitle() {
+    // The Razor view is the source of truth for the localized form title.
+    const systemTitle = document.getElementById('PackageType')?.getAttribute('data-system-title');
+    if (!systemTitle) return;
+    VotePackageTitleMain = systemTitle;
+    document.title = systemTitle;
 }
 
 // Keep the shuffled display order for each question for this exam attempt only.
@@ -574,6 +582,7 @@ var zoomSvg = `
 </svg>`;
 
 $(document).ready(function () {
+    clientApplyFormTitle();
     const otpInputs = document.querySelectorAll('.otp-input'); // کلاس inputهای OTP رو بذار
     otpInputs[0]?.addEventListener('paste', function (e) {
         e.preventDefault();
