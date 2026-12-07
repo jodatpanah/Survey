@@ -9609,9 +9609,9 @@ textarea.inputFildText.composition-short-text {
 }
 
 
-/* Error and Survey status views: independent, content-sized welcome layout. */
+/* Error and Survey status views: one continuous background, balanced content. */
 .starterVotepackage.survey-error-page {
-    background: #f7f6f9 !important;
+    background: linear-gradient(180deg, rgba(247, 246, 249, .08) 0%, rgba(247, 246, 249, .32) 48%, rgba(247, 246, 249, .58) 100%), url('/images/survey-welcome-bg-optimized.webp') center / cover no-repeat !important;
     overflow-y: auto !important;
     overscroll-behavior-y: contain;
     display: block;
@@ -9623,47 +9623,56 @@ textarea.inputFildText.composition-short-text {
     min-height: 100%;
     overflow: visible;
     align-items: center;
-    justify-content: flex-start;
-    padding: 0 20px max(36px, env(safe-area-inset-bottom));
+    justify-content: center;
+    gap: clamp(36px, 6vh, 60px);
+    padding: max(48px, calc(env(safe-area-inset-top) + 32px)) 20px max(56px, calc(env(safe-area-inset-bottom) + 32px));
 }
 
 .starterVotepackage.survey-error-page .survey-welcome-hero {
     box-sizing: border-box;
     display: flex;
     flex: 0 0 auto;
-    width: calc(100% + 40px);
+    width: 100%;
     max-height: none;
-    padding: max(52px, calc(env(safe-area-inset-top) + 32px)) 24px 64px;
-    background-position: center 27%;
+    padding: 0;
+    background: none;
+    overflow: visible;
+}
+
+.starterVotepackage.survey-error-page .survey-welcome-hero::before,
+.starterVotepackage.survey-error-page .survey-welcome-hero::after {
+    display: none;
 }
 
 .starterVotepackage.survey-error-page .survey-welcome-logo {
     display: block;
-    width: clamp(110px, 30vw, 170px);
+    width: min(250px, 65vw);
     height: auto;
-    max-height: 110px;
+    max-height: none;
     object-fit: contain;
     position: relative;
     z-index: 1;
+    filter: drop-shadow(0 10px 24px rgba(35, 30, 38, .12));
 }
 
 .starterVotepackage.survey-error-page .survey-welcome-panel {
+    box-sizing: border-box;
     flex: 0 0 auto;
     width: 100%;
-    max-width: 480px;
+    max-width: 520px;
     min-height: 0;
-    margin: -20px auto 0;
-    border-radius: 24px;
-    border: 1px solid rgba(43, 35, 48, .07);
-    background: #fff;
-    box-shadow: 0 12px 40px rgba(35, 30, 38, .08);
+    margin: 0 auto;
+    border-radius: 26px;
+    border: 1px solid rgba(255, 255, 255, .85);
+    background: rgba(255, 255, 255, .97);
+    box-shadow: 0 18px 54px rgba(35, 30, 38, .13);
     overflow: visible;
 }
 
 .starterVotepackage.survey-error-page .survey-welcome-panel-content {
     justify-content: flex-start;
-    gap: 12px;
-    padding: 28px 24px 30px;
+    gap: 14px;
+    padding: 28px 24px 32px;
 }
 
 .starterVotepackage.survey-error-page .survey-error-icon {
@@ -9705,25 +9714,23 @@ textarea.inputFildText.composition-short-text {
 }
 
 @media (min-width: 768px) and (min-height: 27rem) {
-    .starterVotepackage.survey-error-page .survey-welcome-hero {
-        padding-top: max(76px, env(safe-area-inset-top));
-        padding-bottom: 88px;
+    .starterVotepackage.survey-error-page .survey-welcome-logo {
+        width: 280px;
     }
 
     .starterVotepackage.survey-error-page .survey-welcome-panel-content {
-        padding: 34px 32px 36px;
+        padding: 34px 32px 38px;
     }
 }
 
 @media (max-height: 26rem) {
-    .starterVotepackage.survey-error-page .survey-welcome-hero {
-        padding-top: max(20px, env(safe-area-inset-top));
-        padding-bottom: 36px;
+    .starterVotepackage.survey-error-page .survey-welcome-screen {
+        gap: 24px;
+        padding-block: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-bottom));
     }
 
     .starterVotepackage.survey-error-page .survey-welcome-logo {
-        width: 100px;
-        max-height: 64px;
+        width: 160px;
     }
 
     .starterVotepackage.survey-error-page .survey-welcome-panel-content {
