@@ -1,0 +1,84 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <title> سیستم جامع نظرسنجی یاس ارغوانی</title>
+
+    <meta charset="UTF-8">
+    @* <meta name="viewport" content="width=device-width, initial-scale=1"> *@
+    <meta charset="utf-8">
+    <meta name="title" content=" سامانه نظرسنجی یاس ارغوانی">
+    <meta name="description" content="  سامانه نظرسنجی یاس ارغوانی">
+
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+
+    <link rel="icon" type="image/png" href="~/images/yaasLogo.png" sizes="96x96" />
+    @* <link rel="icon" type="image/svg+xml" href="~/images/favicon.svg" /> *@
+    <link rel="shortcut icon" href="~/yaasLogo.png" />
+    @* <link rel="apple-touch-icon" sizes="180x180" href="~/images/apple-touch-icon.png" /> *@
+    <meta name="سامانه نظرسنجی یاس ارغوانی" content="Survey.bankMellat" />
+     
+    <link href="../css/style.css" rel="stylesheet" />
+    @* <link href="../css/style.css?V=@DateTime.Now.Ticks" rel="stylesheet" /> *@
+    <link href="~/js/jalalidatepicker.min.css" rel="stylesheet"  />
+    <link href="../css/datePicker.css" rel="stylesheet" />
+    <link href="~/font/fontawesom/css/all.min.css" rel="stylesheet" />
+</head>
+
+<body class="page_body">
+    <main role="main">
+        @RenderBody()
+    </main>
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    
+    @* <script src="~/js/js.js?V=@DateTime.Now.Ticks"></script> *@
+    <script src="~/js/jalalidatepicker.min.js"></script>
+    <script src="~/js/js_v1.js" asp-append-version="true"></script>
+    <script src="~/js/helper.js"></script>
+    <script src="../Font/fontawesom/js/fontawesome.js"></script>
+    <script src="../Font/fontawesom/js/fontawesome.min.js"></script>
+
+    <script>
+        jalaliDatepicker.startWatch({
+            persianDigits: true
+        });
+
+        //HaveAnimation
+        // jQuery(document).ready(function () {
+        //     var $animationEl = $(".HaveAnimation");
+        //     var $window = $(window);
+
+        //     function checkIfInView() {
+        //         var windowHeight = $window.height();
+        //         var window_top_position = $window.scrollTop();
+        //         var window_bottom_position = window_top_position + windowHeight;
+        //         $.each($animationEl, function () {
+        //             var $element = $(this);
+        //             var Elheight = $element.outerHeight();
+        //             var Eltop_position = $element.offset().top;
+        //             var Elbottom_position = Eltop_position + Elheight;
+        //             //check to see if this current container is within viewport
+        //             if (
+        //                 Elbottom_position >= window_top_position &&
+        //                 Eltop_position <= window_bottom_position
+        //             ) {
+        //                 $element.addClass("start-animation");
+        //             } else {
+        //                 $element.removeClass("start-animation");
+        //             }
+        //         });
+        //     }
+        //     $window.on("scroll resize", checkIfInView);
+        //     $window.trigger("scroll");
+        // });
+
+
+
+    </script>
+
+
+</body>
+</html>
+
