@@ -2805,21 +2805,13 @@ function initializeBankOtpInputs() {
                 Object.assign(input.style, {
                     position: 'absolute', inset: '0', width: '100%', height: '100%',
                     margin: '0', padding: '0', border: '0', borderRadius: '0',
-                    background: 'transparent', color: 'transparent', caretColor: 'transparent',
+                    background: 'transparent', color: 'transparent', caretColor: 'transparent', outline: 'none',
                     fontSize: '16px', boxSizing: 'border-box', zIndex: '2',
                     WebkitTextFillColor: 'transparent', WebkitUserSelect: 'text',
                     userSelect: 'text'
                 });
                 input.value = previous;
                 container.appendChild(input);
-                input.addEventListener('focus', () => {
-                    container.style.outline = '2px solid #8a9ab0';
-                    container.style.outlineOffset = '4px';
-                });
-                input.addEventListener('blur', () => {
-                    container.style.outline = '';
-                    container.style.outlineOffset = '';
-                });
                 bindBankOtpSingleInput(input, syncBankOtpBoxes);
             }
             syncBankOtpBoxes(input);
