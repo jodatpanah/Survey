@@ -273,6 +273,28 @@ foreach ($f in $files) {
     if ($null -eq $raw) { continue }
     $lines=$raw -split '\r?\n'
     if ($lines.Count -ge 1000) { AddFinding 'LARGE_SOURCE_FILE' $rel 0 'Info' }
+    if ($ext -in @('.js','.ts','.jsx','.tsx','.vue','.cshtml','.razor','.html')) {
+        # Capture multiline literals and derive a method hint only from an adjacent AJAX property.
+        foreach ($m in [regex]::Matches($raw,'(?i)(?:\burl\s*:|\bfetch\s*\(|\$\.(?:get|post)\s*\()\s*[''"](/[A-Za-z][A-Za-z0-9_./{}-]*)')) {
+            $number = 1 + [regex]::Matches($raw.Substring(0,$m.Index),'\n').Count
+            $method = ''
+            if ($m.Value -match '^\$\.(get|post)') { $method=$Matches[1].ToUpperInvariant() }
+            elseif ($m.Value -match '^url\s*:') {
+                $offset=[Math]::Max(0,$m.Index-500)
+                $before=$raw.Substring($offset,$m.Index-$offset)
+                $ajaxIndex=$before.LastIndexOf('.ajax(')
+                if ($ajaxIndex -ge 0) {
+                    $fragment=$before.Substring($ajaxIndex)
+                    if ($fragment -match '(?i)\b(?:type|method)\s*:\s*[''"](GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)[''"]') { $method=$Matches[1].ToUpperInvariant() }
+                }
+                if (-not $method) {
+                    $after=$raw.Substring($m.Index+$m.Length,[Math]::Min(250,$raw.Length-$m.Index-$m.Length))
+                    if ($after -match '(?i)^[''"]\s*,\s*(?:type|method)\s*:\s*[''"](GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)[''"]') { $method=$Matches[1].ToUpperInvariant() }
+                }
+            }
+            AddRoute $rel $number $method $m.Groups[1].Value 'ClientRequestLiteral_MethodHint'
+        }
+    }
     for ($i=0; $i -lt $lines.Count; $i++) {
         $line=$lines[$i]; $number=$i+1
         foreach ($rule in $rules) {
@@ -288,6 +310,76 @@ foreach ($f in $files) {
             }
             if ($line -match '\bclass\s+([A-Za-z_][A-Za-z0-9_]*Controller)\b') {
                 AddRoute $rel $number '' $Matches[1] 'ControllerClass'
+            }
+            if ($f.BaseName -match 'Controller
+            if ($line -match '\busing\s+(?:static\s+)?([A-Za-z_][A-Za-z0-9_.]*)\s*;') {
+                $name=$Matches[1];$key="$rel|$name"
+                if (-not $seenImports.ContainsKey($key)) { $seenImports[$key]=$true;$imports.Add([pscustomobject]@{Path=$rel;Line=$number;Name=$name;Kind='CSharpUsing'}) }
+            }
+        }
+        if ($ext -in @('.js','.ts','.jsx','.tsx','.vue','.cshtml','.razor','.html')) {
+
+            foreach ($m in [regex]::Matches($line,'(?i)\basp-(controller|action|area)\s*=\s*"([A-Za-z0-9_]+)"')) {
+                AddRoute $rel $number $m.Groups[1].Value.ToUpperInvariant() $m.Groups[2].Value 'RazorTagHelperFragment'
+            }
+            foreach ($m in [regex]::Matches($line,'(?i)(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)[''"]((?:@[A-Za-z0-9_.-]+/)?[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_./-]+)?)[''"]')) {
+                $name=$m.Groups[1].Value
+                if ($name.StartsWith('.')) { continue }
+                $key="$rel|$name"
+                if (-not $seenImports.ContainsKey($key)) { $seenImports[$key]=$true;$imports.Add([pscustomobject]@{Path=$rel;Line=$number;Name=$name;Kind='JavaScriptImport'}) }
+            }
+            foreach ($m in [regex]::Matches($line,'(?i)<(?:script|link)\b[^>]*?\b(?:src|href)\s*=\s*[''"]([^''"]+)[''"]')) {
+                $v=$m.Groups[1].Value
+                if ($v -match $knownLibs) {
+                    # Report only the matched library token, not an external URL.
+                    $assets.Add([pscustomobject]@{Path=$rel;Line=$number;Name=$Matches[1];Version='Unknown';Evidence='ViewAssetReference'})
+                }
+            }
+        }
+    }
+}
+$duplicates = @($hashGroups.Values | Where-Object { $_.Count -gt 1 } | ForEach-Object { [pscustomobject]@{Paths=$_.ToArray();Count=$_.Count} })
+# Export dependency usage hints only; no automatic removal recommendations.
+$usage = New-Object 'System.Collections.Generic.List[object]'
+foreach ($pkg in @($packages.ToArray() | Where-Object { $_.Kind -in @('DeclaredReference','PackagesConfig','dependencies','devDependencies','peerDependencies','optionalDependencies') })) {
+    $evidence = @($imports.ToArray() | Where-Object {
+        if ($pkg.Ecosystem -eq 'npm') { $_.Kind -eq 'JavaScriptImport' -and ($_.Name -eq $pkg.Name -or $_.Name.StartsWith($pkg.Name+'/')) }
+        else { $_.Kind -eq 'CSharpUsing' -and ($_.Name -eq $pkg.Name -or $_.Name.StartsWith($pkg.Name+'.')) }
+    } | Select-Object -First 10 Path,Line,Kind)
+    $state = if ($evidence.Count) { 'NameMatchOnly' } else { 'NoNameMatch_NotProofOfUnused' }
+    $usage.Add([pscustomobject]@{Manifest=$pkg.Manifest;Name=$pkg.Name;Ecosystem=$pkg.Ecosystem;State=$state;Evidence=$evidence})
+}
+$report=[ordered]@{
+    SchemaVersion='1.0'
+    Scope='SourceOnly'
+    GeneratedUtc=[DateTime]::UtcNow.ToString('o')
+    Safety='Offline; no source snippets or secret values; review metadata before sharing.'
+    Limitations=@('Regex candidates, not a complete compiler/routing model.','No network/CVE lookup; versions require verification.','Existing lock/assets may be stale; no restore or build performed.','Usage name match is not execution evidence.','Generated/vendor directories excluded; selected assets metadata read separately.','No dynamic scan, deployment, IIS, VM or WAF verification.','No secrets are exported intentionally; paths and names still require local review.')
+    Summary=[ordered]@{Files=$files.Count;Projects=$projects.Count;PackageRecords=$packages.Count;RouteCandidates=$routes.Count;AssetRecords=$assets.Count;FindingRecords=$findings.Count;DuplicateGroups=$duplicates.Count;SkippedEntries=$skips.Count;FileCountsByExtension=$counts;PatternHitCounts=$hitCounts;MaxHitsPerRule=$MaxHitsPerRule}
+    Projects=$projects.ToArray()
+    Dependencies=$packages.ToArray()
+    DependencyUsageHints=$usage.ToArray()
+    RouteCandidates=$routes.ToArray()
+    AssetReferences=$assets.ToArray()
+    Findings=$findings.ToArray()
+    ExactDuplicateGroups=$duplicates
+    Files=$inventory.ToArray()
+    Skipped=$skips.ToArray()
+}
+[void][IO.Directory]::CreateDirectory($out)
+$stamp=[DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss-fff')
+$reportPath=Join-Path $out "source-audit-$stamp.json"
+$summaryPath=Join-Path $out "source-audit-summary-$stamp.json"
+$report | ConvertTo-Json -Depth 16 | Set-Content -LiteralPath $reportPath -Encoding UTF8
+$report.Summary | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $summaryPath -Encoding UTF8
+Write-Host "Review locally before sharing:"
+Write-Host $summaryPath
+Write-Host $reportPath
+ -and $line -match '\bpublic\s+(?:async\s+)?(?:Task\s*<[^>]+>|ValueTask\s*<[^>]+>|ActionResult(?:\s*<[^>]+>)?|IActionResult|JsonResult|ViewResult|PartialViewResult|ContentResult|FileResult|RedirectResult|HttpResponseMessage)\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(') {
+                AddRoute $rel $number '' $Matches[1] 'ControllerActionSignature'
+            }
+            if ($line -match '\b(?:MapRoute|MapHttpRoute|RegisterRoutes|UseEndpoints|UseMvc)\s*\(') {
+                AddFinding 'CONVENTIONAL_ROUTE_REVIEW' $rel $number 'Info'
             }
             if ($line -match '\busing\s+(?:static\s+)?([A-Za-z_][A-Za-z0-9_.]*)\s*;') {
                 $name=$Matches[1];$key="$rel|$name"
