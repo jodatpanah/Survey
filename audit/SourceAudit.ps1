@@ -12,10 +12,10 @@ param(
 )
 $ErrorActionPreference='Stop'
 if (-not (Test-Path -LiteralPath $SourceRoot -PathType Container)) { throw 'SourceRoot does not exist or is not a directory.' }
-$root=(Resolve-Path -LiteralPath $SourceRoot).ProviderPath.TrimEnd('\','/')
+$root=(Resolve-Path -LiteralPath $SourceRoot).ProviderPath.TrimEnd([char[]]@('\','/'))
 $out=[IO.Path]::GetFullPath($OutputDirectory)
-$rootFull=[IO.Path]::GetFullPath($root).TrimEnd('\','/')
-if ($out.TrimEnd('\','/').Equals($rootFull,[StringComparison]::OrdinalIgnoreCase) -or $out.StartsWith($rootFull+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)) { throw 'OutputDirectory must be outside SourceRoot.' }
+$rootFull=[IO.Path]::GetFullPath($root).TrimEnd([char[]]@('\','/'))
+if ($out.TrimEnd([char[]]@('\','/')).Equals($rootFull,[StringComparison]::OrdinalIgnoreCase) -or $out.StartsWith($rootFull+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)) { throw 'OutputDirectory must be outside SourceRoot.' }
 if (Test-Path -LiteralPath $out) {
     if ((Get-Item -LiteralPath $out -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'OutputDirectory cannot be a reparse point.' }
 }
@@ -23,6 +23,7 @@ $maxBytes=$MaxFileMB*1MB
 $skipDirs=@('.git','.vs','node_modules','bin','obj','.idea','.svn','.hg','packages','coverage','TestResults')
 $sourceExt=@('.cs','.cshtml','.razor','.js','.jsx','.ts','.tsx','.vue','.html','.aspx','.ascx','.ashx','.csproj','.vbproj','.fsproj','.config','.json','.xml','.css','.scss','.props','.targets','.sln','.yml','.yaml','.ps1')
 $files=New-Object 'System.Collections.Generic.List[object]'
+$fileInventory=New-Object 'System.Collections.Generic.List[object]'
 $skipped=New-Object 'System.Collections.Generic.List[object]'
 $projects=New-Object 'System.Collections.Generic.List[object]'
 $packages=New-Object 'System.Collections.Generic.List[object]'
@@ -108,6 +109,7 @@ foreach ($f in $files) {
     $isSource=$sourceExt -contains $ext
     $isVendor=($f.Name -match '(?i)\.min\.(?:js|css)$|\.bundle\.(?:js|css)$') -or ($rel -match '(?i)(^|/)(vendor|vendors|plugins|lib|libs|third-party)/')
     $filesOut=[pscustomobject]@{Path=$rel;Bytes=$f.Length;Extension=$ext;VendorCandidate=$isVendor}
+    $fileInventory.Add($filesOut)
     # Flag filenames only; never export file contents or secret values.
     if ($f.Name -match '(?i)^\.env(?:\.|$)|^appsettings\.Development\.json$|^secrets\.json$|\.(?:bak|old|orig|tmp|pfx|p12|pem|key|zip|rar|7z|log|map)$') { Add-Finding 'SENSITIVE_OR_BACKUP_FILENAME' $rel 0 'Review' }
     if ($f.Length -gt 0 -and $f.Length -le $maxBytes -and ($isSource -or $ext -in @('.dll','.md','.txt'))) {
@@ -207,7 +209,7 @@ $report=[ordered]@{
     Safety='Offline; no source snippets or secret values intentionally exported. Review paths and metadata before sharing.'
     Limitations=@('Pattern-based findings are leads, not confirmed vulnerabilities.','Route discovery is incomplete for conventions, reflection, dynamic routes and multiline expressions.','Package usage hints are not proof of runtime usage or non-usage.','No CVE database lookup; verify exact resolved versions and advisories separately.','No restore/build/install, dynamic testing, deployment, VM, IIS or WAF assessment.','Generated folders are excluded; review exclusion list before interpreting absence.')
     Summary=[ordered]@{Files=$files.Count;Projects=$projects.Count;PackageRecords=$packages.Count;RouteCandidates=$routes.Count;AssetRecords=$assets.Count;FindingRecords=$findings.Count;DuplicateGroups=$duplicates.Count;SkippedEntries=$skipped.Count;FileCountsByExtension=$counts;PatternHitCounts=$hits;MaxHitsPerRule=$MaxHitsPerRule}
-    Projects=$projects.ToArray();Dependencies=$packages.ToArray();DependencyUsageHints=$usage.ToArray();RouteCandidates=$routes.ToArray();AssetReferences=$assets.ToArray();Findings=$findings.ToArray();ExactDuplicateGroups=$duplicates;Files=$files.ToArray();Skipped=$skipped.ToArray()
+    Projects=$projects.ToArray();Dependencies=$packages.ToArray();DependencyUsageHints=$usage.ToArray();RouteCandidates=$routes.ToArray();AssetReferences=$assets.ToArray();Findings=$findings.ToArray();ExactDuplicateGroups=$duplicates;Files=$fileInventory.ToArray();Skipped=$skipped.ToArray()
 }
 [void][IO.Directory]::CreateDirectory($out)
 $stamp=[DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss-fff')
