@@ -389,10 +389,10 @@
 
                                             @switch (Model.ProcessTypeData.SurveyTypeName)
                                             {
-                                                case 3: // SMS
+                                                @* case 3: // SMS
 
                                                     <div class="survey-otp-single-input">
-
+                                                
                                                         <input type="tel"
                                                                id="CodeOtp"
                                                                inputmode="numeric"
@@ -400,10 +400,10 @@
                                                                placeholder="ــــــ"
                                                                autocomplete="one-time-code"
                                                                onkeypress="return isNumberKey(event)" />
-
+                                                
                                                     </div>
-
-                                                    break;
+                                                
+                                                    break; *@
 
 
                                                 case 5: // QRTerminal
