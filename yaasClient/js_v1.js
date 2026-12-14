@@ -1713,7 +1713,10 @@ function display(val) {
 
 var voterReferenceId;
 
+let otpVerificationPending = false;
+
 function VerifiedOtp() {
+    if (otpVerificationPending) return;
 
     var CodeOtp =
         getOtpValue();
@@ -1744,12 +1747,17 @@ function VerifiedOtp() {
     }
 
 
+    otpVerificationPending = true;
+    let verified = false;
+    const originalButtonHtml = $verifyButton.html();
+
     // حالت Loading
     $verifyButton
         .prop(
             'disabled',
             true
         )
+        .attr('aria-busy', 'true')
         .html(`
             <span
                 class="spinner-border spinner-border-sm"
@@ -1792,6 +1800,7 @@ function VerifiedOtp() {
                 data.success
             ) {
 
+                verified = true;
                 forstarterVotepackage();
 
                 voterReferenceId =
@@ -1847,16 +1856,19 @@ function VerifiedOtp() {
 
         complete: function () {
 
-            // برگشت دکمه از Loading
-            $verifyButton
-                .prop(
-                    'disabled',
-                    false
-                )
-                .html(
-                    'تایید کد'
-                );
+            const restoreButton = function () {
+                otpVerificationPending = false;
+                $verifyButton.prop('disabled', false)
+                    .attr('aria-busy', 'false')
+                    .html(originalButtonHtml);
+            };
 
+            if (verified) {
+                // Keep the button locked until the OTP screen is hidden.
+                setTimeout(restoreButton, 1300);
+            } else {
+                restoreButton();
+            }
 
             if (
                 typeLoad === '5'
