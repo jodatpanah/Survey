@@ -495,7 +495,7 @@ function surveyLoginPayload(mobileField) {
     const payload = { [identifierField]: surveyLoginIdentifier };
 
     if (SurveyTypeId === '3') {
-        payload.UseMobileNo = !usesPersonnelCode;
+        payload.SendUsingPersonnelCode = usesPersonnelCode;
         payload.VoteRequestSpecificationDetailSmsId = SMSId;
     }
 
@@ -1967,7 +1967,7 @@ previousBtn.addEventListener('click', () => {
     if (currentStep != 0) {
         var CurrentQuestion = allAnswerList[currentStep - 1].VoteAnswerDetailDtos[0];
         var QuestionId = CurrentQuestion.VotePackageDetailId;
-        GetVotePackageDetailById(QuestionId, CurrentQuestion, currentStep - 1);
+        GetVotePackageDetailById(QuestionId, CurrentQuestion);
 
 
         nextBtn.disabled = false;
@@ -1990,7 +1990,7 @@ backToPackage.addEventListener('click', () => {
     var lastQuestion = allAnswerList[allAnswerList.length - 1].VoteAnswerDetailDtos[0];
     var lastQuestionId = lastQuestion.VotePackageDetailId;
 
-    GetVotePackageDetailById(lastQuestionId, lastQuestion, allAnswerList.length - 1);
+    GetVotePackageDetailById(lastQuestionId, lastQuestion);
     $('#votePackageBox').removeClass('d-none');
     $('.dataFirsPage').addClass('slide-up');
     $('.DataBox ').addClass('height85');
@@ -1998,6 +1998,7 @@ backToPackage.addEventListener('click', () => {
     $('.MobileTopData ').removeClass('topheight800');
     $('.DataBox ').removeClass('height350');
 
+    countCurrentSteps(0);
     return;
 
 });
@@ -2025,7 +2026,7 @@ function countCurrentSteps(btnAction) {
 
 }
 
-function GetVotePackageDetailById(QuestionId, CurrentQuestion, targetStep) {
+function GetVotePackageDetailById(QuestionId, CurrentQuestion) {
     $.ajax({
         type: "POST",
         dataType: 'JSOn',
@@ -2060,10 +2061,8 @@ function GetVotePackageDetailById(QuestionId, CurrentQuestion, targetStep) {
 
             GetIdQuestionAndLoadAnswear(getTypeForAnwesr, CurrentQuestion, data);
 
-            if (Number.isInteger(targetStep)) {
-                currentStep = targetStep;
-                $('.CounterQuestion').text(toFarsiNumber(currentStep + 1));
-                $('#previousBtn').prop('disabled', currentStep === 0);
+            if (btnAction == 0) {
+                countCurrentSteps(btnAction);
             }
 
         },
