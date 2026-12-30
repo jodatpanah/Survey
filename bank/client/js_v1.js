@@ -751,10 +751,7 @@ function StartVotePackage() {
 
             $("#isMandatory").val('' + data.data.isMandatory + '');
 
-            var thisQuestionNuber = currentStep + 1;
-            thisQuestionNuber = toFarsiNumber(thisQuestionNuber);
-            $(".CounterQuestion").empty();
-            $(".CounterQuestion").append('' + thisQuestionNuber + '');
+            setCurrentStep(0);
 
             var isMandatorySetStar = $('#isMandatory').val();
 
@@ -1817,6 +1814,7 @@ const bullets = [...document.querySelectorAll('.bullet')];
 
 const MAX_STEPS = 4;
 var currentStep = 0;
+var isQuestionNavigationPending = false;
 var countQuestion = 0;
 var btnAction = 1;
 function hasAnswearQuestionForMandatory(hasAnswearQuestion, QuestionTypeIdthis, btnAction) {
@@ -1944,6 +1942,7 @@ function hasAnswearQuestionForMandatory(hasAnswearQuestion, QuestionTypeIdthis, 
 
 
 $('#nextBtn').click(function () {
+    if (isQuestionNavigationPending) return;
     $('#content').removeClass('page-enter-active');
     $("#isMandatoryText").empty();
     var QuestionTypeIdthis = $("#QuestionTypeIdthis").val();
@@ -1962,71 +1961,50 @@ $('#nextBtn').click(function () {
 
 
 previousBtn.addEventListener('click', () => {
+    if (isQuestionNavigationPending || currentStep === 0) return;
 
-    btnAction = 0;
-    if (currentStep != 0) {
-        var CurrentQuestion = allAnswerList[currentStep - 1].VoteAnswerDetailDtos[0];
-        var QuestionId = CurrentQuestion.VotePackageDetailId;
-        GetVotePackageDetailById(QuestionId, CurrentQuestion);
+    var targetStep = currentStep - 1;
+    var currentQuestion = allAnswerList[targetStep].VoteAnswerDetailDtos[0];
 
-
+    GetVotePackageDetailById(currentQuestion.VotePackageDetailId, currentQuestion, targetStep, function () {
         nextBtn.disabled = false;
         finishBtn.disabled = true;
-        if (currentStep === 0) {
-            $('#previousBtn').removeAttr('disabled', 'disabled')
-        }
-    }
-    else {
-        showAlert('سوال اول است')
-        $('#previousBtn').attr('disabled', 'disabled')
-    }
-    hasAnswearQuestion = $('#isMandatory').val();
-    $("#isMandatoryText").empty();
-    return;
+        $("#isMandatoryText").empty();
+    });
 });
 
 
 backToPackage.addEventListener('click', () => {
-    var lastQuestion = allAnswerList[allAnswerList.length - 1].VoteAnswerDetailDtos[0];
-    var lastQuestionId = lastQuestion.VotePackageDetailId;
+    if (isQuestionNavigationPending || !allAnswerList.length) return;
 
-    GetVotePackageDetailById(lastQuestionId, lastQuestion);
-    $('#votePackageBox').removeClass('d-none');
-    $('.dataFirsPage').addClass('slide-up');
-    $('.DataBox ').addClass('height85');
-    $('.ConfirmTosentSurveyBox').addClass('d-none');
-    $('.MobileTopData ').removeClass('topheight800');
-    $('.DataBox ').removeClass('height350');
+    var targetStep = allAnswerList.length - 1;
+    var lastQuestion = allAnswerList[targetStep].VoteAnswerDetailDtos[0];
 
-    countCurrentSteps(0);
-    return;
-
+    GetVotePackageDetailById(lastQuestion.VotePackageDetailId, lastQuestion, targetStep, function () {
+        $('#votePackageBox').removeClass('d-none');
+        $('.dataFirsPage').addClass('slide-up');
+        $('.DataBox ').addClass('height85');
+        $('.ConfirmTosentSurveyBox').addClass('d-none');
+        $('.MobileTopData ').removeClass('topheight800');
+        $('.DataBox ').removeClass('height350');
+    });
 });
 
-function countCurrentSteps(btnAction) {
-    if (btnAction == 0) {
-        if (currentStep > 0) {
-            currentStep--;
-        }
-        $('#currentQuestion').append('-b' + currentStep);
-
-    }
-    if (btnAction == 1) {
-
-        currentStep++;
-
-        $('#currentQuestion').append('-N' + currentStep);
-
-    }
-
-    var thisQuestionNumber = currentStep + 1;
-    thisQuestionNumber = toFarsiNumber(thisQuestionNumber);
-    $(".CounterQuestion").empty();
-    $(".CounterQuestion").append('' + thisQuestionNumber + '');
-
+function setCurrentStep(step) {
+    currentStep = step;
+    $(".CounterQuestion").text(toFarsiNumber(currentStep + 1));
+    $('#previousBtn').attr('disabled', currentStep === 0 ? 'disabled' : null);
 }
 
-function GetVotePackageDetailById(QuestionId, CurrentQuestion) {
+function setQuestionNavigationPending(pending) {
+    isQuestionNavigationPending = pending;
+    $('#nextBtn, #backToPackage, #ConfirmSurveyBtn').toggleClass('disabled', pending);
+    $('#previousBtn').toggleClass('disabled', pending)
+        .attr('disabled', pending || currentStep === 0 ? 'disabled' : null);
+}
+
+function GetVotePackageDetailById(QuestionId, CurrentQuestion, targetStep, onLoaded) {
+    setQuestionNavigationPending(true);
     $.ajax({
         type: "POST",
         dataType: 'JSOn',
@@ -2037,6 +2015,10 @@ function GetVotePackageDetailById(QuestionId, CurrentQuestion) {
             }
         },
         success: function (data) {
+            if (data?.success === false || !data?.data) {
+                showAlert('خطا');
+                return;
+            }
 
             $('#content').addClass("page-enter-active");
             $("#questionText").empty();
@@ -2061,15 +2043,17 @@ function GetVotePackageDetailById(QuestionId, CurrentQuestion) {
 
             GetIdQuestionAndLoadAnswear(getTypeForAnwesr, CurrentQuestion, data);
 
-            if (btnAction == 0) {
-                countCurrentSteps(btnAction);
-            }
+            setCurrentStep(targetStep);
+            if (onLoaded) onLoaded();
 
         },
         error: function (jqXHR, textStatus, errorThrown) {
 
             showAlert('خطا');
 
+        },
+        complete: function () {
+            setQuestionNavigationPending(false);
         }
     });
 
@@ -2309,6 +2293,7 @@ function checkAnswearCondition(QuestionTypeIdthis, btnAction) {
 
 const allAnswerList = [];
 function saveAnswer(VoteAnswerDetailQuestionItems, getNumber) {
+    if (isQuestionNavigationPending) return;
     var VoteAnswerDetailDtos = [];
 
     if (currentStep == allAnswerList.length) {
@@ -2328,12 +2313,9 @@ function saveAnswer(VoteAnswerDetailQuestionItems, getNumber) {
         VoteAnswerDetailDtos.push(tempData);
 
         allAnswerList.push({ VoteAnswerDetailDtos });
-        countCurrentSteps(btnAction);
         loadNextQuestion(VoteAnswerDetailDtos, getNumber);
-        $('#previousBtn').removeAttr("disabled");
 
-    }
-    if (currentStep < (allAnswerList.length)) {
+    } else if (currentStep < (allAnswerList.length)) {
 
         allAnswerList[currentStep].VoteAnswerDetailDtos[0].ValueDateTime = $("#getDate").val();
         allAnswerList[currentStep].VoteAnswerDetailDtos[0].VotePackageDetailId = $("#votePackageDetailId").val(),
@@ -2364,8 +2346,6 @@ function saveAnswer(VoteAnswerDetailQuestionItems, getNumber) {
 
         VoteAnswerDetailDtos.push(tempData);
         loadNextQuestion(VoteAnswerDetailDtos, getNumber);
-        countCurrentSteps(btnAction);
-        $('#previousBtn').removeAttr("disabled");
     }
 }
 
@@ -2470,6 +2450,8 @@ function FinalSaveAllAnswerList() {
 
 }
 function loadNextQuestion(VoteAnswerDetailDtos, getNumber) {
+    var targetStep = currentStep + 1;
+    setQuestionNavigationPending(true);
 
     $.ajax({
         type: "POST",
@@ -2489,7 +2471,7 @@ function loadNextQuestion(VoteAnswerDetailDtos, getNumber) {
         },
         success: function (data) {
             if (!data?.success) {
-                showAlert(data?.operationErrors[0]?.description || data?.validationErrors[0]?.description || 'عملیات با خطا مواجه شد. لطفا دوباره تلاش کنید.');
+                showAlert(data?.operationErrors?.[0]?.description || data?.validationErrors?.[0]?.description || 'عملیات با خطا مواجه شد. لطفا دوباره تلاش کنید.');
                 return;
             }
             //شرط بابت اینکه آیا این سوال اخر هست یا خیر
@@ -2517,22 +2499,21 @@ function loadNextQuestion(VoteAnswerDetailDtos, getNumber) {
                 GetTypeQuestionAndLoadDetails(data);
 
 
-                var nextItem = currentStep;
-                if ((allAnswerList.length) > nextItem) {
-                    var QuestionId = allAnswerList[nextItem].VoteAnswerDetailDtos[0].VotePackageDetailId;
-                    if (data.data.votePackageDetailId == QuestionId) {
-                        nextItem = allAnswerList[nextItem].VoteAnswerDetailDtos[0];
-                        GetVotePackageDetailById(QuestionId, nextItem);
-
+                if (allAnswerList.length > targetStep) {
+                    var nextItem = allAnswerList[targetStep].VoteAnswerDetailDtos[0];
+                    if (data.data.votePackageDetailId == nextItem.VotePackageDetailId) {
+                        GetIdQuestionAndLoadAnswear(data.data.voteQuestionTypeId, nextItem, data);
                     } else {
-                        var removeFrom = currentStep;
-                        allAnswerList.splice(removeFrom);
+                        allAnswerList.splice(targetStep);
                     }
                 }
+                setCurrentStep(targetStep);
 
             }
             else {
-                allAnswerList.splice(currentStep);
+                allAnswerList.splice(targetStep);
+                // The confirmation page is after the last answered question.
+                currentStep = targetStep;
                 $('#votePackageBox').addClass('d-none');
                 $('.ConfirmTosentSurveyBox').removeClass('d-none');
                 $('.DataBox').removeClass('height85');
@@ -2542,8 +2523,10 @@ function loadNextQuestion(VoteAnswerDetailDtos, getNumber) {
             }
         },
         error: function (jqXHR, textStatus, errorThrown) {
-            currentStep--;
             showAlert('عملیات با خطا مواجه شد. لطفا دوباره تلاش کنید.');
+        },
+        complete: function () {
+            setQuestionNavigationPending(false);
         }
     });
 }
